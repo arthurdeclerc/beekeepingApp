@@ -72,9 +72,9 @@ phone or desktop from the browser, and the app shell keeps working without a con
 
 Log in with the demo account:
 
-| Email      | Password   |
-| ---------- | ---------- |
-| `TODO`     | `TODO`     |
+| Email | Password |
+| ----- | -------- |
+| `hivemind.demo1688@example.com` | `zLQxaPcLhXQMPg4Q` |
 
 The demo account already has a few apiaries and hives. The database is hosted on Supabase.
 
