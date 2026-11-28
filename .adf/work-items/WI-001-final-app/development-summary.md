@@ -24,11 +24,11 @@ Branch: `story-001-registration` (stacked on `adf-setup` until PR #11 is merged)
 ### Acceptance criteria traceability
 | AC | Covered by | Status |
 | --- | --- | --- |
-| 1 valid sign-up → logged in | `register.cy.ts` "creates an account…" (needs `CYPRESS_REGISTRATION_CODE`) | Code done; **e2e not run yet** (hook not enabled) |
-| 2 wrong code rejected, no account | Hook SQL test (rollback) + `register.cy.ts` "rejects a wrong registration code" | Hook verified in SQL; **e2e pending** until the hook is enabled |
+| 1 valid sign-up → logged in | `register.cy.ts` "creates an account…" (with `CYPRESS_REGISTRATION_CODE`) | Passing (e2e against the hosted DB) |
+| 2 wrong code rejected, no account | Hook SQL test + `register.cy.ts` "rejects a wrong registration code" | Passing; DB check: no account created |
 | 3 duplicate email → generic error | `signUpFailureReason` unit test | Unit-tested |
 | 4 field validation | `registrationValidation.test.ts` + `register.cy.ts` field errors | Passing |
-| 5 code not in bundle/repo | The code exists only in `private.registration_code`; nothing in source | Verified by review |
+| 5 code not in bundle/repo | Not in the bundle. **Deviation by user decision (2026-11-28):** the README publishes the demo code `123456` so the lecturer can register | Not in the bundle; in the README on purpose |
 
 ### Verification run
 - `npx tsc --noEmit`: OK.
@@ -46,8 +46,22 @@ Branch: `story-001-registration` (stacked on `adf-setup` until PR #11 is merged)
 - The hook error message (`invalid_registration_code`) reaches the client in `error.message`, per the Supabase docs ("propagates the error message to the client"). The unit test covers the mapping; the e2e wrong-code test confirms it once the hook is enabled.
 - The registration code must be ≥ 6 characters (DB check). This is a technical guard, not a business rule.
 
+### Final verification (2026-11-28, after the dashboard setup)
+- The user enabled the hook, turned off "Confirm email", set the minimum password to 8 and set the code.
+- Cypress against the hosted DB:
+  - register 4/4;
+  - login 5/5 (demo account);
+  - apiaries 2/4. The 2 failures are pre-existing and unrelated to this story (see below).
+- **Bug found and fixed:** the code still ended up in `raw_user_meta_data`, because Supabase Auth writes the metadata again with an UPDATE after the insert.
+  - Fix: the strip trigger now also runs `before update of raw_user_meta_data`. Applied to the DB, and the existing row is cleaned.
+  - A new sign-up is confirmed clean: no code stored, and the profile name is set.
+- `npm test` 11/11, `tsc` OK.
+
 ### Open / risks
-- **User action needed (dashboard):** enable the hook, turn off "Confirm email", set minimum password 8, set the code. **Until the hook is enabled, sign-up via the API is open without a code** (this was already the case before this story if sign-ups were enabled).
+- Dashboard setup: done by the user.
+- **The registration code `123456` is public in the README** (user decision). Anyone reading the repo can create an account, so BR-ACCOUNT-001 only keeps out people who haven't seen the README. Rotate the code (SQL in the README) to close registration again.
+- Pre-existing failures in `apiaries.cy.ts` (lines 28, 57): `cy.contains('Owner')` and `cy.contains('No hives yet')` match a hidden copy on the apiary list behind the current screen, because the demo account already has apiaries. These are test-only issues, not caused by Story_001.
+- Each happy-path e2e run creates a `cypress-<timestamp>@example.com` account; two exist now.
 - With the hook enabled, creating users through the dashboard "Add user" may also be rejected. Use the app's sign-up instead.
 - Pre-existing advisor warnings, not from this story: `public.rls_auto_enable()` is executable by `anon` (that function is not in the repo migrations); leaked-password protection is off (Pro feature).
 - Port 8081 is used by another program on this PC. Cypress was run against 8082 with `--config baseUrl=http://localhost:8082`.

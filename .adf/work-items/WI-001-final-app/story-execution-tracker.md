@@ -2,7 +2,7 @@
 
 | LineId | StoryId | Title | Epic | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Story_001 | Register an account with a registration code | A Account & Profile | Doing |
+| 1 | Story_001 | Register an account with a registration code | A Account & Profile | Done |
 | 2 | Story_002 | Change my display name in Settings | A Account & Profile | ToDo |
 | 3 | Story_008 | Log a note on a hive and view the hive log | C Hive log | ToDo |
 | 4 | Story_009 | Log varroa treatment, feeding, super change and inspection | C Hive log | ToDo |

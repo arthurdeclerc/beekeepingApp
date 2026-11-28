@@ -78,6 +78,8 @@ Log in with the demo account:
 
 The demo account already has a few apiaries and hives. The database is hosted on Supabase.
 
+To create your own account, use **Create account** on the login screen with registration code `123456`.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Target Audience
@@ -135,7 +137,7 @@ The demo account already has a few apiaries and hives. The database is hosted on
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8
-   - Set the registration code in the SQL Editor (never commit it):
+   - Set the registration code in the SQL Editor (the live demo uses `123456`):
      `insert into private.registration_code (code) values ('...') on conflict (id) do update set code = excluded.code;`
 5. Create an account in the app with *Create account* and the registration code.
 

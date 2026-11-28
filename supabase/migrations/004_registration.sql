@@ -79,6 +79,7 @@ revoke execute on function public.hook_check_registration_code(jsonb) from publi
 
 -- 4. After sign-up -------------------------------------------------------------
 -- Remove the typed code from the stored user metadata, so it is not kept per user (ADR002).
+-- Also on update: Supabase Auth writes the sign-up metadata again right after the insert.
 create function public.strip_registration_code()
 returns trigger
 language plpgsql
@@ -91,7 +92,7 @@ end;
 $$;
 
 create trigger users_strip_registration_code
-before insert on auth.users
+before insert or update of raw_user_meta_data on auth.users
 for each row execute function public.strip_registration_code();
 
 -- Create the profile with the display name given at sign-up (DEC-005).
