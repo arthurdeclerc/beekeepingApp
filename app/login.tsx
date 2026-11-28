@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useAuthStore } from '../src/state/useAuthStore';
 import { AuthFailure } from '../src/services/authService';
+import { EMAIL_PATTERN } from '../src/utils/registrationValidation';
 import { Alert } from '../src/components/Alert';
 import { CenteredColumn } from '../src/components/CenteredColumn';
 import { Logo } from '../src/components/Logo';
@@ -13,7 +14,6 @@ import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
 import { colors } from '../src/theme/theme';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MS = 30_000;
 
@@ -118,12 +118,20 @@ export default function LoginScreen() {
               )}
             </Stack>
 
-            <StyledButton
-              label="Log in"
-              onPress={handleLogin}
-              isLoading={isLoading}
-              testID="login-button"
-            />
+            <Stack gap="sm">
+              <StyledButton
+                label="Log in"
+                onPress={handleLogin}
+                isLoading={isLoading}
+                testID="login-button"
+              />
+              <StyledButton
+                label="Create account"
+                variant="secondary"
+                onPress={() => router.push('/register')}
+                testID="go-to-register-button"
+              />
+            </Stack>
           </Stack>
         </CenteredColumn>
       </Screen>

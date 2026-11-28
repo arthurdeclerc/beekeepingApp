@@ -3,7 +3,7 @@
 describe('Apiaries', () => {
   beforeEach(() => {
     cy.login();
-    cy.visit('/');
+    cy.visitApp('/');
   });
 
   it('shows the apiary list with a button to add one', () => {
@@ -29,7 +29,8 @@ describe('Apiaries', () => {
 
     // lands on the new apiary, as its owner
     cy.get('[data-testid="apiary-detail-name"]').should('contain', name);
-    cy.contains('Owner').should('be.visible');
+    // ':visible': the apiary list stays mounted (hidden) behind this screen and also says "Owner".
+    cy.contains(':visible', 'Owner').should('be.visible');
 
     // edit
     cy.get('[data-testid="edit-apiary-button"]').click();
@@ -52,7 +53,7 @@ describe('Apiaries', () => {
 describe('Hives', () => {
   beforeEach(() => {
     cy.login();
-    cy.visit('/');
+    cy.visitApp('/');
   });
 
   it('adds a hive to an apiary', () => {
@@ -61,11 +62,12 @@ describe('Hives', () => {
     cy.get('[data-testid="new-apiary-button"]').click();
     cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
     cy.get('[data-testid="apiary-save-button"]').click();
-    cy.contains('No hives yet').should('be.visible');
+    cy.contains(':visible', 'No hives yet').should('be.visible');
 
     cy.get('[data-testid="add-hive-button"]').click();
     cy.get('[data-testid="hive-save-button"]').click();
-    cy.contains('Enter a name or number.').should('be.visible');
+    // The form scrolls to the save button; the field error sits above it.
+    cy.contains('Enter a name or number.').scrollIntoView().should('be.visible');
 
     cy.get('[data-testid="hive-name-input"]').type('Hive 1');
     cy.get('[data-testid="hive-type-langstroth"]').click();
@@ -81,7 +83,7 @@ describe('Hives', () => {
     cy.get('[data-testid="queen-breed-input"]').type('Buckfast');
     cy.get('[data-testid="queen-marked-toggle"]').click();
     cy.get('[data-testid="hive-save-button"]').click();
-    cy.contains('Queen 2025 · Buckfast · marked').should('be.visible');
+    cy.contains('Queen 2025 Â· Buckfast Â· marked').should('be.visible');
 
     // clean up
     cy.get('[data-testid="delete-apiary-button"]').click();

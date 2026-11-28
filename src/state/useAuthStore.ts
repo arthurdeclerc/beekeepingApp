@@ -4,9 +4,10 @@ import { useHiveStore } from './useHiveStore';
 import {
   login as loginService,
   logout as logoutService,
+  signUp as signUpService,
   watchSession,
 } from '../services/authService';
-import type { Credentials } from '../types/Auth';
+import type { Credentials, RegistrationInput } from '../types/Auth';
 import type { User } from '../types/User';
 
 interface AuthState {
@@ -16,6 +17,7 @@ interface AuthState {
   isInitialized: boolean;
   isLoading: boolean;
   initialize: () => () => void;
+  signUp: (input: RegistrationInput) => Promise<void>;
   login: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -33,6 +35,17 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
       set({ user, isAuthenticated: user !== undefined, isInitialized: true });
     }),
+  // Story_001: create the account; on success the user is logged in like after login().
+  signUp: async (input) => {
+    set({ isLoading: true });
+    try {
+      const user = await signUpService(input);
+      set({ user, isAuthenticated: true, isLoading: false });
+    } catch (error) {
+      set({ isLoading: false });
+      throw error;
+    }
+  },
   login: async (credentials) => {
     set({ isLoading: true });
     try {

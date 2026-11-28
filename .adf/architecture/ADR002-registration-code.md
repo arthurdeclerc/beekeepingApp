@@ -25,3 +25,8 @@ Option 1. The stored metadata holds only the code that user typed in themselves,
 ## Consequences
 - The hook must be enabled in the dashboard (Authentication > Hooks), next to running the migration.
 - Fallback when the spike fails (hook unavailable on the plan, or the metadata is missing in the payload): option 2.
+
+## Update 2026-11-28 (Story_001)
+- Spike R1 passed: the hook is available on Free and receives `user_metadata`.
+- The entered code is stripped from the user metadata by a trigger (on insert and update), so the stated con no longer applies.
+- By the user's decision, the demo code is published in the README for the lecturer. Rotating it closes registration again.

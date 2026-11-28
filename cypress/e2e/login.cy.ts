@@ -1,6 +1,6 @@
 describe('Login screen', () => {
   beforeEach(() => {
-    cy.visit('/login');
+    cy.visitApp('/login');
   });
 
   it('renders the login form', () => {
