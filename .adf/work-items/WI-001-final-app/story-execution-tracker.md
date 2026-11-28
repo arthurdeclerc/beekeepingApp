@@ -1,0 +1,33 @@
+# Story execution tracker: WI-001-final-app
+
+| LineId | StoryId | Title | Epic | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Story_001 | Register an account with a registration code | A Account & Profile | ToDo |
+| 2 | Story_002 | Change my display name in Settings | A Account & Profile | ToDo |
+| 3 | Story_008 | Log a note on a hive and view the hive log | C Hive log | ToDo |
+| 4 | Story_009 | Log varroa treatment, feeding, super change and inspection | C Hive log | ToDo |
+| 5 | Story_010 | Edit and delete log entries | C Hive log | ToDo |
+| 6 | Story_011 | Log one action for several hives of an apiary at once | C Hive log | ToDo |
+| 7 | Story_003 | Owner invites a beekeeper to an apiary | B Shared apiaries | ToDo |
+| 8 | Story_004 | Invitee accepts or declines an invitation | B Shared apiaries | ToDo |
+| 9 | Story_005 | Owner sees members and changes a member's role | B Shared apiaries | ToDo |
+| 10 | Story_006 | Owner removes a member or cancels an invitation | B Shared apiaries | ToDo |
+| 11 | Story_007 | Member leaves an apiary | B Shared apiaries | ToDo |
+| 12 | Story_012 | Create a reminder and see an apiary's reminders | D Reminders | ToDo |
+| 13 | Story_013 | Complete or delete a reminder | D Reminders | ToDo |
+| 14 | Story_014 | Get a follow-up reminder suggestion after logging | D Reminders | ToDo |
+| 15 | Story_015 | Set my default follow-up days per action type | D Reminders | ToDo |
+| 16 | Story_017 | Record a honey harvest on a hive | F Honey | ToDo |
+| 17 | Story_018 | Manage my jar sizes | F Honey | ToDo |
+| 18 | Story_019 | Jar honey from one or more harvests | F Honey | ToDo |
+| 19 | Story_020 | View the honey inventory | F Honey | ToDo |
+| 20 | Story_016 | Move a hive to another apiary with its history | E Moving hives | ToDo |
+| 21 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
+| 22 | Story_022 | Remove jars from stock | F Honey | ToDo |
+
+Order rationale:
+- Account and name first: every other story shows authors.
+- The hive log is the core value for the client, ahead of sharing.
+- Sharing next, then reminders (they build on the log), then honey.
+- The move comes last in the MVP because it carries the log, reminders and harvests along.
+- Nice-to-have last.
