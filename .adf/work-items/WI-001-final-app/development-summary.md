@@ -51,7 +51,7 @@ Branch: `story-001-registration` (stacked on `adf-setup` until PR #11 is merged)
 - Cypress against the hosted DB:
   - register 4/4;
   - login 5/5 (demo account);
-  - apiaries 2/4. The 2 failures are pre-existing and unrelated to this story (see below).
+  - apiaries 4/4 after the spec fix (see below).
 - **Bug found and fixed:** the code still ended up in `raw_user_meta_data`, because Supabase Auth writes the metadata again with an UPDATE after the insert.
   - Fix: the strip trigger now also runs `before update of raw_user_meta_data`. Applied to the DB, and the existing row is cleaned.
   - A new sign-up is confirmed clean: no code stored, and the profile name is set.
@@ -60,7 +60,11 @@ Branch: `story-001-registration` (stacked on `adf-setup` until PR #11 is merged)
 ### Open / risks
 - Dashboard setup: done by the user.
 - **The registration code `123456` is public in the README** (user decision). Anyone reading the repo can create an account, so BR-ACCOUNT-001 only keeps out people who haven't seen the README. Rotate the code (SQL in the README) to close registration again.
-- Pre-existing failures in `apiaries.cy.ts` (lines 28, 57): `cy.contains('Owner')` and `cy.contains('No hives yet')` match a hidden copy on the apiary list behind the current screen, because the demo account already has apiaries. These are test-only issues, not caused by Story_001.
+- Pre-existing failures in `apiaries.cy.ts`: **fixed** in a follow-up commit.
+  - Hidden list text was matched → now `:visible`.
+  - A field error was clipped by the scroll view → now `scrollIntoView`.
+  - A Latin-1 byte for `·` → now UTF-8.
+  - The full suite now passes: 13/13.
 - Each happy-path e2e run creates a `cypress-<timestamp>@example.com` account; two exist now.
 - With the hook enabled, creating users through the dashboard "Add user" may also be rejected. Use the app's sign-up instead.
 - Pre-existing advisor warnings, not from this story: `public.rls_auto_enable()` is executable by `anon` (that function is not in the repo migrations); leaked-password protection is off (Pro feature).
