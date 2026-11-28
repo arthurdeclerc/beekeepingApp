@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="c4-context" name="C4 L1 - System Context">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="beekeeper" value="&lt;b&gt;Beekeeper&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Owner, administrator, contributor or read-only member of one or more apiaries." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;fontColor=#ffffff;strokeColor=#073b6f;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="registrar" value="&lt;b&gt;Registrar (Arthur)&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Hands out and rotates the registration code." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;fontColor=#ffffff;strokeColor=#073b6f;" vertex="1" parent="1">
+          <mxGeometry x="60" y="420" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="hivemind" value="&lt;b&gt;HiveMind&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;&lt;br&gt;Apiaries, hives, members, action log, reminders, honey harvest and jar stock." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0b4884;" vertex="1" parent="1">
+          <mxGeometry x="440" y="220" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="supabase" value="&lt;b&gt;Supabase&lt;/b&gt;&lt;br&gt;[External System]&lt;br&gt;&lt;br&gt;Auth (accounts, JWT, sign-up hook) and hosted PostgreSQL with RLS." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#8a8a8a;" vertex="1" parent="1">
+          <mxGeometry x="820" y="80" width="230" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="os" value="&lt;b&gt;Phone OS notifications&lt;/b&gt;&lt;br&gt;[External System]&lt;br&gt;&lt;br&gt;Android / iOS local notifications for due reminders." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#8a8a8a;" vertex="1" parent="1">
+          <mxGeometry x="820" y="380" width="230" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="Logs hive work, manages apiaries, members and honey" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="beekeeper" target="hivemind">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="Sets registration code (dashboard)" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="1" source="registrar" target="supabase">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="475" />
+              <mxPoint x="360" y="30" />
+              <mxPoint x="935" y="30" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="Signs in/up, reads and writes data [HTTPS]" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="hivemind" target="supabase">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="Schedules reminder notifications" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="hivemind" target="os">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Shows due reminder" style="endArrow=classic;html=1;rounded=0;dashed=1;" edge="1" parent="1" source="os" target="beekeeper">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="935" y="600" />
+              <mxPoint x="170" y="600" />
+              <mxPoint x="170" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
