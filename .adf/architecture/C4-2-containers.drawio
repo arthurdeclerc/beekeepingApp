@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="c4-containers" name="C4 L2 - Containers">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="user" value="&lt;b&gt;Beekeeper&lt;/b&gt;&lt;br&gt;[Person]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;fontColor=#ffffff;strokeColor=#073b6f;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" value="HiveMind [Software System]" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="980" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="app" value="&lt;b&gt;Mobile app&lt;/b&gt;&lt;br&gt;[Container: Expo / React Native, TypeScript]&lt;br&gt;&lt;br&gt;Android .apk (final), iOS, web PWA on Vercel.&lt;br&gt;Layers: app/ screens (Expo Router) → src/state (Zustand) → src/services (only place that calls Supabase). UI on src/components/primitives." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;fontColor=#ffffff;strokeColor=#3c7fc0;align=center;" vertex="1" parent="1">
+          <mxGeometry x="300" y="260" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="local" value="&lt;b&gt;Device storage&lt;/b&gt;&lt;br&gt;[Container: SecureStore / AsyncStorage]&lt;br&gt;&lt;br&gt;Session tokens (SecureStore); reminderId → notificationId map (AsyncStorage)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;fontColor=#ffffff;strokeColor=#3c7fc0;" vertex="1" parent="1">
+          <mxGeometry x="300" y="560" width="320" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="&lt;b&gt;Supabase Auth&lt;/b&gt;&lt;br&gt;[Container: managed]&lt;br&gt;&lt;br&gt;Email + password, JWT. Hook before_user_created checks the registration code (ADR002). Email confirmation off." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#8a8a8a;" vertex="1" parent="1">
+          <mxGeometry x="760" y="80" width="420" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;PostgreSQL database&lt;/b&gt;&lt;br&gt;[Container: Supabase Postgres + PostgREST]&lt;br&gt;&lt;br&gt;Tables: apiaries, apiary_members, apiary_invitations, hives, hive_location_changes, hive_actions, honey_harvests, jar_sizes, jarrings (+ sources, lines), stock_removals, reminders, reminder_defaults; private.registration_code.&lt;br&gt;RLS per role + security-definer RPCs for multi-row rules (ADR001). Stock and remaining-kg views (ADR005)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#8a8a8a;" vertex="1" parent="1">
+          <mxGeometry x="760" y="260" width="420" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="notif" value="&lt;b&gt;OS notification service&lt;/b&gt;&lt;br&gt;[External: Android / iOS]&lt;br&gt;&lt;br&gt;Local scheduled notifications via expo-notifications (ADR006). Not on web." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#8a8a8a;" vertex="1" parent="1">
+          <mxGeometry x="760" y="560" width="420" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="Uses" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="user" target="app">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="signUp / signIn [HTTPS, supabase-js]" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="app" target="auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r3" value="Table queries + rpc() with JWT [HTTPS, supabase-js]" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="app" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="auth.uid() / JWT email in RLS" style="endArrow=classic;html=1;rounded=0;dashed=1;" edge="1" parent="1" source="auth" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="Reads / writes" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="app" target="local">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="Schedules / cancels" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="app" target="notif">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="420" />
+              <mxPoint x="690" y="615" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

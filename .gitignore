@@ -6,7 +6,8 @@ cypress/videos/
 cypress/screenshots/
 .DS_Store
 docs
-.claude
+.claude/*
+!.claude/skills/
 .idea
 .expo
 *.pem
