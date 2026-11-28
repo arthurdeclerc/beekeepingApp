@@ -3,7 +3,7 @@
 describe('Apiaries', () => {
   beforeEach(() => {
     cy.login();
-    cy.visit('/');
+    cy.visitApp('/');
   });
 
   it('shows the apiary list with a button to add one', () => {
@@ -52,7 +52,7 @@ describe('Apiaries', () => {
 describe('Hives', () => {
   beforeEach(() => {
     cy.login();
-    cy.visit('/');
+    cy.visitApp('/');
   });
 
   it('adds a hive to an apiary', () => {

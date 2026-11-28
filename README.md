@@ -91,6 +91,7 @@ The demo account already has a few apiaries and hives. The database is hosted on
 ## Roadmap
 
 - [x] Log in with email and password (Supabase Auth)
+- [x] Create an account with a registration code
 - [x] Apiaries: create, edit and delete
 - [x] Roles per apiary, enforced by Row Level Security
 - [x] Hives: add to an apiary and edit
@@ -130,7 +131,13 @@ The demo account already has a few apiaries and hives. The database is hosted on
    1. `001_apiaries.sql` (apiaries, members and roles)
    2. `002_hives.sql` (hives)
    3. `003_hive_queen.sql` (queen details)
-4. Create a test user: Supabase > Authentication > Users > Add user (tick *Auto Confirm User*).
+   4. `004_registration.sql` (sign-up with a registration code, display names)
+4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
+   - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
+   - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8
+   - Set the registration code in the SQL Editor (never commit it):
+     `insert into private.registration_code (code) values ('...') on conflict (id) do update set code = excluded.code;`
+5. Create an account in the app with *Create account* and the registration code.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -142,10 +149,19 @@ The demo account already has a few apiaries and hives. The database is hosted on
 
 ## Tests
 
+Unit tests (Jest, `jest-expo`):
+
+```
+npm test
+```
+
 End-to-end tests with Cypress, with the app running on `http://localhost:8081`:
 
 ```
 CYPRESS_TEST_EMAIL=you@example.com CYPRESS_TEST_PASSWORD=... npm run cypress:run
+
+# optional: also run the real sign-up test (creates a new account each run)
+CYPRESS_REGISTRATION_CODE=... npm run cypress:run
 ```
 
 ## Project Rules

@@ -2,7 +2,7 @@ import { AppState } from 'react-native';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabaseClient';
-import type { AuthFailureReason, Credentials } from '../types/Auth';
+import type { AuthFailureReason, Credentials, RegistrationInput } from '../types/Auth';
 import type { User } from '../types/User';
 
 export class AuthFailure extends Error {
@@ -39,6 +39,47 @@ export async function login({ email, password }: Credentials): Promise<User> {
     if (error.code === 'invalid_credentials') throw new AuthFailure('invalid_credentials');
     throw new AuthFailure('unknown');
   }
+  return toUser(data.session);
+}
+
+/**
+ * Turns a Supabase sign-up error into a reason the screen can explain (Story_001).
+ * The hook (migration 004) rejects with the message `invalid_registration_code` or
+ * `invalid_display_name`. An existing email becomes the generic `signup_failed`, so the
+ * screen never confirms that an account exists (AF-ACCOUNT-001).
+ */
+export function signUpFailureReason(error: { code?: string; message: string }): AuthFailureReason {
+  if (error.message.includes('invalid_registration_code')) return 'invalid_registration_code';
+  if (error.message.includes('invalid_display_name')) return 'invalid_display_name';
+  if (error.code === 'weak_password') return 'weak_password';
+  if (error.code === 'user_already_exists' || error.code === 'email_exists') return 'signup_failed';
+  return 'unknown';
+}
+
+/**
+ * Creates an account and logs the new user in (Story_001, BR-ACCOUNT-001/002, DEC-005).
+ * The display name and the registration code travel as sign-up metadata; the server
+ * hook checks both and a trigger removes the code before the user is stored.
+ * Throws AuthFailure when the server rejects the sign-up or no session comes back.
+ */
+export async function signUp({
+  email,
+  password,
+  displayName,
+  registrationCode,
+}: RegistrationInput): Promise<User> {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password,
+    options: { data: { name: displayName.trim(), registration_code: registrationCode.trim() } },
+  });
+
+  if (error !== null) {
+    if (isAuthRetryableFetchError(error)) throw new AuthFailure('network');
+    throw new AuthFailure(signUpFailureReason(error));
+  }
+  // No session means "Confirm email" is still on in Supabase; the app requires it off (ADR002).
+  if (data.session === null) throw new AuthFailure('unknown');
   return toUser(data.session);
 }
 
