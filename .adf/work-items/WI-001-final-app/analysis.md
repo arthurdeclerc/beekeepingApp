@@ -157,6 +157,10 @@ RegistrationCode (single, server-side)
   - INV-STOCK-001: the count removed ≤ the jars in stock for that size + type + year.
   - Which jarring the removal comes from (needed for lot traceability): OQ-019.
 
+#### ENT-010 `Profile`
+- **Purpose:** the display name shown as author (DEC-005).
+- **Attributes:** `user`, `displayName` (required for new accounts; empty for older accounts, then email is shown).
+
 #### ENT-009 `RegistrationCode`
 - **Purpose:** single secret that a new user must enter to register.
 - **Rule:** stored server-side only. Changed by the `REGISTRAR` in the database.
@@ -308,6 +312,7 @@ Notation: **Contributor+** = `OWNER`, `ADMINISTRATOR`, `CONTRIBUTOR` of the apia
 | DEC-001 | Work item covers all open idea items 3, 6, 8-12 | RESOLVED | Yes | Arthur |
 | DEC-002 | Self-registration | RESOLVED | Yes, with email + password + one secret registration code, checked server-side, changeable in the database | Arthur |
 | DEC-003 | Honey harvest log entry = honey extraction record | RESOLVED | One entry; it appears in the hive log | Arthur |
+| DEC-005 | Users have a display name (`Profile`) | RESOLVED | Required at sign-up, editable in Settings, email as fallback; shown as author everywhere | Arthur |
 | DEC-004 | A harvest carries the honey type | RESOLVED | Derived from INV-HONEY-003: jarring groups by type, so the type is set at harvest | Arthur (confirm) |
 | OQ-001 | How to invite? | RESOLVED | By email; a pending invitation that the invitee accepts or declines in the Invitations block on the home screen; also for emails without an account yet | Arthur |
 | OQ-002 | Invite to all apiaries at once? | RESOLVED | No, per apiary | Arthur |
@@ -325,17 +330,17 @@ Notation: **Contributor+** = `OWNER`, `ADMINISTRATOR`, `CONTRIBUTOR` of the apia
 | OQ-014 | Out of scope? | RESOLVED | Webshop, weight monitoring, offline: out | Arthur |
 | OQ-015 | Data on delete? | RESOLVED | Logs and reminders are deleted; honey records are kept | Arthur |
 | OQ-016 | Single-hive delete? | DEFERRED | Not requested; no such capability today | Arthur |
-| OQ-017 | Exact field formats per action type (free text vs. lists, units) | OPEN | Story level | Arthur |
-| OQ-018 | Remove a jar size that still has stock? | OPEN | — | Arthur |
-| OQ-019 | Stock removal: which jarring/lot does it come from (traceability of removed jars)? | OPEN | — | Arthur |
-| OQ-020 | Password rules for registration (min. length)? | OPEN | — | Arthur |
-| OQ-021 | Do open reminders on a hive move along with the hive? | OPEN | — | Arthur |
-| OQ-022 | Upper limit for default reminder days? | OPEN | Story level | Arthur |
-| OQ-023 | Must jars filled (count × size) match the kg used? | OPEN | — | Arthur |
-| OQ-024 | Per-apiary filter for a jarring that mixes apiaries? | OPEN | — | Arthur |
-| OQ-025 | What is shown as author: email or a display name (no profile name exists yet)? | OPEN | — | Arthur |
+| OQ-017 | Exact field formats per action type (free text vs. lists, units) | RESOLVED | Varroa product + dose: free text. Feeding type: list (sugar syrup, fondant, honey, pollen, other) + amount number with unit (L, kg). Super count: whole number 1-5 | Arthur |
+| OQ-018 | Remove a jar size that still has stock? | RESOLVED | Removing a size only hides it for new jarrings; existing stock stays visible | Arthur |
+| OQ-019 | Stock removal: which jarring/lot does it come from (traceability of removed jars)? | RESOLVED | No: removal by size + type + year only | Arthur |
+| OQ-020 | Password rules for registration (min. length)? | RESOLVED | Minimum 8 characters | Arthur |
+| OQ-021 | Do open reminders on a hive move along with the hive? | RESOLVED | Yes, open hive reminders move with the hive | Arthur |
+| OQ-022 | Upper limit for default reminder days? | RESOLVED | Default days 1-365 | Arthur |
+| OQ-023 | Must jars filled (count × size) match the kg used? | RESOLVED | Jar weight (count x size) must be <= kg used; the difference is shown as info | Arthur |
+| OQ-024 | Per-apiary filter for a jarring that mixes apiaries? | RESOLVED | A mixed jarring shows under every contributing apiary, labelled "mixed"; no split totals | Arthur |
+| OQ-025 | What is shown as author: email or a display name (no profile name exists yet)? | RESOLVED | Display name: required at sign-up, editable in Settings, email as fallback when empty (DEC-005) | Arthur |
 
-OQ-017 to OQ-025 are detail questions. They do not block architecture and can be settled during story writing.
+OQ-017 to OQ-025 were resolved during story writing (2026-11-28).
 
 ## 10. Traceability
 | Analysis ID | Source Requirement | Related Architecture | Related Epic / Story | Related Test |

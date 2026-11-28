@@ -35,7 +35,7 @@ New files follow the existing layout. Names are indicative; the stories fix them
 
 | Capability | Migration | Service | Store | Screens / components |
 | --- | --- | --- | --- | --- |
-| CAP-001 RegisterAccount | `004_registration.sql` (private code table, auth hook fn) | `authService.signUp` | `useAuthStore` | `app/register.tsx`, link from `login.tsx` |
+| CAP-001 RegisterAccount + DEC-005 profile | `004_registration.sql` (private code table, auth hook fn, `profiles` table with display_name filled from sign-up metadata; read by co-members via RLS) | `authService.signUp` | `useAuthStore` | `app/register.tsx`, link from `login.tsx` |
 | CAP-002..004 Members | `005_invitations.sql` (table, RLS, RPCs, member-list fn) | `memberService.ts` | `useMemberStore.ts` | Invitations block on `app/(app)/index.tsx`; `apiary/[id]/members.tsx` |
 | CAP-005 MoveHive | `006_hive_moves.sql` (location table, `move_hive` RPC) | `hiveService.moveHive` | `useHiveStore` | Move action on hive edit/detail |
 | CAP-006/007 Log + batch | `007_hive_actions.sql` (enum, table, checks, RLS, `log_batch_action` RPC) | `hiveActionService.ts` | `useHiveActionStore.ts` | Hive detail with log; `hive/[hiveId]/log/new.tsx`; `apiary/[id]/batch.tsx`; `ActionForm` per type |
