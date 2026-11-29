@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Platform } from 'react-native';
+import { Stack as RouterStack } from 'expo-router';
+import { useAuthStore } from '../../src/state/useAuthStore';
+import { Alert } from '../../src/components/Alert';
+import { StyledButton } from '../../src/components/StyledButton';
+import { InputField } from '../../src/components/primitives/InputField';
+import { Screen } from '../../src/components/primitives/Screen';
+import { Skeleton } from '../../src/components/primitives/Skeleton';
+import { Stack } from '../../src/components/primitives/Stack';
+import { Text } from '../../src/components/primitives/Text';
+import { nameOrEmail } from '../../src/utils/displayName';
+import { messageForError } from '../../src/utils/errorMessages';
+import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from '../../src/utils/registrationValidation';
+import { colors } from '../../src/theme/theme';
+
+/** Story_002: set or change the display name others see as author (DEC-005). */
+export default function SettingsScreen() {
+  const { user, displayName, loadDisplayName, saveDisplayName } = useAuthStore();
+  const [name, setName] = useState('');
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [fieldError, setFieldError] = useState<string | undefined>(undefined);
+  const [formError, setFormError] = useState<string | undefined>(undefined);
+  const [isSaved, setIsSaved] = useState(false);
+
+  // Load once and prefill the field with the stored name ('' for accounts without one).
+  useEffect(() => {
+    loadDisplayName()
+      .then(() => setName(useAuthStore.getState().displayName))
+      .catch((error: unknown) => setFormError(messageForError(error)))
+      .finally(() => setHasLoaded(true));
+  }, [loadDisplayName]);
+
+  const handleSave = async () => {
+    setIsSaved(false);
+    setFormError(undefined);
+    const error = validateDisplayName(name);
+    setFieldError(error);
+    if (error !== undefined) return;
+
+    setIsSaving(true);
+    try {
+      await saveDisplayName(name);
+      setName(useAuthStore.getState().displayName);
+      setIsSaved(true);
+    } catch (saveError) {
+      setFormError(messageForError(saveError));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <RouterStack.Screen options={{ title: 'Settings' }} />
+      <Screen padding="lg">
+        {!hasLoaded ? (
+          <Skeleton height={120} borderRadius={12} />
+        ) : (
+          <Stack gap="md">
+            <InputField
+              label="Name"
+              value={name}
+              onChangeText={(text) => {
+                setName(text);
+                setIsSaved(false);
+              }}
+              placeholder="How others see you"
+              autoComplete="name"
+              textContentType="name"
+              autoCapitalize="words"
+              maxLength={MAX_DISPLAY_NAME_LENGTH}
+              error={fieldError}
+              editable={!isSaving}
+              testID="display-name-input"
+            />
+            <Text size="sm" color={colors.textMuted} testID="shown-as">
+              Others see you as: {nameOrEmail(displayName, user?.email ?? '')}
+            </Text>
+            {formError !== undefined && (
+              <Alert testID="settings-error">
+                <Text size="sm" color={colors.danger}>{formError}</Text>
+              </Alert>
+            )}
+            {isSaved && (
+              <Text size="sm" testID="settings-saved">Saved.</Text>
+            )}
+            <StyledButton
+              label="Save name"
+              onPress={() => void handleSave()}
+              isLoading={isSaving}
+              testID="save-display-name-button"
+            />
+          </Stack>
+        )}
+      </Screen>
+    </KeyboardAvoidingView>
+  );
+}

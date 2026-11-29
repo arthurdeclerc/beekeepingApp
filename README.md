@@ -94,6 +94,7 @@ To create your own account, use **Create account** on the login screen with regi
 
 - [x] Log in with email and password (Supabase Auth)
 - [x] Create an account with a registration code
+- [x] Settings: change your display name
 - [x] Apiaries: create, edit and delete
 - [x] Roles per apiary, enforced by Row Level Security
 - [x] Hives: add to an apiary and edit
@@ -134,6 +135,7 @@ To create your own account, use **Create account** on the login screen with regi
    2. `002_hives.sql` (hives)
    3. `003_hive_queen.sql` (queen details)
    4. `004_registration.sql` (sign-up with a registration code, display names)
+   5. `005_profile_update.sql` (change your own display name)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8
