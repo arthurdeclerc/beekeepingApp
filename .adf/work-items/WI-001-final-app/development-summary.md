@@ -69,3 +69,39 @@ Branch: `story-001-registration` (stacked on `adf-setup` until PR #11 is merged)
 - With the hook enabled, creating users through the dashboard "Add user" may also be rejected. Use the app's sign-up instead.
 - Pre-existing advisor warnings, not from this story: `public.rls_auto_enable()` is executable by `anon` (that function is not in the repo migrations); leaked-password protection is off (Pro feature).
 - Port 8081 is used by another program on this PC. Cypress was run against 8082 with `--config baseUrl=http://localhost:8082`.
+
+---
+
+## Story_002: Change my display name in Settings
+Branch: `story-002-display-name` (from `main` after PR #12). Date: 2026-11-29.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/005_profile_update.sql` | Update policy: only your own profile, and never an empty name (DEC-005). Column grant on `display_name` only. **Applied to the hosted project.** |
+| Utils | `src/utils/displayName.ts` | `nameOrEmail`: shows the email when no name is set (AC2). |
+| Utils | `src/utils/registrationValidation.ts` | `validateDisplayName`, now shared by sign-up and Settings. |
+| Service | `src/services/profileService.ts` | `getMyDisplayName`, `updateMyDisplayName`. Rows are parsed, errors go through `toServiceError`. |
+| State | `src/state/useAuthStore.ts` | `displayName`, `loadDisplayName`, `saveDisplayName`; `user.name` is kept in step; cleared on logout. |
+| UI | `app/(app)/settings.tsx` (new), `app/(app)/index.tsx` | Settings screen (name field, "Others see you as", Saved / error). Settings icon next to Log out. |
+| Tests | `src/utils/displayName.test.ts`, `cypress/e2e/settings.cy.ts` | 4 unit tests; 2 e2e tests. |
+| Docs | `README.md` | Migration 005, roadmap. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 a saved name is shown as author afterwards | Stored in `profiles`, which Story_008 reads for authors. Shown in "Others see you as" now. e2e: save, reload, name kept | Passing. The author display itself arrives with Story_008 (no entries exist yet) |
+| 2 an account without a name is shown by its email | `nameOrEmail` unit test; "Others see you as" uses it | Passing |
+| 3 an empty name is rejected with a field error | Unit test + e2e field error. The server rejects it too (SQL test: 42501) | Passing |
+
+### Verification
+- `npm test`: 15/15. `tsc`: OK.
+- Cypress (hosted DB, demo account): settings 2/2, apiaries 4/4, login 5/5.
+- SQL, as the demo user (rolled back):
+  - an empty name is rejected by RLS;
+  - updating another user's profile changes 0 rows.
+- Advisors: no new findings.
+
+### Notes
+- The e2e test leaves the demo account named **"Demo Beekeeper"**.
+- Technical assumption: the current user's name lives in `useAuthStore` next to the session, not in a separate store, because it belongs to the signed-in user.

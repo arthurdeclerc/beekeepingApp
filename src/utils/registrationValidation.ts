@@ -12,17 +12,27 @@ export interface RegistrationErrors {
 }
 
 /**
+ * Checks a display name (DEC-005; Story_001 sign-up, Story_002 Settings): required and at most
+ * 50 characters after trimming. Returns the field message, or undefined when the name is valid.
+ */
+export function validateDisplayName(displayName: string): string | undefined {
+  const length = displayName.trim().length;
+  if (length === 0 || length > MAX_DISPLAY_NAME_LENGTH) {
+    return `Enter a name of 1 to ${MAX_DISPLAY_NAME_LENGTH} characters.`;
+  }
+  return undefined;
+}
+
+/**
  * Checks the sign-up form before it is sent (Story_001: BR-ACCOUNT-002, OQ-020, DEC-005).
  * The server repeats the code and name checks; this only gives quick field feedback.
  * Returns one message per invalid field; an empty object means the form may be submitted.
  */
 export function validateRegistration(input: RegistrationInput): RegistrationErrors {
   const errors: RegistrationErrors = {};
-  const name = input.displayName.trim();
 
-  if (name.length === 0 || name.length > MAX_DISPLAY_NAME_LENGTH) {
-    errors.displayName = `Enter a name of 1 to ${MAX_DISPLAY_NAME_LENGTH} characters.`;
-  }
+  const nameError = validateDisplayName(input.displayName);
+  if (nameError !== undefined) errors.displayName = nameError;
   if (!EMAIL_PATTERN.test(input.email.trim())) {
     errors.email = 'Enter a valid email address.';
   }

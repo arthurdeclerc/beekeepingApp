@@ -11,6 +11,7 @@ import { StyledButton } from '../../src/components/StyledButton';
 import { EmptyState } from '../../src/components/primitives/EmptyState';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Skeleton } from '../../src/components/primitives/Skeleton';
+import { Row } from '../../src/components/primitives/Row';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { colors } from '../../src/theme/theme';
@@ -31,12 +32,20 @@ export default function ApiariesScreen() {
         options={{
           title: 'My apiaries',
           headerRight: () => (
-            <IconButton
-              icon="log-out-outline"
-              label="Log out"
-              onPress={() => void logout()}
-              testID="logout-button"
-            />
+            <Row gap="sm">
+              <IconButton
+                icon="settings-outline"
+                label="Settings"
+                onPress={() => router.push('/settings')}
+                testID="settings-button"
+              />
+              <IconButton
+                icon="log-out-outline"
+                label="Log out"
+                onPress={() => void logout()}
+                testID="logout-button"
+              />
+            </Row>
           ),
         }}
       />

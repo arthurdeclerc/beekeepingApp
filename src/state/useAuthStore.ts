@@ -7,6 +7,8 @@ import {
   signUp as signUpService,
   watchSession,
 } from '../services/authService';
+import { getMyDisplayName, updateMyDisplayName } from '../services/profileService';
+import { nameOrEmail } from '../utils/displayName';
 import type { Credentials, RegistrationInput } from '../types/Auth';
 import type { User } from '../types/User';
 
@@ -16,17 +18,22 @@ interface AuthState {
   // false until the stored session has been read, so we don't flash the login screen.
   isInitialized: boolean;
   isLoading: boolean;
+  // The user's own display name from `profiles`; '' when not set yet (Story_002).
+  displayName: string;
   initialize: () => () => void;
   signUp: (input: RegistrationInput) => Promise<void>;
   login: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
+  loadDisplayName: () => Promise<void>;
+  saveDisplayName: (displayName: string) => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   isAuthenticated: false,
   isInitialized: false,
   isLoading: false,
+  displayName: '',
   initialize: () =>
     watchSession((user) => {
       if (user === undefined) {
@@ -60,6 +67,19 @@ export const useAuthStore = create<AuthState>((set) => ({
     await logoutService();
     useApiaryStore.getState().reset();
     useHiveStore.getState().reset();
-    set({ user: undefined, isAuthenticated: false });
+    set({ user: undefined, isAuthenticated: false, displayName: '' });
+  },
+  // Story_002: read the signed-in user's display name; errors reach the caller.
+  loadDisplayName: async () => {
+    const { user } = get();
+    if (user === undefined) return;
+    set({ displayName: await getMyDisplayName(user.id) });
+  },
+  // Story_002: save the display name and keep user.name (name or email, DEC-005) in step.
+  saveDisplayName: async (displayName) => {
+    const { user } = get();
+    if (user === undefined) return;
+    const saved = await updateMyDisplayName(user.id, displayName);
+    set({ displayName: saved, user: { ...user, name: nameOrEmail(saved, user.email) } });
   },
 }));
