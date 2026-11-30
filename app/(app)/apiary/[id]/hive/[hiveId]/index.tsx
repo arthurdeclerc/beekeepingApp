@@ -1,0 +1,101 @@
+import { useEffect } from 'react';
+import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router';
+import { useApiaryStore } from '../../../../../../src/state/useApiaryStore';
+import { useHiveActionStore } from '../../../../../../src/state/useHiveActionStore';
+import { useHiveStore } from '../../../../../../src/state/useHiveStore';
+import { HiveActionCard } from '../../../../../../src/components/HiveActionCard';
+import { HiveCard } from '../../../../../../src/components/HiveCard';
+import { StyledButton } from '../../../../../../src/components/StyledButton';
+import { EmptyState } from '../../../../../../src/components/primitives/EmptyState';
+import { Screen } from '../../../../../../src/components/primitives/Screen';
+import { Skeleton } from '../../../../../../src/components/primitives/Skeleton';
+import { Stack } from '../../../../../../src/components/primitives/Stack';
+import { Text } from '../../../../../../src/components/primitives/Text';
+import { canAddHives, canLogActions } from '../../../../../../src/utils/apiaryPermissions';
+import { colors } from '../../../../../../src/theme/theme';
+
+/** Story_008: a hive with its log, newest first. Every member can read; contributor+ can add. */
+export default function HiveDetailScreen() {
+  const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
+  const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
+  const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));
+  const loadHives = useHiveStore((state) => state.loadHives);
+  const log = useHiveActionStore((state) => (hiveId === undefined ? undefined : state.logByHive[hiveId]));
+  const logError = useHiveActionStore((state) => state.error);
+  const loadLog = useHiveActionStore((state) => state.loadLog);
+
+  useEffect(() => {
+    if (!hasLoaded) void loadApiaries();
+  }, [hasLoaded, loadApiaries]);
+
+  useEffect(() => {
+    if (id !== undefined && hives === undefined) void loadHives(id);
+  }, [id, hives, loadHives]);
+
+  // Reload every time the screen opens, so entries from other members show up.
+  useEffect(() => {
+    if (hiveId !== undefined) void loadLog(hiveId);
+  }, [hiveId, loadLog]);
+
+  const apiary = apiaries.find((candidate) => candidate.id === id);
+  const hive = hives?.find((candidate) => candidate.id === hiveId);
+
+  if (!hasLoaded || hives === undefined) {
+    return (
+      <Screen padding="lg">
+        <Skeleton height={120} borderRadius={12} />
+      </Screen>
+    );
+  }
+
+  if (apiary === undefined || hive === undefined) {
+    return (
+      <Screen padding="lg">
+        <EmptyState
+          title="Hive not found"
+          description="It does not exist, or you no longer have access."
+          action={<StyledButton label="Back to my apiaries" onPress={() => router.replace('/')} />}
+        />
+      </Screen>
+    );
+  }
+
+  const params = { id: apiary.id, hiveId: hive.id };
+
+  return (
+    <Screen padding="lg" refreshing={false} onRefresh={() => void loadLog(hive.id)}>
+      <RouterStack.Screen options={{ title: hive.name }} />
+      <Stack gap="md">
+        <HiveCard hive={hive} />
+
+        {canAddHives(apiary.role) && (
+          <StyledButton
+            label="Edit hive"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/apiary/[id]/hive/[hiveId]/edit', params })}
+            testID="edit-hive-button"
+          />
+        )}
+
+        <Text size="lg" weight="bold">Log</Text>
+
+        {canLogActions(apiary.role) && (
+          <StyledButton
+            label="Add entry"
+            onPress={() => router.push({ pathname: '/apiary/[id]/hive/[hiveId]/log/new', params })}
+            testID="add-entry-button"
+          />
+        )}
+
+        {log === undefined && logError === undefined && <Skeleton height={76} borderRadius={12} />}
+        {log === undefined && logError !== undefined && (
+          <Text size="sm" color={colors.danger}>{logError}</Text>
+        )}
+        {log?.length === 0 && (
+          <EmptyState title="No entries yet" description="Notes about this hive will show up here." />
+        )}
+        {log?.map((action) => <HiveActionCard key={action.id} action={action} />)}
+      </Stack>
+    </Screen>
+  );
+}

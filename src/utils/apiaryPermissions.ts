@@ -19,3 +19,8 @@ export function canDeleteApiary(role: ApiaryRole): boolean {
 export function canAddHives(role: ApiaryRole): boolean {
   return role === 'owner' || role === 'administrator' || role === 'contributor';
 }
+
+// Story_008, BR-LOG-004: the same roles that edit hives may log actions; read-only may not.
+export function canLogActions(role: ApiaryRole): boolean {
+  return canAddHives(role);
+}

@@ -10,7 +10,7 @@ import type { Hive } from '../types/Hive';
 
 interface HiveCardProps {
   hive: Hive;
-  // Only given when the signed-in user may edit hives.
+  // Opens the hive (its log); omit to render a card that cannot be pressed.
   onPress?: () => void;
 }
 

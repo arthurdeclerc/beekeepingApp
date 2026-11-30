@@ -113,14 +113,11 @@ export default function ApiaryDetailScreen() {
             <HiveCard
               key={hive.id}
               hive={hive}
-              onPress={
-                canAddHives(apiary.role)
-                  ? () =>
-                      router.push({
-                        pathname: '/apiary/[id]/hive/[hiveId]/edit',
-                        params: { id: apiary.id, hiveId: hive.id },
-                      })
-                  : undefined
+              onPress={() =>
+                router.push({
+                  pathname: '/apiary/[id]/hive/[hiveId]',
+                  params: { id: apiary.id, hiveId: hive.id },
+                })
               }
             />
           ))}
