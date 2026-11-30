@@ -1,6 +1,7 @@
 import type {
   FeedType,
   FeedUnit,
+  HiveAction,
   HiveActionInput,
   HiveActionType,
   SuperDirection,
@@ -48,6 +49,52 @@ export interface ActionForm {
   isQueenSeen: boolean;
   isBroodSeen: boolean;
   temperament: Temperament;
+}
+
+/** A blank log form on the given date: a note, with sensible defaults for the other types. */
+export function emptyActionForm(actionDate: string): ActionForm {
+  return {
+    type: 'note',
+    actionDate,
+    note: '',
+    product: '',
+    dose: '',
+    feedType: 'sugar_syrup',
+    amountText: '',
+    unit: 'l',
+    direction: 'added',
+    countText: '1',
+    isQueenSeen: false,
+    isBroodSeen: false,
+    temperament: 'calm',
+  };
+}
+
+/** The form filled in with an existing entry, for editing it (Story_010). */
+export function toActionForm(action: HiveAction): ActionForm {
+  const form = { ...emptyActionForm(action.actionDate), type: action.type, note: action.note };
+  switch (action.type) {
+    case 'note':
+      return form;
+    case 'varroa_treatment':
+      return { ...form, product: action.details.product, dose: action.details.dose };
+    case 'feeding':
+      return {
+        ...form,
+        feedType: action.details.feedType,
+        amountText: String(action.details.amount),
+        unit: action.details.unit,
+      };
+    case 'super_change':
+      return { ...form, direction: action.details.direction, countText: String(action.details.count) };
+    case 'inspection':
+      return {
+        ...form,
+        isQueenSeen: action.details.isQueenSeen,
+        isBroodSeen: action.details.isBroodSeen,
+        temperament: action.details.temperament,
+      };
+  }
 }
 
 export type ActionFormErrors = Partial<Record<'actionDate' | 'note' | 'product' | 'dose' | 'amount' | 'count', string>>;

@@ -94,7 +94,21 @@ export default function HiveDetailScreen() {
         {log?.length === 0 && (
           <EmptyState title="No entries yet" description="Notes, treatments, feedings and inspections will show up here." />
         )}
-        {log?.map((action) => <HiveActionCard key={action.id} action={action} />)}
+        {log?.map((action) => (
+          <HiveActionCard
+            key={action.id}
+            action={action}
+            onPress={
+              action.canManage
+                ? () =>
+                    router.push({
+                      pathname: '/apiary/[id]/hive/[hiveId]/log/[actionId]/edit',
+                      params: { ...params, actionId: action.id },
+                    })
+                : undefined
+            }
+          />
+        ))}
       </Stack>
     </Screen>
   );

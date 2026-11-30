@@ -103,4 +103,40 @@ describe('Hive log', () => {
     cy.get('[data-testid="confirm-delete-button"]').click();
     cy.contains(apiaryName).should('not.exist');
   });
+  it('edits and deletes an own entry; the type stays fixed (Story_010)', () => {
+    const apiaryName = `Edit test apiary ${Date.now()}`;
+
+    cy.get('[data-testid="new-apiary-button"]').click();
+    cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
+    cy.get('[data-testid="apiary-save-button"]').click();
+    cy.get('[data-testid="add-hive-button"]').click();
+    cy.get('[data-testid="hive-name-input"]').type('Edit hive');
+    cy.get('[data-testid="hive-save-button"]').click();
+    cy.contains(':visible', 'Edit hive').click();
+
+    cy.get('[data-testid="add-entry-button"]').click();
+    cy.get('[data-testid="action-type-feeding"]').click();
+    cy.get('[data-testid="feed-amount-input"]').type('2');
+    cy.get('[data-testid="save-entry-button"]').click();
+    cy.contains(':visible', '2 L sugar syrup').should('be.visible');
+
+    // edit: other types are locked, the amount changes
+    cy.contains(':visible', 'tap to edit').click();
+    cy.get('[data-testid="action-type-note"]').should('have.attr', 'aria-disabled', 'true');
+    cy.get('[data-testid="feed-amount-input"]').should('have.value', '2').clear().type('3,5');
+    cy.get('[data-testid="save-entry-button"]').click();
+    cy.contains(':visible', '3.5 L sugar syrup').should('be.visible');
+    cy.get('[data-testid^="hive-action-"]').should('have.length', 1);
+
+    // delete with confirmation
+    cy.contains(':visible', 'tap to edit').click();
+    cy.get('[data-testid="delete-entry-button"]').click();
+    cy.get('[data-testid="confirm-delete-entry-button"]').click();
+    cy.contains(':visible', 'No entries yet').should('be.visible');
+
+    cy.go('back');
+    cy.get('[data-testid="delete-apiary-button"]').click();
+    cy.get('[data-testid="confirm-delete-button"]').click();
+    cy.contains(apiaryName).should('not.exist');
+  });
 });

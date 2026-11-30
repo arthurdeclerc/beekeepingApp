@@ -103,6 +103,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [ ] Share apiaries: invite other beekeepers and give them a role
 - [x] Hive log: dated notes per hive, with author
 - [x] Log varroa treatments, feedings, supers and inspections (queen, brood, temperament)
+- [x] Edit and delete log entries (author, or owner/administrator)
 - [ ] Honey harvest per hive and per season
 - [ ] Offline use: enter data without a connection and sync it later
 
@@ -139,6 +140,7 @@ To create your own account, use **Create account** on the login screen with regi
    5. `005_profile_update.sql` (change your own display name)
    6. `006_hive_actions.sql` (log per hive: notes)
    7. `007_action_types.sql` (varroa treatment, feeding, supers, inspection)
+   8. `008_edit_hive_actions.sql` (edit and delete log entries)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8

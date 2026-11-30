@@ -106,7 +106,10 @@ describe('Hives', () => {
 
     // clean up: saving returns to the hive screen; go back to the apiary
     cy.go('back');
-    cy.get('[data-testid="delete-apiary-button"]').click();
-    cy.get('[data-testid="confirm-delete-button"]').click();
+    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+    cy.get('[data-testid="delete-apiary-button"]:visible').click();
+    cy.get('[data-testid="confirm-delete-button"]:visible').click();
+    cy.get('[data-testid="new-apiary-button"]').should('be.visible');
+    cy.contains(apiaryName).should('not.exist');
   });
 });
