@@ -181,3 +181,9 @@ Branch: `story-009-action-types` (stacked on Story_008, which is merged in PR #1
 ### Notes
 - The DB check compares the type as text, so the enum values and the constraint can go in one migration.
 - An existing entry's type and details can't be edited yet; that is Story_010.
+
+### Follow-up fix in the same PR (2026-11-30): missing back button
+- **Bug (reported by the user):** after a page refresh or a deep link, the apiary screen had no back button. The `(app)` stack then held only that one screen.
+- **Fix:** `app/(app)/_layout.tsx` exports `unstable_settings = { initialRouteName: 'index' }`, so the apiary list is always underneath.
+- **Test:** `apiaries.cy.ts` "keeps a back button after the page is reloaded" (reload → back → list). Reproduced first: the back link was missing before the fix and present after.
+- Full Cypress suite: **18/18**. The local Cypress binary had to be reinstalled (`npx cypress install`) because its cache folder had been deleted outside the project.
