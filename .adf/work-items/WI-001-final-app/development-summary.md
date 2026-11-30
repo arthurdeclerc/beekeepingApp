@@ -105,3 +105,41 @@ Branch: `story-002-display-name` (from `main` after PR #12). Date: 2026-11-29.
 ### Notes
 - The e2e test leaves the demo account named **"Demo Beekeeper"**.
 - Technical assumption: the current user's name lives in `useAuthStore` next to the session, not in a separate store, because it belongs to the signed-in user.
+
+---
+
+## Story_008: Log a note on a hive and view the hive log
+Branch: `story-008-hive-log` (from `main` after PR #13). Date: 2026-11-30.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/006_hive_actions.sql` | Enum `hive_action_type` (`note`; Story_009 adds values). Table `hive_actions`: type, date (default today), note, `details` jsonb (ADR004), author (default and forced to `auth.uid()`, BR-LOG-001), with a check that a note can't be empty. RLS: members read (AC4); owner/admin/contributor insert (BR-LOG-004). Function `hive_log(hive)`: newest first, author name with email fallback (DEC-005), membership check inside. **Applied to the hosted project.** |
+| Types | `src/types/HiveAction.ts` | `HiveAction`, `HiveActionType`, `NoteInput`. |
+| Utils | `src/utils/hiveActionValidation.ts` | `todayIsoDate`, `isValidIsoDate`, `validateNote` (1-2000 characters). |
+| Utils | `src/utils/apiaryPermissions.ts` | `canLogActions`. |
+| Service | `src/services/hiveActionService.ts` | `getHiveLog` (RPC), `addNote`, `parseHiveAction`. |
+| State | `src/state/useHiveActionStore.ts` | Log per hive; reloads after adding; reset on logout. |
+| UI | `app/(app)/apiary/[id]/hive/[hiveId]/index.tsx` (new) | Hive screen: card, Edit hive (contributor+), Add entry (contributor+), log. |
+| UI | `app/(app)/apiary/[id]/hive/[hiveId]/log/new.tsx` (new) | Note form (date defaults to today, note). |
+| UI | `src/components/HiveActionCard.tsx` (new), `app/(app)/apiary/[id]/index.tsx` | Log entry card. Tapping a hive now opens the hive screen for every member (it used to go straight to edit, contributor+ only). |
+| Tests | `src/services/hiveActionService.test.ts`, `src/utils/hiveActionValidation.test.ts`, `cypress/e2e/hiveLog.cy.ts`, `cypress/e2e/apiaries.cy.ts` | 10 new unit tests; new e2e spec; the hive edit test now goes via the hive screen. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 a note shows at the top with my name and the date | `hiveLog.cy.ts`: two notes, newest first, "by Demo Beekeeper"; SQL: `hive_log` returns the author name | Passing |
+| 2 read-only sees the log, has no add button, and the server rejects an insert | Button hidden via `canLogActions`; SQL as a read-only member: log visible (1 row), insert rejected (42501) | Server verified in SQL. No e2e yet: inviting a second account arrives with Story_003/004 |
+| 3 an empty note is rejected | Unit (`validateNote`), e2e field error, SQL check (23514) | Passing |
+| 4 a member of another apiary cannot read the log | SQL as a non-member: `hive_log` 0 rows, table 0 rows | Passing |
+| extra: the author can't be forged | SQL: insert with `author_id` → 42501 (no column grant) | Passing |
+
+### Verification
+- `npm test`: 25/25. `tsc` (app + Cypress project files): OK.
+- Cypress (hosted DB): apiaries 4/4, hiveLog 1/1, login 5/5, register 4/4, settings 2/2: **16/16**.
+- Advisors: the only new item is `hive_log` being callable by signed-in users. That is intended; the function checks membership itself.
+
+### Technical assumptions / notes
+- The date is a text field (YYYY-MM-DD, validated), so no date-picker dependency is added. Today's date is pre-filled.
+- Authors that later delete their account are shown as "Former member" (`author_id` set to null on delete).
+- `hive_log` shows co-members' **email** as author when they have no display name (DEC-005). Members can see each other's email this way.

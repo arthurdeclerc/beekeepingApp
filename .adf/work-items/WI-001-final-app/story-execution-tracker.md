@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | Story_001 | Register an account with a registration code | A Account & Profile | Done |
 | 2 | Story_002 | Change my display name in Settings | A Account & Profile | Done |
-| 3 | Story_008 | Log a note on a hive and view the hive log | C Hive log | ToDo |
+| 3 | Story_008 | Log a note on a hive and view the hive log | C Hive log | Done |
 | 4 | Story_009 | Log varroa treatment, feeding, super change and inspection | C Hive log | ToDo |
 | 5 | Story_010 | Edit and delete log entries | C Hive log | ToDo |
 | 6 | Story_011 | Log one action for several hives of an apiary at once | C Hive log | ToDo |

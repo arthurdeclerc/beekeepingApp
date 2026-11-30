@@ -6,3 +6,4 @@ export type { ServiceErrorReason } from './serviceError';
 export * from './hiveService';
 export * from './hiveService';
 export * from './profileService';
+export * from './hiveActionService';
