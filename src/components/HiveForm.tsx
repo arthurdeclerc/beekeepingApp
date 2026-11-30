@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { InputField } from './primitives/InputField';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { QueenColorDot } from './QueenColorDot';
 import { StyledButton } from './StyledButton';
+import { ToggleChip } from './ToggleChip';
 import { colors } from '../theme/theme';
 import { messageForError } from '../utils/errorMessages';
 import { HIVE_TYPES, HIVE_TYPE_LABELS } from '../utils/hiveTypes';
@@ -30,32 +31,6 @@ interface HiveFormProps {
   initialValues?: HiveInput;
   submitLabel: string;
   onSubmit: (input: HiveInput) => Promise<void>;
-}
-
-interface ToggleChipProps {
-  label: string;
-  isActive: boolean;
-  disabled: boolean;
-  onPress: () => void;
-  role: 'radio' | 'checkbox';
-  testID: string;
-}
-
-function ToggleChip({ label, isActive, disabled, onPress, role, testID }: ToggleChipProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={[styles.chip, isActive && styles.chipActive]}
-      accessibilityRole={role}
-      accessibilityState={role === 'radio' ? { selected: isActive } : { checked: isActive }}
-      testID={testID}
-    >
-      <Text weight={isActive ? 'bold' : 'medium'} color={isActive ? colors.onPrimary : colors.text}>
-        {label}
-      </Text>
-    </Pressable>
-  );
 }
 
 // Empty means "unknown"; otherwise a plausible four digit year, or undefined when invalid.

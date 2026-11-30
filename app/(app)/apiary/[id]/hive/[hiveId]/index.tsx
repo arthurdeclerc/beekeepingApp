@@ -92,7 +92,7 @@ export default function HiveDetailScreen() {
           <Text size="sm" color={colors.danger}>{logError}</Text>
         )}
         {log?.length === 0 && (
-          <EmptyState title="No entries yet" description="Notes about this hive will show up here." />
+          <EmptyState title="No entries yet" description="Notes, treatments, feedings and inspections will show up here." />
         )}
         {log?.map((action) => <HiveActionCard key={action.id} action={action} />)}
       </Stack>

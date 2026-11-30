@@ -1,23 +1,93 @@
 import { supabase } from './supabaseClient';
 import { ServiceError, toServiceError } from './serviceError';
-import type { HiveAction, NoteInput } from '../types/HiveAction';
+import type { ActionDetails, HiveAction, HiveActionInput } from '../types/HiveAction';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+function oneOf<T extends string>(value: unknown, options: readonly T[]): value is T {
+  return typeof value === 'string' && (options as readonly string[]).includes(value);
+}
+
 /**
- * Checks one row from `hive_log` and turns it into a HiveAction (Story_008).
+ * Checks the `type` and `details` columns of a log row and returns the typed details
+ * (Story_009, ADR004). The database already validates them on insert; this guards the app
+ * against anything unexpected. Throws ServiceError('unknown') when they do not match.
+ */
+export function parseActionDetails(type: unknown, details: unknown): ActionDetails {
+  if (type === 'note') return { type };
+  if (!isRecord(details)) throw new ServiceError('unknown');
+
+  if (type === 'varroa_treatment') {
+    const { product, dose } = details;
+    if (typeof product === 'string' && typeof dose === 'string') {
+      return { type, details: { product, dose } };
+    }
+  }
+  if (type === 'feeding') {
+    const { feed_type: feedType, amount, unit } = details;
+    if (
+      oneOf(feedType, ['sugar_syrup', 'fondant', 'honey', 'pollen', 'other'] as const) &&
+      typeof amount === 'number' &&
+      oneOf(unit, ['l', 'kg'] as const)
+    ) {
+      return { type, details: { feedType, amount, unit } };
+    }
+  }
+  if (type === 'super_change') {
+    const { direction, count } = details;
+    if (oneOf(direction, ['added', 'removed'] as const) && typeof count === 'number') {
+      return { type, details: { direction, count } };
+    }
+  }
+  if (type === 'inspection') {
+    const { queen_seen: isQueenSeen, brood_seen: isBroodSeen, temperament } = details;
+    if (
+      typeof isQueenSeen === 'boolean' &&
+      typeof isBroodSeen === 'boolean' &&
+      oneOf(temperament, ['calm', 'nervous', 'aggressive'] as const)
+    ) {
+      return { type, details: { isQueenSeen, isBroodSeen, temperament } };
+    }
+  }
+  throw new ServiceError('unknown');
+}
+
+/**
+ * Turns the typed details into the `details` column (snake_case keys) that the database
+ * check `hive_action_details_valid` expects (Story_009). A note has no details.
+ */
+export function toDetailsColumn(action: ActionDetails): Record<string, string | number | boolean> {
+  switch (action.type) {
+    case 'note':
+      return {};
+    case 'varroa_treatment':
+      return { product: action.details.product.trim(), dose: action.details.dose.trim() };
+    case 'feeding':
+      return { feed_type: action.details.feedType, amount: action.details.amount, unit: action.details.unit };
+    case 'super_change':
+      return { direction: action.details.direction, count: action.details.count };
+    case 'inspection':
+      return {
+        queen_seen: action.details.isQueenSeen,
+        brood_seen: action.details.isBroodSeen,
+        temperament: action.details.temperament,
+      };
+  }
+}
+
+/**
+ * Checks one row from `hive_log` and turns it into a HiveAction (Story_008, Story_009).
  * The database answer is untyped, so every field is checked instead of assumed.
  * An author without name and email (deleted account) is shown as "Former member".
  * Throws ServiceError('unknown') for any row that does not have the expected shape.
  */
 export function parseHiveAction(row: unknown): HiveAction {
   if (!isRecord(row)) throw new ServiceError('unknown');
-  const { id, type, action_date: actionDate, note, author_name: authorName, created_at: createdAt } = row;
+  const { id, type, details, action_date: actionDate, note, author_name: authorName, created_at: createdAt } = row;
   if (
     typeof id !== 'string' ||
-    type !== 'note' ||
     typeof actionDate !== 'string' ||
     typeof note !== 'string' ||
     typeof createdAt !== 'string' ||
@@ -25,7 +95,14 @@ export function parseHiveAction(row: unknown): HiveAction {
   ) {
     throw new ServiceError('unknown');
   }
-  return { id, type, actionDate, note, authorName: authorName ?? 'Former member', createdAt };
+  return {
+    ...parseActionDetails(type, details),
+    id,
+    actionDate,
+    note,
+    authorName: authorName ?? 'Former member',
+    createdAt,
+  };
 }
 
 /**
@@ -40,16 +117,17 @@ export async function getHiveLog(hiveId: string): Promise<HiveAction[]> {
 }
 
 /**
- * Saves a note on a hive (Story_008). Author and time are set by the database (BR-LOG-001);
- * read-only members and empty notes are rejected there too (BR-LOG-004).
- * Throws ServiceError, e.g. 'forbidden' or 'invalid'.
+ * Saves one log entry of any type on a hive (Story_008, Story_009). Author and time are set by
+ * the database (BR-LOG-001); read-only members, empty notes and invalid details are rejected
+ * there too (BR-LOG-004, migration 007). Throws ServiceError, e.g. 'forbidden' or 'invalid'.
  */
-export async function addNote(hiveId: string, input: NoteInput): Promise<void> {
+export async function addAction(hiveId: string, input: HiveActionInput): Promise<void> {
   const { error } = await supabase.from('hive_actions').insert({
     hive_id: hiveId,
-    type: 'note',
+    type: input.type,
     action_date: input.actionDate,
     note: input.note.trim(),
+    details: toDetailsColumn(input),
   });
   if (error !== null) throw toServiceError(error);
 }
