@@ -187,3 +187,38 @@ Branch: `story-009-action-types` (stacked on Story_008, which is merged in PR #1
 - **Fix:** `app/(app)/_layout.tsx` exports `unstable_settings = { initialRouteName: 'index' }`, so the apiary list is always underneath.
 - **Test:** `apiaries.cy.ts` "keeps a back button after the page is reloaded" (reload → back → list). Reproduced first: the back link was missing before the fix and present after.
 - Full Cypress suite: **18/18**. The local Cypress binary had to be reinstalled (`npx cypress install`) because its cache folder had been deleted outside the project.
+
+---
+
+## Story_010: Edit and delete log entries
+Branch: `story-010-edit-log-entries` (from `main` after PR #15). Date: 2026-11-30.
+
+### Decisions (user, 2026-11-30)
+- BR-LOG-002 and BR-LOG-004 conflicted for an author who later became read-only. Decision: **read-only never edits**. Authors may manage their own entries only while contributor or higher.
+- The **type of an entry is fixed** when editing; only date, details and note change. A wrong type means delete and log again.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/008_edit_hive_actions.sql` | `updated_at` + trigger. `can_manage_hive_action(author, hive)`: owner/admin always; author only as contributor. Update and delete policies use it. Column grant `update (action_date, note, details)` only, so type, hive and author can't change. `hive_log` now returns `can_manage`. **Applied to the hosted project.** |
+| Types | `src/types/HiveAction.ts` | `canManage`. |
+| Service | `src/services/hiveActionService.ts` | Parser reads `can_manage`; `updateAction`, `deleteAction` (0 rows → `forbidden`). |
+| Utils | `src/utils/hiveActionValidation.ts` | `emptyActionForm`, `toActionForm` (entry → form). |
+| State | `src/state/useHiveActionStore.ts` | `updateAction`, `deleteAction` (reload the log). |
+| UI | `src/components/HiveActionForm.tsx` | `initialValues`, `isTypeLocked`, `submitLabel`. |
+| UI | `src/components/HiveActionCard.tsx`, `.../[hiveId]/index.tsx` | Entries you may manage can be tapped ("tap to edit"). |
+| UI | `app/(app)/apiary/[id]/hive/[hiveId]/log/[actionId]/edit.tsx` (new) | Edit form + delete with confirmation; a "can't change" screen otherwise. |
+| Tests | `hiveActionService.test.ts`, `hiveActionValidation.test.ts` (round trip for all 5 types), `cypress/e2e/hiveLog.cy.ts`, `cypress/e2e/apiaries.cy.ts` | 36 unit tests; e2e edit + delete. The hive test's cleanup now checks that the apiary is really deleted (it used to leave test apiaries behind). |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 the author edits and deletes their own entry | e2e: feeding 2 → 3.5 L, then deleted; SQL: contributor edits own (1 row) | Passing |
+| 2 a contributor can't touch someone else's entry (no buttons; server rejects) | `can_manage` false → card not tappable, edit screen refuses; SQL: edit/delete other's entry → 0 rows | Passing (UI e2e with a second account follows with Story_003/004) |
+| 3 owner and administrators edit/delete any entry | SQL: admin edits the owner's entry (1 row), owner deletes the contributor's entry (1 row) | Passing |
+| extra: read-only never edits, the type can't change | SQL: read-only edit/delete own → 0 rows; `update type` → 42501 | Passing |
+
+### Verification
+- `npm test`: 36/36. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **19/19**.
+- SQL role matrix (rolled back): see the AC table; `updated_at` changes on edit.

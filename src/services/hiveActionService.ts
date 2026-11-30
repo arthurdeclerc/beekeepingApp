@@ -85,9 +85,19 @@ export function toDetailsColumn(action: ActionDetails): Record<string, string | 
  */
 export function parseHiveAction(row: unknown): HiveAction {
   if (!isRecord(row)) throw new ServiceError('unknown');
-  const { id, type, details, action_date: actionDate, note, author_name: authorName, created_at: createdAt } = row;
+  const {
+    id,
+    type,
+    details,
+    action_date: actionDate,
+    note,
+    author_name: authorName,
+    created_at: createdAt,
+    can_manage: canManage,
+  } = row;
   if (
     typeof id !== 'string' ||
+    typeof canManage !== 'boolean' ||
     typeof actionDate !== 'string' ||
     typeof note !== 'string' ||
     typeof createdAt !== 'string' ||
@@ -102,6 +112,7 @@ export function parseHiveAction(row: unknown): HiveAction {
     note,
     authorName: authorName ?? 'Former member',
     createdAt,
+    canManage,
   };
 }
 
@@ -130,4 +141,29 @@ export async function addAction(hiveId: string, input: HiveActionInput): Promise
     details: toDetailsColumn(input),
   });
   if (error !== null) throw toServiceError(error);
+}
+
+/**
+ * Saves changes to an existing log entry: date, note and details (Story_010). The type, hive and
+ * author never change. RLS only lets the author (contributor+) or an owner/administrator update
+ * (BR-LOG-002/003); a blocked update changes 0 rows, which is reported as ServiceError('forbidden').
+ */
+export async function updateAction(actionId: string, input: HiveActionInput): Promise<void> {
+  const { data, error } = await supabase
+    .from('hive_actions')
+    .update({ action_date: input.actionDate, note: input.note.trim(), details: toDetailsColumn(input) })
+    .eq('id', actionId)
+    .select('id');
+  if (error !== null) throw toServiceError(error);
+  if (data.length === 0) throw new ServiceError('forbidden');
+}
+
+/**
+ * Deletes a log entry (Story_010). Same rights as updateAction; a blocked delete removes
+ * 0 rows and is reported as ServiceError('forbidden').
+ */
+export async function deleteAction(actionId: string): Promise<void> {
+  const { data, error } = await supabase.from('hive_actions').delete().eq('id', actionId).select('id');
+  if (error !== null) throw toServiceError(error);
+  if (data.length === 0) throw new ServiceError('forbidden');
 }

@@ -1,7 +1,9 @@
 import {
+  emptyActionForm,
   isValidIsoDate,
   parseFeedAmount,
   parseSuperCount,
+  toActionForm,
   todayIsoDate,
   validateActionForm,
 } from './hiveActionValidation';
@@ -119,5 +121,29 @@ describe('validateActionForm', () => {
 
   it('requires a valid date', () => {
     expect(validateActionForm({ ...form, actionDate: '2026-02-30' }).errors.actionDate).toBeDefined();
+  });
+});
+
+// Story_010: editing fills the form with the entry, and saving it again gives the same input.
+describe('toActionForm', () => {
+  const base = { id: 'a', actionDate: '2026-11-20', note: 'Spring', authorName: 'A', createdAt: '', canManage: true };
+
+  it('round-trips every type through the form', () => {
+    const inputs = [
+      { type: 'note' as const },
+      { type: 'varroa_treatment' as const, details: { product: 'Apivar', dose: '2 strips' } },
+      { type: 'feeding' as const, details: { feedType: 'fondant' as const, amount: 2.5, unit: 'kg' as const } },
+      { type: 'super_change' as const, details: { direction: 'removed' as const, count: 3 } },
+      { type: 'inspection' as const, details: { isQueenSeen: true, isBroodSeen: true, temperament: 'nervous' as const } },
+    ];
+    inputs.forEach((details) => {
+      const result = validateActionForm(toActionForm({ ...base, ...details }));
+      expect(result.errors).toEqual({});
+      expect(result.input).toEqual({ actionDate: '2026-11-20', note: 'Spring', ...details });
+    });
+  });
+
+  it('starts a blank form as a note on the given date', () => {
+    expect(emptyActionForm('2026-11-30')).toMatchObject({ type: 'note', actionDate: '2026-11-30', note: '' });
   });
 });

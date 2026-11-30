@@ -12,6 +12,7 @@ const row = {
   details: {},
   author_name: 'Demo Beekeeper',
   created_at: '2026-11-30T10:00:00Z',
+  can_manage: true,
 };
 
 describe('parseHiveAction', () => {
@@ -23,6 +24,7 @@ describe('parseHiveAction', () => {
       note: 'Calm colony',
       authorName: 'Demo Beekeeper',
       createdAt: '2026-11-30T10:00:00Z',
+      canManage: true,
     });
   });
 
@@ -34,6 +36,7 @@ describe('parseHiveAction', () => {
     expect(() => parseHiveAction({ ...row, type: 'swarm' })).toThrow(ServiceError);
     expect(() => parseHiveAction({ ...row, note: undefined })).toThrow(ServiceError);
     expect(() => parseHiveAction(null)).toThrow(ServiceError);
+    expect(() => parseHiveAction({ ...row, can_manage: undefined })).toThrow(ServiceError);
   });
 });
 

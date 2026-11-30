@@ -2,7 +2,7 @@ import { actionSummary } from './hiveActionLabels';
 import type { HiveAction } from '../types/HiveAction';
 
 // Story_009: details shown in the hive log.
-const base = { id: 'a', actionDate: '2026-11-30', note: '', authorName: 'A', createdAt: '' };
+const base = { id: 'a', actionDate: '2026-11-30', note: '', authorName: 'A', createdAt: '', canManage: false };
 
 describe('actionSummary', () => {
   it('summarises each type', () => {

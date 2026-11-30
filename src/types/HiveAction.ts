@@ -46,6 +46,8 @@ export type HiveAction = ActionDetails & {
   // Display name, or email when the author has no name (DEC-005).
   authorName: string;
   createdAt: string;
+  // True when the signed-in user may edit or delete this entry (Story_010, BR-LOG-002/003).
+  canManage: boolean;
 };
 
 /** What the log form saves. */

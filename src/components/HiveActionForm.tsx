@@ -19,6 +19,7 @@ import {
 import {
   MAX_DETAIL_TEXT_LENGTH,
   MAX_NOTE_LENGTH,
+  emptyActionForm,
   todayIsoDate,
   validateActionForm,
 } from '../utils/hiveActionValidation';
@@ -27,30 +28,26 @@ import { styles } from './HiveActionForm.styles';
 import type { HiveActionInput } from '../types/HiveAction';
 
 interface HiveActionFormProps {
+  // Editing passes the entry (toActionForm); a new entry starts as a note dated today.
+  initialValues?: ActionForm;
+  // Story_010: the type of an existing entry cannot change.
+  isTypeLocked?: boolean;
+  submitLabel?: string;
   onSubmit: (input: HiveActionInput) => Promise<void>;
 }
-
-const EMPTY_FORM: Omit<ActionForm, 'actionDate'> = {
-  type: 'note',
-  note: '',
-  product: '',
-  dose: '',
-  feedType: 'sugar_syrup',
-  amountText: '',
-  unit: 'l',
-  direction: 'added',
-  countText: '1',
-  isQueenSeen: false,
-  isBroodSeen: false,
-  temperament: 'calm',
-};
 
 /**
  * One quick form for every log entry (Story_009, NFR-USAB-001): pick a type, fill in its
  * fields, one save button. The date defaults to today. Validation: validateActionForm.
+ * Story_010 reuses it for editing, with the entry's values and the type locked.
  */
-export function HiveActionForm({ onSubmit }: HiveActionFormProps) {
-  const [form, setForm] = useState<ActionForm>({ ...EMPTY_FORM, actionDate: todayIsoDate() });
+export function HiveActionForm({
+  initialValues,
+  isTypeLocked = false,
+  submitLabel = 'Save entry',
+  onSubmit,
+}: HiveActionFormProps) {
+  const [form, setForm] = useState<ActionForm>(initialValues ?? emptyActionForm(todayIsoDate()));
   const [errors, setErrors] = useState<ActionFormErrors>({});
   const [formError, setFormError] = useState<string | undefined>(undefined);
   const [isSaving, setIsSaving] = useState(false);
@@ -82,7 +79,7 @@ export function HiveActionForm({ onSubmit }: HiveActionFormProps) {
               key={option}
               label={ACTION_TYPE_LABELS[option]}
               isActive={option === form.type}
-              disabled={isSaving}
+              disabled={isSaving || (isTypeLocked && option !== form.type)}
               onPress={() => update({ type: option })}
               role="radio"
               testID={`action-type-${option}`}
@@ -269,7 +266,7 @@ export function HiveActionForm({ onSubmit }: HiveActionFormProps) {
       )}
 
       <StyledButton
-        label="Save entry"
+        label={submitLabel}
         onPress={() => void handleSave()}
         isLoading={isSaving}
         testID="save-entry-button"
