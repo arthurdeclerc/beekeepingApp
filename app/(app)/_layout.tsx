@@ -4,6 +4,10 @@ import { Screen } from '../../src/components/primitives/Screen';
 import { Spinner } from '../../src/components/primitives/Spinner';
 import { colors } from '../../src/theme/theme';
 
+// Opening a screen directly (page refresh, deep link) still puts the apiary list underneath it,
+// so the header always has a back button.
+export const unstable_settings = { initialRouteName: 'index' };
+
 export default function AppLayout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isInitialized = useAuthStore((state) => state.isInitialized);

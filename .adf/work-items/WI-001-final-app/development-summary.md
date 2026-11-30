@@ -143,3 +143,47 @@ Branch: `story-008-hive-log` (from `main` after PR #13). Date: 2026-11-30.
 - The date is a text field (YYYY-MM-DD, validated), so no date-picker dependency is added. Today's date is pre-filled.
 - Authors that later delete their account are shown as "Former member" (`author_id` set to null on delete).
 - `hive_log` shows co-members' **email** as author when they have no display name (DEC-005). Members can see each other's email this way.
+
+---
+
+## Story_009: Log varroa treatment, feeding, super change and inspection
+Branch: `story-009-action-types` (stacked on Story_008, which is merged in PR #14). Date: 2026-11-30.
+
+### Agreed limits (user, 2026-11-30)
+- Varroa product and dose: free text, 1-100 characters.
+- Feeding amount: > 0 and ≤ 100, at most 2 decimals.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/007_action_types.sql` | 4 enum values. `hive_action_details_valid(type, details)` checks exactly the allowed keys and values per type (OQ-017 + the limits above). Check constraint on `hive_actions`. **Applied to the hosted project.** |
+| Types | `src/types/HiveAction.ts` | Discriminated union `ActionDetails` / `HiveAction` / `HiveActionInput`; `NoteInput` is replaced. |
+| Service | `src/services/hiveActionService.ts` | `parseActionDetails` (per type, snake → camel), `toDetailsColumn`, `addAction` (replaces `addNote`). |
+| Utils | `src/utils/hiveActionValidation.ts` | `validateActionForm` (all types, returns the typed input), `parseFeedAmount`, `parseSuperCount`. |
+| Utils | `src/utils/hiveActionLabels.ts` (new) | Labels and `actionSummary` for the log card. |
+| UI | `src/components/HiveActionForm.tsx` (+ `.styles.ts`, new) | One form: type chips, fields per type, optional note, one save button, date defaults to today. |
+| UI | `src/components/ToggleChip.tsx` (+ `.styles.ts`, new) | Moved out of `HiveForm` unchanged, so both forms use it. |
+| UI | `src/components/HiveActionCard.tsx`, `app/(app)/apiary/[id]/hive/[hiveId]/log/new.tsx`, `.../[hiveId]/index.tsx` | The card shows type label + summary; the screen uses the form; empty-state text updated. |
+| State | `src/state/useHiveActionStore.ts` | `addAction`. |
+| Tests | `src/services/hiveActionService.test.ts`, `src/utils/hiveActionValidation.test.ts`, `src/utils/hiveActionLabels.test.ts`, `cypress/e2e/hiveLog.cy.ts` | 34 unit tests in total; new e2e test for all 4 types including boundaries. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 each type saved and shown with its details | e2e: varroa, feeding, supers and inspection saved; summaries checked in the log | Passing |
+| 2 invalid fields blocked in the form and rejected by the DB (missing product, amount ≤ 0, count 0/6) | Unit (form) + e2e (form errors) + 20 SQL cases on `hive_action_details_valid` (0, 6, 1.5, 100.01, 3 decimals, wrong types/keys → false; 1, 5, 100 → true) | Passing |
+| 3 one screen, one save button, date defaults to today | `HiveActionForm`; e2e checks the date field | Passing |
+
+### Verification
+- `npm test`: 34/34. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **17/17**: apiaries 4, hiveLog 2, login 5, register 4, settings 2.
+
+### Notes
+- The DB check compares the type as text, so the enum values and the constraint can go in one migration.
+- An existing entry's type and details can't be edited yet; that is Story_010.
+
+### Follow-up fix in the same PR (2026-11-30): missing back button
+- **Bug (reported by the user):** after a page refresh or a deep link, the apiary screen had no back button. The `(app)` stack then held only that one screen.
+- **Fix:** `app/(app)/_layout.tsx` exports `unstable_settings = { initialRouteName: 'index' }`, so the apiary list is always underneath.
+- **Test:** `apiaries.cy.ts` "keeps a back button after the page is reloaded" (reload → back → list). Reproduced first: the back link was missing before the fix and present after.
+- Full Cypress suite: **18/18**. The local Cypress binary had to be reinstalled (`npx cypress install`) because its cache folder had been deleted outside the project.

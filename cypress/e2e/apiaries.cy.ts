@@ -16,6 +16,24 @@ describe('Apiaries', () => {
     cy.contains('Enter a name.').should('be.visible');
   });
 
+  it('keeps a back button after the page is reloaded', () => {
+    const name = `Reload test apiary ${Date.now()}`;
+    cy.get('[data-testid="new-apiary-button"]').click();
+    cy.get('[data-testid="apiary-name-input"]').type(name);
+    cy.get('[data-testid="apiary-save-button"]').click();
+    cy.get('[data-testid="apiary-detail-name"]').should('be.visible');
+
+    // a refresh (or deep link) used to leave this screen without a back button
+    cy.url().then((url) => cy.visitApp(new URL(url).pathname));
+    cy.get('[aria-label$="back"]:visible').click();
+    cy.get('[data-testid="new-apiary-button"]').should('be.visible');
+
+    // clean up
+    cy.contains(':visible', name).click();
+    cy.get('[data-testid="delete-apiary-button"]').click();
+    cy.get('[data-testid="confirm-delete-button"]').click();
+  });
+
   it('creates, edits and deletes an apiary', () => {
     const name = `Test apiary ${Date.now()}`;
     const renamed = `${name} (edited)`;

@@ -1,4 +1,4 @@
-// Story_008: notes on a hive. Uses the CYPRESS_TEST_EMAIL account (named "Demo Beekeeper"
+// Story_008/009: the hive log. Uses the CYPRESS_TEST_EMAIL account (named "Demo Beekeeper"
 // by settings.cy.ts) and creates and deletes its own apiary.
 describe('Hive log', () => {
   beforeEach(() => {
@@ -37,6 +37,67 @@ describe('Hive log', () => {
     cy.get('[data-testid^="hive-action-"]:visible').first().should('contain', 'by Demo Beekeeper');
 
     // clean up (deleting the apiary deletes its hives and their log)
+    cy.go('back');
+    cy.get('[data-testid="delete-apiary-button"]').click();
+    cy.get('[data-testid="confirm-delete-button"]').click();
+    cy.contains(apiaryName).should('not.exist');
+  });
+  it('logs varroa, feeding, supers and inspection with their details (Story_009)', () => {
+    const apiaryName = `Types test apiary ${Date.now()}`;
+
+    cy.get('[data-testid="new-apiary-button"]').click();
+    cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
+    cy.get('[data-testid="apiary-save-button"]').click();
+    cy.get('[data-testid="add-hive-button"]').click();
+    cy.get('[data-testid="hive-name-input"]').type('Types hive');
+    cy.get('[data-testid="hive-save-button"]').click();
+    cy.contains(':visible', 'Types hive').click();
+
+    // varroa: product is required
+    cy.get('[data-testid="add-entry-button"]').click();
+    cy.get('[data-testid="action-type-varroa_treatment"]').click();
+    cy.get('[data-testid="varroa-dose-input"]').type('2 strips');
+    cy.get('[data-testid="save-entry-button"]').click();
+    cy.contains(':visible', 'Enter the product.').should('be.visible');
+    cy.get('[data-testid="varroa-product-input"]').type('Apivar');
+    cy.get('[data-testid="save-entry-button"]').click();
+
+    // feeding: 0 is rejected, 2 L sugar syrup is saved
+    cy.get('[data-testid="add-entry-button"]').click();
+    cy.get('[data-testid="action-type-feeding"]').click();
+    cy.get('[data-testid="feed-amount-input"]').type('0');
+    cy.get('[data-testid="save-entry-button"]').click();
+    cy.contains(':visible', 'Enter an amount above 0').should('be.visible');
+    cy.get('[data-testid="feed-amount-input"]').clear().type('2');
+    cy.get('[data-testid="save-entry-button"]').click();
+
+    // supers: 6 is rejected, 5 is saved
+    cy.get('[data-testid="add-entry-button"]').click();
+    cy.get('[data-testid="action-type-super_change"]').click();
+    cy.get('[data-testid="super-count-input"]').clear().type('6');
+    cy.get('[data-testid="save-entry-button"]').click();
+    cy.contains(':visible', 'Enter a whole number from 1 to 5.').should('be.visible');
+    cy.get('[data-testid="super-count-input"]').clear().type('5');
+    cy.get('[data-testid="save-entry-button"]').click();
+
+    // inspection with an optional note
+    cy.get('[data-testid="add-entry-button"]').click();
+    cy.get('[data-testid="action-type-inspection"]').click();
+    cy.get('[data-testid="inspection-queen-seen"]').click();
+    cy.get('[data-testid="temperament-nervous"]').click();
+    cy.get('[data-testid="entry-note-input"]').type('Swarm cells checked');
+    cy.get('[data-testid="save-entry-button"]').click();
+
+    // only this hive screen shows log cards; older entries may sit below the scroll edge
+    cy.get('[data-testid^="hive-action-"]').should('have.length', 4);
+    cy.get('[data-testid^="hive-action-"]').first()
+      .should('contain', 'Inspection')
+      .and('contain', 'Queen seen · no eggs/brood seen · nervous')
+      .and('contain', 'Swarm cells checked');
+    cy.contains('Apivar · 2 strips').scrollIntoView().should('be.visible');
+    cy.contains('2 L sugar syrup').scrollIntoView().should('be.visible');
+    cy.contains('5 supers added').scrollIntoView().should('be.visible');
+
     cy.go('back');
     cy.get('[data-testid="delete-apiary-button"]').click();
     cy.get('[data-testid="confirm-delete-button"]').click();

@@ -1,19 +1,55 @@
-// Story_008 starts with notes; Story_009 adds the other action types (ADR004).
-export type HiveActionType = 'note';
+// Action types of the hive log (OQ-007, ADR004). Story_008 added notes; Story_009 the rest.
+export type HiveActionType = 'note' | 'varroa_treatment' | 'feeding' | 'super_change' | 'inspection';
+
+export type FeedType = 'sugar_syrup' | 'fondant' | 'honey' | 'pollen' | 'other';
+export type FeedUnit = 'l' | 'kg';
+export type SuperDirection = 'added' | 'removed';
+export type Temperament = 'calm' | 'nervous' | 'aggressive';
+
+export interface VarroaTreatmentDetails {
+  product: string;
+  dose: string;
+}
+
+export interface FeedingDetails {
+  feedType: FeedType;
+  amount: number;
+  unit: FeedUnit;
+}
+
+export interface SuperChangeDetails {
+  direction: SuperDirection;
+  count: number;
+}
+
+export interface InspectionDetails {
+  isQueenSeen: boolean;
+  isBroodSeen: boolean;
+  temperament: Temperament;
+}
+
+/** The type plus the fields that belong to it (Story_009, OQ-017). */
+export type ActionDetails =
+  | { type: 'note' }
+  | { type: 'varroa_treatment'; details: VarroaTreatmentDetails }
+  | { type: 'feeding'; details: FeedingDetails }
+  | { type: 'super_change'; details: SuperChangeDetails }
+  | { type: 'inspection'; details: InspectionDetails };
 
 /** One entry in a hive's log (ENT-003). */
-export interface HiveAction {
+export type HiveAction = ActionDetails & {
   id: string;
-  type: HiveActionType;
   // Calendar date of the action, YYYY-MM-DD.
   actionDate: string;
+  // Required for a note, optional for the other types ('' when empty).
   note: string;
   // Display name, or email when the author has no name (DEC-005).
   authorName: string;
   createdAt: string;
-}
+};
 
-export interface NoteInput {
+/** What the log form saves. */
+export type HiveActionInput = ActionDetails & {
   actionDate: string;
   note: string;
-}
+};
