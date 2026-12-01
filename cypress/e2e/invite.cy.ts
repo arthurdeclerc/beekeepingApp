@@ -13,7 +13,7 @@ describe('Invite beekeeper', () => {
     cy.get('[data-testid="new-apiary-button"]').click();
     cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
     cy.get('[data-testid="apiary-save-button"]').click();
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
 
     cy.get('[data-testid="members-button"]').click();
     cy.get('[data-testid="invite-button"]').click();
@@ -45,8 +45,8 @@ describe('Invite beekeeper', () => {
     cy.go('back');
     cy.get('[data-testid="invite-button"]:visible').should('be.visible');
     cy.go('back');
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
-    cy.get('[data-testid="delete-apiary-button"]:visible').click();
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
+    cy.onScreen('[data-testid="delete-apiary-button"]').click();
     cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
     cy.get('[data-testid="new-apiary-button"]').should('be.visible');
     cy.contains(apiaryName).should('not.exist');

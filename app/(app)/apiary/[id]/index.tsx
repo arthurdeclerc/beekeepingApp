@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router';
 import { useApiaryStore } from '../../../../src/state/useApiaryStore';
 import { useHiveStore } from '../../../../src/state/useHiveStore';
+import { useReminderStore } from '../../../../src/state/useReminderStore';
 import { Alert } from '../../../../src/components/Alert';
 import { ConfirmAction } from '../../../../src/components/ConfirmAction';
 import { ApiarySwitcher } from '../../../../src/components/ApiarySwitcher';
 import { HiveCard } from '../../../../src/components/HiveCard';
+import { ReminderCard } from '../../../../src/components/ReminderCard';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { Badge } from '../../../../src/components/primitives/Badge';
 import { EmptyState } from '../../../../src/components/primitives/EmptyState';
@@ -22,9 +24,12 @@ import {
   canInvite,
   canLeave,
   canLogActions,
+  canManageReminders,
   ROLE_LABELS,
 } from '../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../src/utils/errorMessages';
+import { todayIsoDate } from '../../../../src/utils/hiveActionValidation';
+import { isOverdue } from '../../../../src/utils/reminderValidation';
 
 export default function ApiaryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,6 +37,9 @@ export default function ApiaryDetailScreen() {
   const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));
   const hivesError = useHiveStore((state) => state.error);
   const loadHives = useHiveStore((state) => state.loadHives);
+  const reminders = useReminderStore((state) => (id === undefined ? undefined : state.remindersByApiary[id]));
+  const remindersError = useReminderStore((state) => state.error);
+  const loadReminders = useReminderStore((state) => state.loadReminders);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
@@ -43,6 +51,11 @@ export default function ApiaryDetailScreen() {
   useEffect(() => {
     if (id !== undefined) void loadHives(id);
   }, [id, loadHives]);
+
+  // Story_012: reload on open so reminders from other members show up.
+  useEffect(() => {
+    if (id !== undefined) void loadReminders(id);
+  }, [id, loadReminders]);
 
   const apiary = apiaries.find((candidate) => candidate.id === id);
 
@@ -107,6 +120,28 @@ export default function ApiaryDetailScreen() {
           </Row>
           {apiary.address !== '' && <Text color={colors.textMuted}>{apiary.address}</Text>}
           {apiary.notes !== '' && <Text>{apiary.notes}</Text>}
+        </Stack>
+
+        <Stack gap="sm">
+          <Text size="lg" weight="bold">Reminders</Text>
+          {reminders === undefined && remindersError === undefined && <Skeleton height={76} borderRadius={12} />}
+          {reminders === undefined && remindersError !== undefined && (
+            <Text size="sm" color={colors.danger}>{remindersError}</Text>
+          )}
+          {reminders?.length === 0 && (
+            <EmptyState title="No reminders" description="Planned work for this apiary and its hives shows up here." />
+          )}
+          {reminders?.map((reminder) => (
+            <ReminderCard key={reminder.id} reminder={reminder} isOverdue={isOverdue(reminder, todayIsoDate())} />
+          ))}
+          {canManageReminders(apiary.role) && (
+            <StyledButton
+              label="Add reminder"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/apiary/[id]/reminder/new', params: { id: apiary.id } })}
+              testID="add-reminder-button"
+            />
+          )}
         </Stack>
 
         <Stack gap="sm">

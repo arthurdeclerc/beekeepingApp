@@ -25,6 +25,11 @@ export function canLogActions(role: ApiaryRole): boolean {
   return canAddHives(role);
 }
 
+// Story_012, BR-REMIND-002: contributor+ create reminders; read-only members only read them.
+export function canManageReminders(role: ApiaryRole): boolean {
+  return canAddHives(role);
+}
+
 // Story_003, BR-MEMBER-001: only the owner invites beekeepers.
 export function canInvite(role: ApiaryRole): boolean {
   return role === 'owner';

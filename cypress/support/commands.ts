@@ -6,6 +6,8 @@ declare global {
       login(): Chainable<void>;
       /** Visits a page and waits until React has hydrated it, so typing and clicks work. */
       visitApp(path: string): Chainable<void>;
+      /** Like cy.get, but only on the active screen (see the command for why not :visible). */
+      onScreen(selector: string): Chainable<JQuery<HTMLElement>>;
     }
   }
 }
@@ -18,6 +20,14 @@ Cypress.Commands.add('visitApp', (path: string) => {
     const isHydrated = Object.keys($elements[0]).some((key) => key.startsWith('__reactProps$'));
     expect(isHydrated, 'page hydrated').to.equal(true);
   });
+});
+
+// Expo Router keeps earlier screens mounted with display: none. `:visible` skips those, but also
+// skips elements of the active screen that are scrolled out of view; offsetParent is only null
+// for the hidden screens. A query, so it retries like cy.get.
+Cypress.Commands.addQuery('onScreen', function (selector: string) {
+  const getFn = cy.now('get', selector) as (subject: unknown) => JQuery<HTMLElement>;
+  return (subject) => getFn(subject).filter((_, element) => element.offsetParent !== null);
 });
 
 Cypress.Commands.add('login', () => {

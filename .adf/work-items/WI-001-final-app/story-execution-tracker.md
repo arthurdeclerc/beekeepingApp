@@ -13,7 +13,7 @@
 | 9 | Story_005 | Owner sees members and changes a member's role | B Shared apiaries | Done |
 | 10 | Story_006 | Owner removes a member or cancels an invitation | B Shared apiaries | Done |
 | 11 | Story_007 | Member leaves an apiary | B Shared apiaries | Done |
-| 12 | Story_012 | Create a reminder and see an apiary's reminders | D Reminders | ToDo |
+| 12 | Story_012 | Create a reminder and see an apiary's reminders | D Reminders | Done |
 | 13 | Story_013 | Complete or delete a reminder | D Reminders | ToDo |
 | 14 | Story_014 | Get a follow-up reminder suggestion after logging | D Reminders | ToDo |
 | 15 | Story_015 | Set my default follow-up days per action type | D Reminders | ToDo |

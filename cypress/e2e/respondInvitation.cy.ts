@@ -23,11 +23,11 @@ describe('Respond to invitations', () => {
       cy.get('[data-testid="new-apiary-button"]:visible').click();
       cy.get('[data-testid="apiary-name-input"]:visible').type(name);
       cy.get('[data-testid="apiary-save-button"]:visible').click();
-      cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', name);
+      cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', name);
       cy.url().then((url) => {
         paths[name] = new URL(url).pathname;
       });
-      cy.get('[data-testid="members-button"]:visible').click();
+      cy.onScreen('[data-testid="members-button"]').click();
       cy.get('[data-testid="invite-button"]').click();
       cy.get('[data-testid="invite-email-input"]').type(inviteeEmail);
       cy.get(`[data-testid="invite-role-${role}"]`).click();
@@ -59,7 +59,7 @@ describe('Respond to invitations', () => {
 
     // the accepted apiary opens with the contributor role
     cy.contains(':visible', acceptName).click();
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', acceptName);
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', acceptName);
     cy.contains(':visible', 'Contributor').should('be.visible');
     cy.get('[data-testid="members-button"]').should('not.exist');
     cy.go('back');
@@ -73,8 +73,8 @@ describe('Respond to invitations', () => {
 
       [acceptName, declineName].forEach((name) => {
         cy.visitApp(paths[name]);
-        cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', name);
-        cy.get('[data-testid="delete-apiary-button"]:visible').click();
+        cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', name);
+        cy.onScreen('[data-testid="delete-apiary-button"]').click();
         cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
         cy.get('[data-testid="new-apiary-button"]').should('be.visible');
       });
