@@ -141,7 +141,7 @@ export default function InviteScreen() {
           </Stack>
 
           <Stack gap="sm">
-            <Text size="lg" weight="bold">Pending invitations</Text>
+            <Text size="lg" weight="bold">Invitations</Text>
             {pending === undefined && <Skeleton height={56} borderRadius={12} />}
             {pending?.length === 0 && <Text color={colors.textMuted}>No pending invitations.</Text>}
             {pending?.map((invitation) => (
@@ -151,7 +151,10 @@ export default function InviteScreen() {
                     <Text numberOfLines={1}>{invitation.email}</Text>
                   </Stack>
                   <Stack padding="md">
-                    <Badge label={ROLE_LABELS[invitation.role]} variant="default" />
+                    <Row gap="sm">
+                      {invitation.status === 'declined' && <Badge label="Declined" variant="error" />}
+                      <Badge label={ROLE_LABELS[invitation.role]} variant="default" />
+                    </Row>
                   </Stack>
                 </Row>
               </Card>

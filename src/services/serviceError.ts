@@ -31,6 +31,7 @@ export function toServiceError(error: PostgrestError): ServiceError {
     // Rules raised by our own functions; a few get their own explanation.
     if (error.message === 'already_member') return new ServiceError('already_member');
     if (error.message === 'already_invited') return new ServiceError('already_invited');
+    if (error.message === 'invitation_not_found') return new ServiceError('not_found');
     return new ServiceError('invalid');
   }
   if (/fetch|network/i.test(error.message)) return new ServiceError('network');
