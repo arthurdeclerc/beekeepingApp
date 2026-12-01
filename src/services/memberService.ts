@@ -53,3 +53,12 @@ export async function removeMember(apiaryId: string, userId: string): Promise<vo
   const { error } = await supabase.rpc('remove_member', { p_apiary: apiaryId, p_user: userId });
   if (error !== null) throw toServiceError(error);
 }
+
+/**
+ * The signed-in member leaves an apiary and loses access at once (Story_007, AC1). The owner
+ * cannot leave (BR-MEMBER-005): the server refuses with 'owner_cannot_leave'.
+ */
+export async function leaveApiary(apiaryId: string): Promise<void> {
+  const { error } = await supabase.rpc('leave_apiary', { p_apiary: apiaryId });
+  if (error !== null) throw toServiceError(error);
+}

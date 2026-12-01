@@ -372,3 +372,29 @@ Branch: `story-006-remove-member` (from `main` after PR #20). Date: 2026-12-01.
 - `npm test`: 49/49. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): **24/24** in one run.
 - After the run: only Garden, 0 invitations; 7 `cypress-…` accounts from the sign-up tests.
+
+---
+
+## Story_007: Member leaves an apiary
+Branch: `story-007-leave-apiary` (from `main` after PR #21). Date: 2026-12-01.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/014_leave_apiary.sql` | `leave_apiary(apiary)`: deletes only the caller's own membership; `owner_cannot_leave` (BR-MEMBER-005), `not_a_member`. **Applied to the hosted project.** |
+| Service / state | `src/services/memberService.ts`, `src/state/useApiaryStore.ts` | `leaveApiary`; the store drops the apiary from the list. |
+| Utils | `src/utils/apiaryPermissions.ts` | `canLeave` (everyone but the owner). |
+| UI | `app/(app)/apiary/[id]/index.tsx` | "Leave apiary" with confirmation (`ConfirmAction`) for non-owners; afterwards back to the list. |
+| Tests | `src/state/useApiaryStore.test.ts`, `cypress/e2e/leaveApiary.cy.ts` (new) | Store unit test; two-account e2e. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 after leaving: gone from my list, no access | e2e: back on the list without the apiary, its URL shows no apiary, the owner no longer sees the member; SQL: 1 → 0 rows | Passing |
+| 2 the owner sees no leave option; the server rejects it | e2e: no leave button for the owner; SQL `owner_cannot_leave` | Passing |
+
+### Verification
+- `npm test`: 50/50. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **25/25** in one run.
+- After the run: only Garden, 0 invitations; 6 `cypress-…` accounts from the sign-up tests.
+- **Epic B (Shared apiaries) is complete** with this story.

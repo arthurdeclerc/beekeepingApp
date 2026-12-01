@@ -5,6 +5,7 @@ import {
   getApiaries,
   updateApiary as updateApiaryService,
 } from '../services/apiaryService';
+import { leaveApiary as leaveApiaryService } from '../services/memberService';
 import { messageForError } from '../utils/errorMessages';
 import type { Apiary, ApiaryInput } from '../types/Apiary';
 
@@ -18,6 +19,7 @@ interface ApiaryState {
   createApiary: (input: ApiaryInput) => Promise<Apiary>;
   updateApiary: (id: string, input: ApiaryInput) => Promise<Apiary>;
   deleteApiary: (id: string) => Promise<void>;
+  leaveApiary: (id: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -58,6 +60,11 @@ export const useApiaryStore = create<ApiaryState>((set) => ({
   },
   deleteApiary: async (id) => {
     await deleteApiaryService(id);
+    set((state) => ({ apiaries: state.apiaries.filter((apiary) => apiary.id !== id) }));
+  },
+  // Story_007: leave a shared apiary; it disappears from the list right away.
+  leaveApiary: async (id) => {
+    await leaveApiaryService(id);
     set((state) => ({ apiaries: state.apiaries.filter((apiary) => apiary.id !== id) }));
   },
   // Called on logout so the next user never sees someone else's data.
