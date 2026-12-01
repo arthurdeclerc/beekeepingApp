@@ -13,6 +13,10 @@ export function messageForError(error: unknown): string {
         return 'Some of the values are not allowed. Check the fields and try again.';
       case 'duplicate':
         return 'That name is already in use here. Choose another one.';
+      case 'already_member':
+        return 'This beekeeper is already a member of this apiary.';
+      case 'already_invited':
+        return 'This email already has a pending invitation for this apiary.';
       case 'unknown':
         break;
     }

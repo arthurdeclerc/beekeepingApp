@@ -1,0 +1,50 @@
+// Story_003: the owner invites beekeepers. Uses the CYPRESS_TEST_EMAIL account and its own
+// apiary, so the invitations are deleted with it (cancelling arrives in Story_006).
+describe('Invite beekeeper', () => {
+  beforeEach(() => {
+    cy.login();
+    cy.visitApp('/');
+  });
+
+  it('invites by email, lists the pending invitation and refuses duplicates and members', () => {
+    const apiaryName = `Invite test apiary ${Date.now()}`;
+    const ownEmail = (Cypress.env('TEST_EMAIL') as string).toLowerCase(); // as string: env() returns any
+
+    cy.get('[data-testid="new-apiary-button"]').click();
+    cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
+    cy.get('[data-testid="apiary-save-button"]').click();
+    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+
+    cy.get('[data-testid="invite-button"]').click();
+    cy.contains(':visible', 'No pending invitations.').should('be.visible');
+
+    // invalid email
+    cy.get('[data-testid="invite-email-input"]').type('not-an-email');
+    cy.get('[data-testid="send-invite-button"]').click();
+    cy.contains(':visible', 'Enter a valid email address.').should('be.visible');
+
+    // a new beekeeper, with capitals: stored in lowercase
+    cy.get('[data-testid="invite-email-input"]').clear().type('New.Beekeeper@Example.com');
+    cy.get('[data-testid="invite-role-administrator"]').click();
+    cy.get('[data-testid="send-invite-button"]').click();
+    cy.get('[data-testid="invite-sent"]').should('contain', 'new.beekeeper@example.com');
+    cy.get('[data-testid="pending-invitation-new.beekeeper@example.com"]').should('contain', 'Administrator');
+
+    // the same email again
+    cy.get('[data-testid="invite-email-input"]').type('new.beekeeper@example.com');
+    cy.get('[data-testid="send-invite-button"]').click();
+    cy.get('[data-testid="invite-error"]').should('contain', 'already has a pending invitation');
+
+    // the owner is already a member
+    cy.get('[data-testid="invite-email-input"]').clear().type(ownEmail);
+    cy.get('[data-testid="send-invite-button"]').click();
+    cy.get('[data-testid="invite-error"]').should('contain', 'already a member');
+
+    cy.go('back');
+    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+    cy.get('[data-testid="delete-apiary-button"]:visible').click();
+    cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
+    cy.get('[data-testid="new-apiary-button"]').should('be.visible');
+    cy.contains(apiaryName).should('not.exist');
+  });
+});
