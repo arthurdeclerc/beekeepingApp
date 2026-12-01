@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   acceptInvitation,
+  cancelInvitation,
   declineInvitation,
   getMyInvitations,
   getOwnerInvitations,
@@ -21,6 +22,7 @@ interface InvitationState {
   loadMine: () => Promise<void>;
   accept: (invitationId: string) => Promise<void>;
   decline: (invitationId: string) => Promise<void>;
+  cancel: (apiaryId: string, invitationId: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -60,6 +62,11 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
   decline: async (invitationId) => {
     await declineInvitation(invitationId);
     await get().loadMine();
+  },
+  // Story_006: the owner cancels an invitation, then the apiary's list reloads.
+  cancel: async (apiaryId, invitationId) => {
+    await cancelInvitation(invitationId);
+    await get().loadPending(apiaryId);
   },
   reset: () => set({ pendingByApiary: {}, myInvitations: [], error: undefined }),
 }));

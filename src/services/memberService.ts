@@ -44,3 +44,12 @@ export async function changeMemberRole(apiaryId: string, userId: string, role: I
   const { error } = await supabase.rpc('change_member_role', { p_apiary: apiaryId, p_user: userId, p_role: role });
   if (error !== null) throw toServiceError(error);
 }
+
+/**
+ * Removes a member from an apiary; they lose all access at once (Story_006, AC1). Owner only;
+ * the owner can never be removed (BR-MEMBER-005). Throws ServiceError, e.g. 'forbidden'.
+ */
+export async function removeMember(apiaryId: string, userId: string): Promise<void> {
+  const { error } = await supabase.rpc('remove_member', { p_apiary: apiaryId, p_user: userId });
+  if (error !== null) throw toServiceError(error);
+}

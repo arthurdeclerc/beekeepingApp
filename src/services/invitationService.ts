@@ -119,3 +119,12 @@ export async function declineInvitation(invitationId: string): Promise<void> {
   const { error } = await supabase.rpc('decline_invitation', { p_invitation: invitationId });
   if (error !== null) throw toServiceError(error);
 }
+
+/**
+ * Cancels a pending invitation (Story_006, AC2). Owner only; afterwards it can no longer be
+ * accepted. A non-pending invitation gives 'not_found'.
+ */
+export async function cancelInvitation(invitationId: string): Promise<void> {
+  const { error } = await supabase.rpc('cancel_invitation', { p_invitation: invitationId });
+  if (error !== null) throw toServiceError(error);
+}

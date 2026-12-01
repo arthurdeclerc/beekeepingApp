@@ -345,3 +345,30 @@ Branch: `story-005-members` (from `main` after PR #19). Date: 2026-12-01.
 - `npm test`: 49/49. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): all 9 specs passed (23 tests). In the last full run, `login` and `members` hit a network error ("No connection", a request over 10 s). Both passed on the immediate rerun.
 - The failed run left `Invite test apiary` and `Members test apiary` behind in the demo account (cleanup is at the end of each test).
+
+---
+
+## Story_006: Owner removes a member or cancels an invitation
+Branch: `story-006-remove-member` (from `main` after PR #20). Date: 2026-12-01.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/013_remove_member.sql` | `remove_member(apiary, user)`: owner only, never the owner (`owner_cannot_be_removed`), `member_not_found`. `cancel_invitation(id)`: owner only, only pending, status `cancelled`. A cancelled invitation can't be accepted (`accept_invitation` takes pending only). **Applied to the hosted project.** |
+| Service / state | `src/services/memberService.ts`, `src/services/invitationService.ts`, `src/state/useMemberStore.ts`, `src/state/useInvitationStore.ts` | `removeMember`, `cancelInvitation`; the stores reload afterwards. |
+| UI | `src/components/ConfirmAction.tsx` (new) | A button that opens a confirmation with Yes / Keep and shows a server error. |
+| UI | `app/(app)/apiary/[id]/members.tsx`, `src/components/OwnerInvitationList.tsx` | "Remove from apiary" on every non-owner member; "Cancel invitation" on pending invitations (Members screen only). |
+| Tests | `cypress/e2e/removeMember.cy.ts` (new), `cypress/e2e/members.cy.ts` | Three-account e2e. The specs with helpers are now modules (`export {}`), so their helpers don't clash. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 after removal: the apiary is gone from the member's list, no data access | e2e: the removed member doesn't see it in the list and its URL shows no apiary; SQL: apiary 1 → 0 rows, hives 0 rows | Passing |
+| 2 a cancelled invitation disappears and can't be accepted | e2e: cancelled before sign-up → no Invitations block after registering; SQL: accepting a cancelled invitation → `invitation_not_found` | Passing |
+| 3 removing the owner is impossible | e2e: no remove button on the owner row; SQL: `owner_cannot_be_removed`; an administrator → `not_owner` | Passing |
+| confirmation dialog | e2e: "Keep" keeps the member, "Yes, remove" removes | Passing |
+
+### Verification
+- `npm test`: 49/49. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **24/24** in one run.
+- After the run: only Garden, 0 invitations; 7 `cypress-…` accounts from the sign-up tests.

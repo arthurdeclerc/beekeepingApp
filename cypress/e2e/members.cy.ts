@@ -81,3 +81,6 @@ describe('Members', () => {
     cy.get('[data-testid="new-apiary-button"]').should('be.visible');
   });
 });
+
+// A module, so helpers like loginAs stay local to this file.
+export {};
