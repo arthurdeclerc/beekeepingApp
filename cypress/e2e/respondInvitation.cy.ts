@@ -27,7 +27,8 @@ describe('Respond to invitations', () => {
       cy.url().then((url) => {
         paths[name] = new URL(url).pathname;
       });
-      cy.get('[data-testid="invite-button"]:visible').click();
+      cy.get('[data-testid="members-button"]:visible').click();
+      cy.get('[data-testid="invite-button"]').click();
       cy.get('[data-testid="invite-email-input"]').type(inviteeEmail);
       cy.get(`[data-testid="invite-role-${role}"]`).click();
       cy.get('[data-testid="send-invite-button"]').click();
@@ -60,7 +61,7 @@ describe('Respond to invitations', () => {
     cy.contains(':visible', acceptName).click();
     cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', acceptName);
     cy.contains(':visible', 'Contributor').should('be.visible');
-    cy.get('[data-testid="invite-button"]').should('not.exist');
+    cy.get('[data-testid="members-button"]').should('not.exist');
     cy.go('back');
     cy.get('[data-testid="logout-button"]').click();
 

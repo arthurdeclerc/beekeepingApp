@@ -317,3 +317,31 @@ Branch: `story-004-respond-invitation` (from `main` after PR #18). Date: 2026-12
 - `npm test`: 47/47. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): **22/22**.
 - After the run: only Garden, 0 invitations; `cypress-…` accounts are left by the sign-up tests (4).
+
+---
+
+## Story_005: Owner sees members and changes a member's role
+Branch: `story-005-members` (from `main` after PR #19). Date: 2026-12-01.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/012_members.sql` | `apiary_members_overview(apiary)`: members with name (display name, else email), role and `is_me`, owner first; owner only (`not_owner`, 42501). `change_member_role(apiary, user, role)`: owner only, never the owner row (`owner_role_fixed`), never to owner (`invalid_role`), `member_not_found`. **Applied to the hosted project.** |
+| Types / service / state | `src/types/Member.ts`, `src/services/memberService.ts`, `src/state/useMemberStore.ts` | `Member`, `getMembers`, `changeMemberRole`, `parseMember`; the store reloads after a change; reset on logout. |
+| UI | `app/(app)/apiary/[id]/members.tsx` (new) | Members with a role badge and role chips (not on the owner row, "(you)" on your own row), "Invite beekeeper", and the invitations. |
+| UI | `src/components/OwnerInvitationList.tsx` (new), `app/(app)/apiary/[id]/invite.tsx`, `app/(app)/apiary/[id]/index.tsx` | The invitation list is shared by the Invite and Members screens. The apiary screen has one **Members** button for the owner (it replaces "Invite beekeeper"; the invite screen is reached via Members). |
+| Tests | `src/services/memberService.test.ts`, `cypress/e2e/members.cy.ts` (new), `cypress/e2e/invite.cy.ts`, `cypress/e2e/respondInvitation.cy.ts` | Parser; **two-account e2e** demote → no "Add hive"; the invite specs go via Members. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 the owner sees every member with name and role | e2e: "Demo Beekeeper (you) · Owner", "Cypress Member · Contributor"; SQL overview | Passing |
+| 2 contributor → read-only: can no longer add hives (server) | e2e: after the change the member sees "Read-only" and no Add hive button; SQL: insert hive → 42501 | Passing |
+| 3 the owner row has no picker; the server rejects changing it | e2e: no role chips on the owner row; SQL `owner_role_fixed` | Passing |
+| 4 non-owners don't see the role controls | e2e: the member has no Members button; the screen refuses non-owners; SQL `not_owner` for an administrator | Passing |
+| extra: nobody becomes owner | SQL `invalid_role` | Passing |
+
+### Verification
+- `npm test`: 49/49. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): all 9 specs passed (23 tests). In the last full run, `login` and `members` hit a network error ("No connection", a request over 10 s). Both passed on the immediate rerun.
+- The failed run left `Invite test apiary` and `Members test apiary` behind in the demo account (cleanup is at the end of each test).

@@ -6,8 +6,7 @@ import { useInvitationStore } from '../../../../src/state/useInvitationStore';
 import { Alert } from '../../../../src/components/Alert';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { ToggleChip } from '../../../../src/components/ToggleChip';
-import { Badge } from '../../../../src/components/primitives/Badge';
-import { Card } from '../../../../src/components/primitives/Card';
+import { OwnerInvitationList } from '../../../../src/components/OwnerInvitationList';
 import { EmptyState } from '../../../../src/components/primitives/EmptyState';
 import { InputField } from '../../../../src/components/primitives/InputField';
 import { Row } from '../../../../src/components/primitives/Row';
@@ -140,26 +139,7 @@ export default function InviteScreen() {
             />
           </Stack>
 
-          <Stack gap="sm">
-            <Text size="lg" weight="bold">Invitations</Text>
-            {pending === undefined && <Skeleton height={56} borderRadius={12} />}
-            {pending?.length === 0 && <Text color={colors.textMuted}>No pending invitations.</Text>}
-            {pending?.map((invitation) => (
-              <Card key={invitation.id} testID={`pending-invitation-${invitation.email}`}>
-                <Row gap="sm" justify="space-between">
-                  <Stack flex={1} padding="md">
-                    <Text numberOfLines={1}>{invitation.email}</Text>
-                  </Stack>
-                  <Stack padding="md">
-                    <Row gap="sm">
-                      {invitation.status === 'declined' && <Badge label="Declined" variant="error" />}
-                      <Badge label={ROLE_LABELS[invitation.role]} variant="default" />
-                    </Row>
-                  </Stack>
-                </Row>
-              </Card>
-            ))}
-          </Stack>
+          <OwnerInvitationList invitations={pending} />
         </Stack>
       </Screen>
     </KeyboardAvoidingView>
