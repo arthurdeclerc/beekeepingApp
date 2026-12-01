@@ -36,7 +36,7 @@ describe('Batch action', () => {
 
     // back on the apiary (the batch screen also shows hive names): A and B have the entry, C has none
     cy.get('[data-testid="batch-count"]').should('not.exist');
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
     cy.contains(':visible', 'Hive A').click();
     cy.contains(':visible', '2 L sugar syrup').should('be.visible');
     cy.go('back');
@@ -47,8 +47,8 @@ describe('Batch action', () => {
     cy.contains(':visible', 'No entries yet').should('be.visible');
     cy.go('back');
 
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
-    cy.get('[data-testid="delete-apiary-button"]:visible').click();
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
+    cy.onScreen('[data-testid="delete-apiary-button"]').click();
     // the confirmation can open below the scroll edge
     cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
     cy.get('[data-testid="new-apiary-button"]').should('be.visible');

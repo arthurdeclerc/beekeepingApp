@@ -9,3 +9,4 @@ export * from './profileService';
 export * from './hiveActionService';
 export * from './invitationService';
 export * from './memberService';
+export * from './reminderService';

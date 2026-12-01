@@ -17,7 +17,7 @@ describe('Leave apiary', () => {
     cy.get('[data-testid="new-apiary-button"]').click();
     cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
     cy.get('[data-testid="apiary-save-button"]').click();
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
     cy.url().then((url) => {
       apiaryPath = new URL(url).pathname;
     });
@@ -39,7 +39,7 @@ describe('Leave apiary', () => {
     cy.get('[data-testid="register-button"]').click();
     cy.get(`[data-testid="accept-invitation-${apiaryName}"]`).click();
     cy.then(() => cy.visitApp(apiaryPath));
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
     cy.get('[data-testid="leave-apiary"]').scrollIntoView().click();
     cy.get('[data-testid="leave-apiary-confirm"]').scrollIntoView().click();
 
@@ -57,7 +57,7 @@ describe('Leave apiary', () => {
     cy.get('[data-testid="member-Demo Beekeeper"]').should('be.visible');
     cy.get('[data-testid="member-Cypress Leaver"]').should('not.exist');
     cy.then(() => cy.visitApp(apiaryPath));
-    cy.get('[data-testid="delete-apiary-button"]:visible').click();
+    cy.onScreen('[data-testid="delete-apiary-button"]').click();
     cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
     cy.get('[data-testid="new-apiary-button"]').should('be.visible');
   });

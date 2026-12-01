@@ -398,3 +398,35 @@ Branch: `story-007-leave-apiary` (from `main` after PR #21). Date: 2026-12-01.
 - Cypress (hosted DB): **25/25** in one run.
 - After the run: only Garden, 0 invitations; 6 `cypress-…` accounts from the sign-up tests.
 - **Epic B (Shared apiaries) is complete** with this story.
+
+## Story_012: Create a reminder and see an apiary's reminders
+Branch: `story-012-reminders` (from `main` after PR #22). Date: 2026-12-01.
+
+Decisions asked (2026-12-01): title 1-100 characters; any valid due date (a past date is overdue at once);
+the list is a "Reminders" section above "Hives" on the apiary screen; each reminder shows its creator.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/015_reminders.sql` | `reminders` table: exactly one of `hive_id` / `apiary_id` (check), title 1-100, `created_by` = signed-in user. RLS: members read, contributor+ insert. `apiary_reminders(apiary)` returns the apiary's own reminders plus those of its current hives, with hive and creator names (security definer, membership check). A hive reminder only stores the hive, so it follows a moved hive (OQ-021). **Applied to the hosted project.** |
+| Types | `src/types/Reminder.ts` | `Reminder`, `ReminderInput` (hive undefined = whole apiary). |
+| Service | `src/services/reminderService.ts` | `parseReminder`, `getApiaryReminders`, `addReminder`. |
+| State | `src/state/useReminderStore.ts`, `src/state/useAuthStore.ts` | Reminders per apiary, sorted; reset on logout. |
+| Utils | `src/utils/reminderValidation.ts`, `src/utils/apiaryPermissions.ts` | `validateReminderForm`, `isOverdue`, `sortReminders` (overdue first); `canManageReminders` (contributor+). |
+| UI | `src/components/ReminderCard.tsx`, `app/(app)/apiary/[id]/reminder/new.tsx`, `app/(app)/apiary/[id]/index.tsx`, `app/(app)/apiary/[id]/hive/[hiveId]/index.tsx` | Card with "Overdue" badge + red date; create form with "Whole apiary" or a hive (preselected from the hive screen); Reminders section on the apiary screen; the hive screen shows its own reminders. |
+| Tests | `src/utils/reminderValidation.test.ts`, `src/services/reminderService.test.ts`, `cypress/e2e/reminders.cy.ts` (new), `cypress/support/commands.ts`, 7 existing specs | Unit tests; e2e for both targets, overdue order and read-only. New `cy.onScreen()` query: the longer apiary screen made `:visible` fail on scrolled-away elements, so the specs use it for the apiary name, members and delete buttons. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 a contributor creates a hive and an apiary reminder; both in the apiary list | e2e (owner); SQL: insert both, `apiary_reminders` returns both | Passing |
+| 2 overdue reminders are marked and listed first | unit `sortReminders`, `isOverdue`; e2e: overdue hive reminder first with "Overdue" | Passing |
+| 3 read-only members see the list but cannot create | e2e: read-only member sees the reminder, no add button; SQL: read-only and outsider insert → RLS error, outsider reads 0 rows | Passing |
+
+### Verification
+- SQL (rolled back): owner inserts both targets; read-only member reads both; read-only/outsider insert rejected (42501); both targets / blank / 101-character title rejected (23514); outsider reads 0.
+- `npm test`: 58/58. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **27/27** in one run.
+- Advisors: only the known warnings, plus `apiary_reminders` (our own security definer; checks membership).
+- Not tested: Android (web only). No notifications yet: they come with Story_021 (ADR006).
+

@@ -37,7 +37,7 @@ describe('Remove member and cancel invitation', () => {
     cy.get('[data-testid="new-apiary-button"]').click();
     cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
     cy.get('[data-testid="apiary-save-button"]').click();
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
     cy.url().then((url) => {
       apiaryPath = new URL(url).pathname;
     });
@@ -94,7 +94,7 @@ describe('Remove member and cancel invitation', () => {
     // owner: clean up
     cy.login();
     cy.then(() => cy.visitApp(apiaryPath));
-    cy.get('[data-testid="delete-apiary-button"]:visible').click();
+    cy.onScreen('[data-testid="delete-apiary-button"]').click();
     cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
     cy.get('[data-testid="new-apiary-button"]').should('be.visible');
   });

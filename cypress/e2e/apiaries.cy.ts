@@ -32,8 +32,8 @@ describe('Apiaries', () => {
 
       // clean up via the same URL (the apiary may be below the scroll edge of a long list)
       cy.visitApp(path);
-      cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', name);
-      cy.get('[data-testid="delete-apiary-button"]:visible').click();
+      cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', name);
+      cy.onScreen('[data-testid="delete-apiary-button"]').click();
       cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
       cy.get('[data-testid="new-apiary-button"]').should('be.visible');
       cy.contains(name).should('not.exist');
@@ -113,8 +113,8 @@ describe('Hives', () => {
 
     // clean up: saving returns to the hive screen; go back to the apiary
     cy.go('back');
-    cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
-    cy.get('[data-testid="delete-apiary-button"]:visible').click();
+    cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
+    cy.onScreen('[data-testid="delete-apiary-button"]').click();
     cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
     cy.get('[data-testid="new-apiary-button"]').should('be.visible');
     cy.contains(apiaryName).should('not.exist');

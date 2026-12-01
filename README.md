@@ -109,6 +109,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Log varroa treatments, feedings, supers and inspections (queen, brood, temperament)
 - [x] Edit and delete log entries (author, or owner/administrator)
 - [x] Batch: log one action for several hives of an apiary at once
+- [x] Reminders on a hive or a whole apiary, overdue ones first
 - [ ] Honey harvest per hive and per season
 - [ ] Offline use: enter data without a connection and sync it later
 
@@ -152,6 +153,7 @@ To create your own account, use **Create account** on the login screen with regi
    12. `012_members.sql` (members overview and role changes)
    13. `013_remove_member.sql` (remove a member, cancel an invitation)
    14. `014_leave_apiary.sql` (a member leaves an apiary)
+   15. `015_reminders.sql` (reminders on a hive or an apiary)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8
