@@ -18,6 +18,7 @@ import {
   canAddHives,
   canDeleteApiary,
   canEditApiary,
+  canInvite,
   canLogActions,
   ROLE_LABELS,
 } from '../../../../src/utils/apiaryPermissions';
@@ -146,6 +147,14 @@ export default function ApiaryDetailScreen() {
 
         {(canEditApiary(apiary.role) || canDeleteApiary(apiary.role)) && (
           <Stack gap="md">
+            {canInvite(apiary.role) && (
+              <StyledButton
+                label="Invite beekeeper"
+                variant="secondary"
+                onPress={() => router.push({ pathname: '/apiary/[id]/invite', params: { id: apiary.id } })}
+                testID="invite-button"
+              />
+            )}
             {canEditApiary(apiary.role) && (
               <StyledButton
                 label="Edit apiary"

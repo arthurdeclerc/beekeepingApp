@@ -8,7 +8,7 @@
 | 4 | Story_009 | Log varroa treatment, feeding, super change and inspection | C Hive log | Done |
 | 5 | Story_010 | Edit and delete log entries | C Hive log | Done |
 | 6 | Story_011 | Log one action for several hives of an apiary at once | C Hive log | Done |
-| 7 | Story_003 | Owner invites a beekeeper to an apiary | B Shared apiaries | ToDo |
+| 7 | Story_003 | Owner invites a beekeeper to an apiary | B Shared apiaries | Done |
 | 8 | Story_004 | Invitee accepts or declines an invitation | B Shared apiaries | ToDo |
 | 9 | Story_005 | Owner sees members and changes a member's role | B Shared apiaries | ToDo |
 | 10 | Story_006 | Owner removes a member or cancels an invitation | B Shared apiaries | ToDo |

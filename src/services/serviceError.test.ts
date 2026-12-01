@@ -15,4 +15,11 @@ describe('toServiceError', () => {
   it('maps raised rule errors to invalid', () => {
     expect(toServiceError(pgError('P0001', 'no_hives_selected')).reason).toBe('invalid');
   });
+
+  // Story_003: invite errors get their own reason.
+  it('recognises invite rule errors', () => {
+    expect(toServiceError(pgError('P0001', 'already_member')).reason).toBe('already_member');
+    expect(toServiceError(pgError('P0001', 'already_invited')).reason).toBe('already_invited');
+    expect(toServiceError(pgError('42501', 'not_owner')).reason).toBe('forbidden');
+  });
 });

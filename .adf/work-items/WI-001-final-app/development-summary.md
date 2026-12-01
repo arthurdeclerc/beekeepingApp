@@ -255,3 +255,35 @@ Branch: `story-011-batch-action` (from `main` after PR #16). Date: 2026-12-01.
 ### Verification
 - `npm test`: 40/40. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): **20/20** (after Supabase responded normally again; earlier runs failed on 10+ s requests).
+
+---
+
+## Story_003: Owner invites a beekeeper to an apiary
+Branch: `story-003-invite` (from `main` after PR #17). Date: 2026-12-01.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/010_invitations.sql` | `apiary_invitations` (email in lowercase with a format check, role never owner, status, unique pending per apiary + email). RLS: only the owner reads. `invite_beekeeper(apiary, email, role)` (security definer, because the member check needs `auth.users`) raises `not_owner` (42501), `already_member`, `already_invited`, `invalid_email`, `invalid_role`. No direct insert grant. **Applied to the hosted project.** |
+| Types | `src/types/Invitation.ts` | `Invitation`, `InvitableRole`, `InvitationStatus`. |
+| Service | `src/services/invitationService.ts`, `src/services/serviceError.ts`, `src/utils/errorMessages.ts` | `getPendingInvitations`, `inviteBeekeeper`, `parseInvitation`; reasons `already_member` / `already_invited` with their own messages. |
+| Utils | `src/utils/invitationValidation.ts`, `src/utils/apiaryPermissions.ts` | `INVITABLE_ROLES`, `validateInviteEmail`, `canInvite` (owner). |
+| State | `src/state/useInvitationStore.ts` | Pending per apiary; reload after inviting; reset on logout. |
+| UI | `app/(app)/apiary/[id]/invite.tsx` (new), `app/(app)/apiary/[id]/index.tsx` | Invite form (email + role chips) and the pending list; "Invite beekeeper" button for the owner only. |
+| Tests | `src/services/invitationService.test.ts`, `src/services/serviceError.test.ts`, `cypress/e2e/invite.cy.ts` | Parser, email validation, error mapping; e2e invite flow. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 invite → a pending invitation in the list | e2e: "New.Beekeeper@Example.com" as administrator shows as `new.beekeeper@example.com` / Administrator; SQL: stored lowercase, status pending | Passing |
+| 2 the same email again → rejected | e2e error message; SQL `already_invited` (also with different case) | Passing |
+| 3 a current member → rejected | e2e (owner's own email); SQL `already_member` | Passing |
+| 4 non-owners: no option, and the server rejects | `canInvite` hides the button; SQL as administrator: `not_owner`, and sees 0 invitations | Passing (UI with a 2nd account follows in Story_004) |
+| 5 an email without an account can be invited | e2e and SQL (`new.beekeeper@example.com` has no account) | Passing |
+| extra: the owner role can't be invited | SQL `invalid_role`; DB check | Passing |
+
+### Verification
+- `npm test`: 45/45. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **21/21**.
+- After the run: no test apiaries or invitations left (one `cypress-…` account from the sign-up test).
+- Advisors: the only new item is `invite_beekeeper` being callable by signed-in users. That is intended; the function checks the owner role itself.
