@@ -43,7 +43,10 @@ export const useApiaryStore = create<ApiaryState>((set) => ({
   },
   createApiary: async (input) => {
     const apiary = await createApiaryService(input);
-    set((state) => ({ apiaries: [...state.apiaries, apiary].sort(byName) }));
+    // A list reload that finished meanwhile may already contain it: never add it twice.
+    set((state) => ({
+      apiaries: [...state.apiaries.filter((candidate) => candidate.id !== apiary.id), apiary].sort(byName),
+    }));
     return apiary;
   },
   updateApiary: async (id, input) => {

@@ -18,6 +18,7 @@ export function toServiceError(error: PostgrestError): ServiceError {
   if (error.code === 'PGRST116') return new ServiceError('not_found');
   if (error.code === '23505') return new ServiceError('duplicate'); // unique
   if (error.code === '23514' || error.code === '22001') return new ServiceError('invalid'); // check / length
+  if (error.code === 'P0001') return new ServiceError('invalid'); // rule raised by one of our functions
   if (/fetch|network/i.test(error.message)) return new ServiceError('network');
   return new ServiceError('unknown');
 }

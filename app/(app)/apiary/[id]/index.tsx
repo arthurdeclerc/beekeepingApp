@@ -14,7 +14,13 @@ import { Skeleton } from '../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../src/components/primitives/Stack';
 import { Text } from '../../../../src/components/primitives/Text';
 import { colors } from '../../../../src/theme/theme';
-import { canAddHives, canDeleteApiary, canEditApiary, ROLE_LABELS } from '../../../../src/utils/apiaryPermissions';
+import {
+  canAddHives,
+  canDeleteApiary,
+  canEditApiary,
+  canLogActions,
+  ROLE_LABELS,
+} from '../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../src/utils/errorMessages';
 
 export default function ApiaryDetailScreen() {
@@ -121,6 +127,13 @@ export default function ApiaryDetailScreen() {
               }
             />
           ))}
+          {canLogActions(apiary.role) && hives !== undefined && hives.length > 0 && (
+            <StyledButton
+              label="Log for several hives"
+              onPress={() => router.push({ pathname: '/apiary/[id]/batch', params: { id: apiary.id } })}
+              testID="batch-button"
+            />
+          )}
           {canAddHives(apiary.role) && (
             <StyledButton
               label="Add hive"

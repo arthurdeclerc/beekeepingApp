@@ -9,6 +9,8 @@ interface StyledButtonProps {
   onPress: () => void;
   variant?: 'primary' | 'secondary';
   isLoading?: boolean;
+  // Greyed out and not pressable, e.g. when nothing is selected yet.
+  disabled?: boolean;
   testID?: string;
 }
 
@@ -17,6 +19,7 @@ export function StyledButton({
   onPress,
   variant = 'primary',
   isLoading = false,
+  disabled = false,
   testID,
 }: StyledButtonProps) {
   const textColor = variant === 'primary' ? colors.onPrimary : colors.text;
@@ -24,17 +27,17 @@ export function StyledButton({
   return (
     <Pressable
       onPress={onPress}
-      disabled={isLoading}
+      disabled={isLoading || disabled}
       style={({ pressed }) => [
         styles.base,
         styles[variant],
         pressed && variant === 'primary' && styles.primaryPressed,
         pressed && variant === 'secondary' && styles.secondaryPressed,
-        isLoading && styles.disabled,
+        (isLoading || disabled) && styles.disabled,
       ]}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: isLoading, busy: isLoading }}
+      accessibilityState={{ disabled: isLoading || disabled, busy: isLoading }}
       testID={testID}
     >
       {isLoading ? (

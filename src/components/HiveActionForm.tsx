@@ -33,6 +33,8 @@ interface HiveActionFormProps {
   // Story_010: the type of an existing entry cannot change.
   isTypeLocked?: boolean;
   submitLabel?: string;
+  // Story_011: the batch screen disables saving while no hive is selected.
+  isSubmitDisabled?: boolean;
   onSubmit: (input: HiveActionInput) => Promise<void>;
 }
 
@@ -45,6 +47,7 @@ export function HiveActionForm({
   initialValues,
   isTypeLocked = false,
   submitLabel = 'Save entry',
+  isSubmitDisabled = false,
   onSubmit,
 }: HiveActionFormProps) {
   const [form, setForm] = useState<ActionForm>(initialValues ?? emptyActionForm(todayIsoDate()));
@@ -269,6 +272,7 @@ export function HiveActionForm({
         label={submitLabel}
         onPress={() => void handleSave()}
         isLoading={isSaving}
+        disabled={isSubmitDisabled}
         testID="save-entry-button"
       />
     </Stack>

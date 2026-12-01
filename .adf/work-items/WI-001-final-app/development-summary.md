@@ -222,3 +222,36 @@ Branch: `story-010-edit-log-entries` (from `main` after PR #15). Date: 2026-11-3
 - `npm test`: 36/36. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): **19/19**.
 - SQL role matrix (rolled back): see the AC table; `updated_at` changes on edit.
+
+---
+
+## Story_011: Log one action for several hives of an apiary at once
+Branch: `story-011-batch-action` (from `main` after PR #16). Date: 2026-12-01.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/009_batch_actions.sql` | `log_batch_action(apiary, hive_ids, type, date, note, details)`, **security invoker**, so RLS applies per row. One statement → all or nothing (BR-BATCH-001). Rejects an empty selection (BR-BATCH-003) and hives of another apiary. Harvests are not `hive_actions` (ADR004), so they can't be batched (BR-BATCH-002). **Applied to the hosted project.** |
+| Service | `src/services/hiveActionService.ts`, `src/services/serviceError.ts` | `logBatchAction`; `P0001` (rules raised by our functions) → `invalid`. |
+| State | `src/state/useHiveActionStore.ts` | `logBatch` forgets the cached logs of the affected hives, so they reload. |
+| UI | `app/(app)/apiary/[id]/batch.tsx` (new), `app/(app)/apiary/[id]/index.tsx` | Batch screen: hive chips, all ticked, untick possible, "x of y hives selected", the log form with "Log for N hives"; disabled with 0 selected. "Log for several hives" button for contributor+ when the apiary has hives. |
+| UI | `src/components/StyledButton.tsx`, `src/components/HiveActionForm.tsx` | `disabled` / `isSubmitDisabled`. |
+| Tests | `src/services/serviceError.test.ts` (new), `cypress/e2e/batch.cy.ts` (new) | Error mapping; e2e batch on 2 of 3 hives + disabled with none. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 N hives ticked → N entries, visible per hive | SQL: 3 hives → 3 entries; e2e: entries visible in hive A and B | Passing |
+| 2 unticked hives get no entry | SQL: subset of 2 → the 3rd hive has 0; e2e: hive C "No entries yet" | Passing |
+| 3 0 ticked → disabled, and the server rejects | e2e: button `aria-disabled`; SQL: empty → `no_hives_selected` | Passing |
+| 4 failure → no hive gets an entry | SQL: invalid details (amount 0) → 23514 for the whole call; a foreign hive id → `hive_not_in_apiary` | Passing |
+| 5 honey harvest not offered | Harvests are a separate table (ADR004); not an action type | By design |
+| read-only blocked | SQL: read-only → 42501; no batch button (`canLogActions`) | Passing |
+
+### Found and fixed along the way
+- **Bug: an apiary could show twice** (seen as two identical chips in the apiary switcher). A list reload that finished while saving already contained the new apiary, and `createApiary` added it again. `useHiveStore.createHive` had the same race. Both now replace instead of append. Regression unit test: `src/state/useApiaryStore.test.ts`.
+- **Flaky e2e on a slow connection:** `cypress.config.js` `defaultCommandTimeout` 4 s → 10 s (the specs use the hosted DB). Clicks after navigation now wait for the right screen; confirmations scroll into view; the reload test cleans up via its URL.
+
+### Verification
+- `npm test`: 40/40. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **20/20** (after Supabase responded normally again; earlier runs failed on 10+ s requests).
