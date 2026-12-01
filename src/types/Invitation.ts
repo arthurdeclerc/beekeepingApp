@@ -14,3 +14,14 @@ export interface Invitation {
   status: InvitationStatus;
   createdAt: string;
 }
+
+/** A pending invitation for the signed-in user, as shown on the home screen (Story_004). */
+export interface MyInvitation {
+  id: string;
+  apiaryId: string;
+  apiaryName: string;
+  role: InvitableRole;
+  // Display name, or email when the owner has no name (DEC-005).
+  invitedByName: string;
+  createdAt: string;
+}

@@ -4,4 +4,4 @@ export type { AuthFailureReason, Credentials } from './Auth';
 export type { Apiary, ApiaryInput, ApiaryRole } from './Apiary';
 export type { Hive, HiveInput, HiveType } from './Hive';
 export type { ActionDetails, HiveAction, HiveActionInput, HiveActionType } from './HiveAction';
-export type { InvitableRole, Invitation, InvitationStatus } from './Invitation';
+export type { InvitableRole, Invitation, InvitationStatus, MyInvitation } from './Invitation';

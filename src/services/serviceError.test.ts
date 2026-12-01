@@ -21,5 +21,6 @@ describe('toServiceError', () => {
     expect(toServiceError(pgError('P0001', 'already_member')).reason).toBe('already_member');
     expect(toServiceError(pgError('P0001', 'already_invited')).reason).toBe('already_invited');
     expect(toServiceError(pgError('42501', 'not_owner')).reason).toBe('forbidden');
+    expect(toServiceError(pgError('P0001', 'invitation_not_found')).reason).toBe('not_found');
   });
 });

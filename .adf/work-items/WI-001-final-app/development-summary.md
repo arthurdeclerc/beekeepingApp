@@ -287,3 +287,33 @@ Branch: `story-003-invite` (from `main` after PR #17). Date: 2026-12-01.
 - Cypress (hosted DB): **21/21**.
 - After the run: no test apiaries or invitations left (one `cypress-…` account from the sign-up test).
 - Advisors: the only new item is `invite_beekeeper` being callable by signed-in users. That is intended; the function checks the owner role itself.
+
+---
+
+## Story_004: Invitee accepts or declines an invitation
+Branch: `story-004-respond-invitation` (from `main` after PR #18). Date: 2026-12-01.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/011_respond_invitations.sql` | `responded_at`. `my_invitations()`: the caller's pending invitations matched on `auth.jwt()->>'email'`, with apiary name, role and inviter (name or email). `accept_invitation(id)`: locks the row, checks it is pending and for the caller's email, adds the member with the invited role, marks it accepted. `decline_invitation(id)`: marks it declined. Anything else → `invitation_not_found` (reveals nothing). **Applied to the hosted project.** |
+| Types | `src/types/Invitation.ts` | `MyInvitation`. |
+| Service | `src/services/invitationService.ts`, `src/services/serviceError.ts` | `getMyInvitations`, `acceptInvitation`, `declineInvitation`, `parseMyInvitation`; `getPendingInvitations` → `getOwnerInvitations` (pending + declined, AC3); `invitation_not_found` → `not_found`. |
+| State | `src/state/useInvitationStore.ts` | `myInvitations`, `loadMine`, `accept` (reloads apiaries), `decline`. |
+| UI | `src/components/InvitationCard.tsx` (new), `app/(app)/index.tsx` | "Invitations" block at the top of the home screen: apiary, "X invites you as <role>", Accept / Decline. Loads with the list and on pull-to-refresh. |
+| UI | `app/(app)/apiary/[id]/invite.tsx` | The owner's list shows declined invitations with a "Declined" badge. |
+| Tests | `src/services/invitationService.test.ts`, `src/services/serviceError.test.ts`, `cypress/e2e/respondInvitation.cy.ts` (new) | Parser + mapping; **two-account e2e**: invite before sign-up → register → accept + decline → the owner sees Declined. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 a pending invitation shows after login | e2e: the Invitations block shows both, "Demo Beekeeper invites you as contributor" | Passing |
+| 2 accept → the apiary appears with the role, the invitation disappears | e2e: the apiary in the list, opens as Contributor, no invite button; SQL: member row with role, status accepted | Passing |
+| 3 decline → gone, no access, the owner sees declined | e2e: the block disappears, the apiary is not listed, the owner's invite screen shows "Declined"; SQL: 0 member rows | Passing |
+| 4 an invitation from before sign-up shows at the first login | e2e: invited first, then registered | Passing |
+| 5 can't accept an invitation for another email | SQL: the owner accepts someone else's → `invitation_not_found`; a cancelled one → `invitation_not_found` | Passing |
+
+### Verification
+- `npm test`: 47/47. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **22/22**.
+- After the run: only Garden, 0 invitations; `cypress-…` accounts are left by the sign-up tests (4).

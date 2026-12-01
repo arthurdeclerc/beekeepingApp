@@ -3,8 +3,10 @@ import { View } from 'react-native';
 import { Stack as RouterStack, router } from 'expo-router';
 import { useApiaryStore } from '../../src/state/useApiaryStore';
 import { useAuthStore } from '../../src/state/useAuthStore';
+import { useInvitationStore } from '../../src/state/useInvitationStore';
 import { ApiaryCard } from '../../src/components/ApiaryCard';
 import { FloatingActionButton } from '../../src/components/FloatingActionButton';
+import { InvitationCard } from '../../src/components/InvitationCard';
 import { Alert } from '../../src/components/Alert';
 import { IconButton } from '../../src/components/IconButton';
 import { StyledButton } from '../../src/components/StyledButton';
@@ -19,10 +21,18 @@ import { colors } from '../../src/theme/theme';
 export default function ApiariesScreen() {
   const { apiaries, hasLoaded, isLoading, error, loadApiaries } = useApiaryStore();
   const logout = useAuthStore((state) => state.logout);
+  const { myInvitations, loadMine, accept, decline } = useInvitationStore();
 
+  // Story_004: invitations are loaded with the list, so they show right after login.
   useEffect(() => {
     void loadApiaries();
-  }, [loadApiaries]);
+    void loadMine();
+  }, [loadApiaries, loadMine]);
+
+  const refresh = () => {
+    void loadApiaries();
+    void loadMine();
+  };
 
   const openNewApiary = () => router.push('/apiary/new');
 
@@ -49,8 +59,22 @@ export default function ApiariesScreen() {
           ),
         }}
       />
-      <Screen padding="lg" refreshing={isLoading && hasLoaded} onRefresh={() => void loadApiaries()}>
+      <Screen padding="lg" refreshing={isLoading && hasLoaded} onRefresh={refresh}>
         <Stack gap="md">
+          {myInvitations.length > 0 && (
+            <Stack gap="sm" testID="invitations-block">
+              <Text size="lg" weight="bold">Invitations</Text>
+              {myInvitations.map((invitation) => (
+                <InvitationCard
+                  key={invitation.id}
+                  invitation={invitation}
+                  onAccept={() => accept(invitation.id)}
+                  onDecline={() => decline(invitation.id)}
+                />
+              ))}
+            </Stack>
+          )}
+
           {!hasLoaded && (
             <Stack gap="md" testID="apiaries-loading">
               <Skeleton height={76} borderRadius={12} />
