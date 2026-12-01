@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { changeMemberRole, getMembers } from '../services/memberService';
+import { changeMemberRole, getMembers, removeMember as removeMemberService } from '../services/memberService';
 import { messageForError } from '../utils/errorMessages';
 import type { InvitableRole } from '../types/Invitation';
 import type { Member } from '../types/Member';
@@ -10,6 +10,7 @@ interface MemberState {
   error: string | undefined;
   loadMembers: (apiaryId: string) => Promise<void>;
   changeRole: (apiaryId: string, userId: string, role: InvitableRole) => Promise<void>;
+  removeMember: (apiaryId: string, userId: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -29,6 +30,11 @@ export const useMemberStore = create<MemberState>((set, get) => ({
   // Story_005: change a role, then reload so the list shows what the server stored.
   changeRole: async (apiaryId, userId, role) => {
     await changeMemberRole(apiaryId, userId, role);
+    await get().loadMembers(apiaryId);
+  },
+  // Story_006: remove a member, then reload the list.
+  removeMember: async (apiaryId, userId) => {
+    await removeMemberService(apiaryId, userId);
     await get().loadMembers(apiaryId);
   },
   reset: () => set({ membersByApiary: {}, error: undefined }),

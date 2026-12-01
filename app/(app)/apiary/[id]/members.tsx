@@ -4,6 +4,7 @@ import { useApiaryStore } from '../../../../src/state/useApiaryStore';
 import { useInvitationStore } from '../../../../src/state/useInvitationStore';
 import { useMemberStore } from '../../../../src/state/useMemberStore';
 import { Alert } from '../../../../src/components/Alert';
+import { ConfirmAction } from '../../../../src/components/ConfirmAction';
 import { OwnerInvitationList } from '../../../../src/components/OwnerInvitationList';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { ToggleChip } from '../../../../src/components/ToggleChip';
@@ -23,7 +24,7 @@ import type { InvitableRole } from '../../../../src/types/Invitation';
 
 /**
  * Story_005: the owner sees who has access with which role, changes roles, and reaches the
- * invitations (BR-MEMBER-006). The owner's own row has no role picker (BR-MEMBER-005).
+ * invitations (BR-MEMBER-006). Story_006: removes members and cancels invitations. The owner's own row has no role picker (BR-MEMBER-005).
  * Only the owner gets here; the server functions check it too.
  */
 export default function MembersScreen() {
@@ -31,9 +32,10 @@ export default function MembersScreen() {
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const members = useMemberStore((state) => (id === undefined ? undefined : state.membersByApiary[id]));
   const membersError = useMemberStore((state) => state.error);
-  const { loadMembers, changeRole } = useMemberStore();
+  const { loadMembers, changeRole, removeMember } = useMemberStore();
   const invitations = useInvitationStore((state) => (id === undefined ? undefined : state.pendingByApiary[id]));
   const loadPending = useInvitationStore((state) => state.loadPending);
+  const cancelInvitation = useInvitationStore((state) => state.cancel);
   // The member whose role is being saved, and an error from the last change.
   const [savingUserId, setSavingUserId] = useState<string | undefined>(undefined);
   const [changeError, setChangeError] = useState<string | undefined>(undefined);
@@ -131,6 +133,16 @@ export default function MembersScreen() {
                     ))}
                   </Row>
                 )}
+                {member.role !== 'owner' && (
+                  <ConfirmAction
+                    label="Remove from apiary"
+                    question={`Remove ${member.name}?`}
+                    detail="They lose access to this apiary right away. Their log entries stay."
+                    confirmLabel="Yes, remove"
+                    onConfirm={() => removeMember(apiary.id, member.userId)}
+                    testID={`remove-member-${member.name}`}
+                  />
+                )}
               </Stack>
             </Card>
           ))}
@@ -142,7 +154,10 @@ export default function MembersScreen() {
           testID="invite-button"
         />
 
-        <OwnerInvitationList invitations={invitations} />
+        <OwnerInvitationList
+          invitations={invitations}
+          onCancel={(invitation) => cancelInvitation(apiary.id, invitation.id)}
+        />
       </Stack>
     </Screen>
   );

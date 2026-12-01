@@ -103,7 +103,8 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Invite beekeepers to an apiary by email, with a role (owner only)
 - [x] Accept or decline invitations (shown at the top of your apiaries)
 - [x] Members screen for the owner: see members and change their roles
-- [ ] Remove members, cancel invitations, leave an apiary
+- [x] Remove members and cancel invitations (owner)
+- [ ] Leave an apiary
 - [x] Hive log: dated notes per hive, with author
 - [x] Log varroa treatments, feedings, supers and inspections (queen, brood, temperament)
 - [x] Edit and delete log entries (author, or owner/administrator)
@@ -149,6 +150,7 @@ To create your own account, use **Create account** on the login screen with regi
    10. `010_invitations.sql` (the owner invites beekeepers by email)
    11. `011_respond_invitations.sql` (accept or decline an invitation)
    12. `012_members.sql` (members overview and role changes)
+   13. `013_remove_member.sql` (remove a member, cancel an invitation)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8
