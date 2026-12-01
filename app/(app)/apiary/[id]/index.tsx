@@ -149,10 +149,10 @@ export default function ApiaryDetailScreen() {
           <Stack gap="md">
             {canInvite(apiary.role) && (
               <StyledButton
-                label="Invite beekeeper"
+                label="Members"
                 variant="secondary"
-                onPress={() => router.push({ pathname: '/apiary/[id]/invite', params: { id: apiary.id } })}
-                testID="invite-button"
+                onPress={() => router.push({ pathname: '/apiary/[id]/members', params: { id: apiary.id } })}
+                testID="members-button"
               />
             )}
             {canEditApiary(apiary.role) && (

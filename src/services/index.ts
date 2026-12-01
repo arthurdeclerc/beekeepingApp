@@ -8,3 +8,4 @@ export * from './hiveService';
 export * from './profileService';
 export * from './hiveActionService';
 export * from './invitationService';
+export * from './memberService';

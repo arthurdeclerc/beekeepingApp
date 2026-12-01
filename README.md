@@ -102,7 +102,8 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Installable PWA with a service worker
 - [x] Invite beekeepers to an apiary by email, with a role (owner only)
 - [x] Accept or decline invitations (shown at the top of your apiaries)
-- [ ] Manage members: change roles, remove, leave
+- [x] Members screen for the owner: see members and change their roles
+- [ ] Remove members, cancel invitations, leave an apiary
 - [x] Hive log: dated notes per hive, with author
 - [x] Log varroa treatments, feedings, supers and inspections (queen, brood, temperament)
 - [x] Edit and delete log entries (author, or owner/administrator)
@@ -147,6 +148,7 @@ To create your own account, use **Create account** on the login screen with regi
    9. `009_batch_actions.sql` (log one action for several hives at once)
    10. `010_invitations.sql` (the owner invites beekeepers by email)
    11. `011_respond_invitations.sql` (accept or decline an invitation)
+   12. `012_members.sql` (members overview and role changes)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8

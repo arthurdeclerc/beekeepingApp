@@ -3,6 +3,7 @@ import { useApiaryStore } from './useApiaryStore';
 import { useHiveStore } from './useHiveStore';
 import { useHiveActionStore } from './useHiveActionStore';
 import { useInvitationStore } from './useInvitationStore';
+import { useMemberStore } from './useMemberStore';
 import {
   login as loginService,
   logout as logoutService,
@@ -43,6 +44,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         useHiveStore.getState().reset();
         useHiveActionStore.getState().reset();
         useInvitationStore.getState().reset();
+        useMemberStore.getState().reset();
       }
       set({ user, isAuthenticated: user !== undefined, isInitialized: true });
     }),
@@ -73,6 +75,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     useHiveStore.getState().reset();
     useHiveActionStore.getState().reset();
     useInvitationStore.getState().reset();
+    useMemberStore.getState().reset();
     set({ user: undefined, isAuthenticated: false, displayName: '' });
   },
   // Story_002: read the signed-in user's display name; errors reach the caller.

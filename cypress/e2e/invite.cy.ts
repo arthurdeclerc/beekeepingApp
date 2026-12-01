@@ -15,6 +15,7 @@ describe('Invite beekeeper', () => {
     cy.get('[data-testid="apiary-save-button"]').click();
     cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
 
+    cy.get('[data-testid="members-button"]').click();
     cy.get('[data-testid="invite-button"]').click();
     cy.contains(':visible', 'No pending invitations.').should('be.visible');
 
@@ -40,6 +41,9 @@ describe('Invite beekeeper', () => {
     cy.get('[data-testid="send-invite-button"]').click();
     cy.get('[data-testid="invite-error"]').should('contain', 'already a member');
 
+    // back via Members to the apiary
+    cy.go('back');
+    cy.get('[data-testid="invite-button"]:visible').should('be.visible');
     cy.go('back');
     cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
     cy.get('[data-testid="delete-apiary-button"]:visible').click();
