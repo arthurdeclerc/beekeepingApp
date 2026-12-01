@@ -29,3 +29,8 @@ export function canLogActions(role: ApiaryRole): boolean {
 export function canInvite(role: ApiaryRole): boolean {
   return role === 'owner';
 }
+
+// Story_007, BR-MEMBER-005: every member may leave, except the owner.
+export function canLeave(role: ApiaryRole): boolean {
+  return role !== 'owner';
+}

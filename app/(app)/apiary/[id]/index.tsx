@@ -3,6 +3,7 @@ import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router'
 import { useApiaryStore } from '../../../../src/state/useApiaryStore';
 import { useHiveStore } from '../../../../src/state/useHiveStore';
 import { Alert } from '../../../../src/components/Alert';
+import { ConfirmAction } from '../../../../src/components/ConfirmAction';
 import { ApiarySwitcher } from '../../../../src/components/ApiarySwitcher';
 import { HiveCard } from '../../../../src/components/HiveCard';
 import { StyledButton } from '../../../../src/components/StyledButton';
@@ -19,6 +20,7 @@ import {
   canDeleteApiary,
   canEditApiary,
   canInvite,
+  canLeave,
   canLogActions,
   ROLE_LABELS,
 } from '../../../../src/utils/apiaryPermissions';
@@ -26,7 +28,7 @@ import { messageForError } from '../../../../src/utils/errorMessages';
 
 export default function ApiaryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { apiaries, hasLoaded, loadApiaries, deleteApiary } = useApiaryStore();
+  const { apiaries, hasLoaded, loadApiaries, deleteApiary, leaveApiary } = useApiaryStore();
   const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));
   const hivesError = useHiveStore((state) => state.error);
   const loadHives = useHiveStore((state) => state.loadHives);
@@ -144,6 +146,20 @@ export default function ApiaryDetailScreen() {
             />
           )}
         </Stack>
+
+        {canLeave(apiary.role) && (
+          <ConfirmAction
+            label="Leave apiary"
+            question={`Leave ${apiary.name}?`}
+            detail="It disappears from your list and you lose access. Your log entries stay. The owner can invite you again."
+            confirmLabel="Yes, leave"
+            onConfirm={async () => {
+              await leaveApiary(apiary.id);
+              router.replace('/');
+            }}
+            testID="leave-apiary"
+          />
+        )}
 
         {(canEditApiary(apiary.role) || canDeleteApiary(apiary.role)) && (
           <Stack gap="md">
