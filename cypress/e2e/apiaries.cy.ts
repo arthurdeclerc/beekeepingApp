@@ -24,14 +24,20 @@ describe('Apiaries', () => {
     cy.get('[data-testid="apiary-detail-name"]').should('be.visible');
 
     // a refresh (or deep link) used to leave this screen without a back button
-    cy.url().then((url) => cy.visitApp(new URL(url).pathname));
-    cy.get('[aria-label$="back"]:visible').click();
-    cy.get('[data-testid="new-apiary-button"]').should('be.visible');
+    cy.url().then((url) => {
+      const path = new URL(url).pathname;
+      cy.visitApp(path);
+      cy.get('[aria-label$="back"]:visible').click();
+      cy.get('[data-testid="new-apiary-button"]').should('be.visible');
 
-    // clean up
-    cy.contains(':visible', name).click();
-    cy.get('[data-testid="delete-apiary-button"]').click();
-    cy.get('[data-testid="confirm-delete-button"]').click();
+      // clean up via the same URL (the apiary may be below the scroll edge of a long list)
+      cy.visitApp(path);
+      cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', name);
+      cy.get('[data-testid="delete-apiary-button"]:visible').click();
+      cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
+      cy.get('[data-testid="new-apiary-button"]').should('be.visible');
+      cy.contains(name).should('not.exist');
+    });
   });
 
   it('creates, edits and deletes an apiary', () => {
@@ -80,7 +86,8 @@ describe('Hives', () => {
     cy.get('[data-testid="new-apiary-button"]').click();
     cy.get('[data-testid="apiary-name-input"]').type(apiaryName);
     cy.get('[data-testid="apiary-save-button"]').click();
-    cy.contains(':visible', 'No hives yet').should('be.visible');
+    // the hives request can take a few seconds on a slow connection
+    cy.contains(':visible', 'No hives yet', { timeout: 15000 }).should('be.visible');
 
     cy.get('[data-testid="add-hive-button"]').click();
     cy.get('[data-testid="hive-save-button"]').click();
@@ -108,7 +115,7 @@ describe('Hives', () => {
     cy.go('back');
     cy.get('[data-testid="apiary-detail-name"]:visible').should('contain', apiaryName);
     cy.get('[data-testid="delete-apiary-button"]:visible').click();
-    cy.get('[data-testid="confirm-delete-button"]:visible').click();
+    cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
     cy.get('[data-testid="new-apiary-button"]').should('be.visible');
     cy.contains(apiaryName).should('not.exist');
   });

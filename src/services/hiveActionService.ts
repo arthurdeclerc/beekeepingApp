@@ -167,3 +167,24 @@ export async function deleteAction(actionId: string): Promise<void> {
   if (error !== null) throw toServiceError(error);
   if (data.length === 0) throw new ServiceError('forbidden');
 }
+
+/**
+ * Logs the same action on several hives of one apiary in one go (Story_011, CAP-007).
+ * The `log_batch_action` function inserts one entry per hive in a single transaction, so
+ * either every hive gets the entry or none does (BR-BATCH-001). It rejects an empty selection
+ * (BR-BATCH-003), hives of another apiary, read-only callers and invalid details.
+ * Returns the number of entries created. Throws ServiceError, e.g. 'invalid' or 'forbidden'.
+ */
+export async function logBatchAction(apiaryId: string, hiveIds: string[], input: HiveActionInput): Promise<number> {
+  const { data, error } = await supabase.rpc('log_batch_action', {
+    p_apiary: apiaryId,
+    p_hive_ids: hiveIds,
+    p_type: input.type,
+    p_action_date: input.actionDate,
+    p_note: input.note.trim(),
+    p_details: toDetailsColumn(input),
+  });
+  if (error !== null) throw toServiceError(error);
+  if (typeof data !== 'number') throw new ServiceError('unknown');
+  return data;
+}

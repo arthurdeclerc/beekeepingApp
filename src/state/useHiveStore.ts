@@ -37,7 +37,10 @@ export const useHiveStore = create<HiveState>((set) => ({
     set((state) => ({
       hivesByApiary: {
         ...state.hivesByApiary,
-        [apiaryId]: [...(state.hivesByApiary[apiaryId] ?? []), hive].sort(byName),
+        // A reload that finished meanwhile may already contain it: never add it twice.
+        [apiaryId]: [...(state.hivesByApiary[apiaryId] ?? []).filter((candidate) => candidate.id !== hive.id), hive].sort(
+          byName,
+        ),
       },
     }));
     return hive;
