@@ -285,4 +285,5 @@ Branch: `story-003-invite` (from `main` after PR #17). Date: 2026-12-01.
 ### Verification
 - `npm test`: 45/45. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): **21/21**.
-- Not done: the Supabase connector stopped responding after the e2e run, so the post-run leftover check and the advisors are still to do.
+- After the run: no test apiaries or invitations left (one `cypress-…` account from the sign-up test).
+- Advisors: the only new item is `invite_beekeeper` being callable by signed-in users. That is intended; the function checks the owner role itself.
