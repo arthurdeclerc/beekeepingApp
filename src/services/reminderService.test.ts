@@ -12,6 +12,8 @@ const row = {
   due_date: '2026-12-08',
   created_by_name: 'Demo',
   created_at: '2026-12-01T10:00:00Z',
+  done_by_name: null,
+  done_at: null,
 };
 
 describe('parseReminder', () => {
@@ -24,6 +26,8 @@ describe('parseReminder', () => {
       dueDate: '2026-12-08',
       createdByName: 'Demo',
       createdAt: '2026-12-01T10:00:00Z',
+      doneByName: undefined,
+      doneAt: undefined,
     });
   });
 
@@ -38,5 +42,15 @@ describe('parseReminder', () => {
     expect(() => parseReminder(null)).toThrow(ServiceError);
     expect(() => parseReminder({ ...row, title: 3 })).toThrow(ServiceError);
     expect(() => parseReminder({ ...row, due_date: undefined })).toThrow(ServiceError);
+    expect(() => parseReminder({ ...row, done_at: 5 })).toThrow(ServiceError);
+  });
+});
+
+// Story_013: a done reminder keeps who finished it and when.
+describe('parseReminder (done)', () => {
+  it('maps the done fields', () => {
+    const done = parseReminder({ ...row, done_by_name: 'Demo', done_at: '2026-12-02T09:00:00Z' });
+    expect(done.doneByName).toBe('Demo');
+    expect(done.doneAt).toBe('2026-12-02T09:00:00Z');
   });
 });

@@ -37,7 +37,7 @@ describe('Leave apiary', () => {
     cy.get('[data-testid="password-input"]').type('long-enough-password');
     cy.get('[data-testid="code-input"]').type(code ?? '');
     cy.get('[data-testid="register-button"]').click();
-    cy.get(`[data-testid="accept-invitation-${apiaryName}"]`).click();
+    cy.acceptInvitation(apiaryName);
     cy.then(() => cy.visitApp(apiaryPath));
     cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
     cy.get('[data-testid="leave-apiary"]').scrollIntoView().click();

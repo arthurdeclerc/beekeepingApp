@@ -154,6 +154,7 @@ To create your own account, use **Create account** on the login screen with regi
    13. `013_remove_member.sql` (remove a member, cancel an invitation)
    14. `014_leave_apiary.sql` (a member leaves an apiary)
    15. `015_reminders.sql` (reminders on a hive or an apiary)
+   16. `016_complete_reminders.sql` (mark reminders as done, delete them)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8

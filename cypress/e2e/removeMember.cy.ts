@@ -65,7 +65,7 @@ describe('Remove member and cancel invitation', () => {
 
     // the member registers and accepts
     register('Cypress Removed', memberEmail, password, code ?? '');
-    cy.get(`[data-testid="accept-invitation-${apiaryName}"]`).click();
+    cy.acceptInvitation(apiaryName);
     cy.contains(':visible', apiaryName).should('exist');
     cy.get('[data-testid="logout-button"]').click();
 

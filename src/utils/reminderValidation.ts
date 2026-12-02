@@ -40,3 +40,15 @@ export function sortReminders(reminders: Reminder[]): Reminder[] {
     (a, b) => a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt),
   );
 }
+
+/**
+ * Story_013 AC1: open reminders first (overdue first, as sortReminders), then the done ones in
+ * their own section, most recently finished first.
+ */
+export function splitReminders(reminders: Reminder[]): { open: Reminder[]; done: Reminder[] } {
+  const open = sortReminders(reminders.filter((reminder) => reminder.doneAt === undefined));
+  const done = reminders
+    .filter((reminder) => reminder.doneAt !== undefined)
+    .sort((a, b) => (b.doneAt ?? '').localeCompare(a.doneAt ?? ''));
+  return { open, done };
+}

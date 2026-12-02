@@ -45,7 +45,7 @@ describe('Members', () => {
     cy.get('[data-testid="password-input"]').type(memberPassword);
     cy.get('[data-testid="code-input"]').type(code ?? '');
     cy.get('[data-testid="register-button"]').click();
-    cy.get(`[data-testid="accept-invitation-${apiaryName}"]`).click();
+    cy.acceptInvitation(apiaryName);
     cy.then(() => cy.visitApp(apiaryPath));
     cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
     cy.get('[data-testid="add-hive-button"]').should('be.visible');

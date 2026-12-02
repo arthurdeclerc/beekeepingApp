@@ -6,7 +6,7 @@ import { useHiveStore } from '../../../../../../src/state/useHiveStore';
 import { useReminderStore } from '../../../../../../src/state/useReminderStore';
 import { HiveActionCard } from '../../../../../../src/components/HiveActionCard';
 import { HiveCard } from '../../../../../../src/components/HiveCard';
-import { ReminderCard } from '../../../../../../src/components/ReminderCard';
+import { ReminderList } from '../../../../../../src/components/ReminderList';
 import { StyledButton } from '../../../../../../src/components/StyledButton';
 import { EmptyState } from '../../../../../../src/components/primitives/EmptyState';
 import { Screen } from '../../../../../../src/components/primitives/Screen';
@@ -14,8 +14,6 @@ import { Skeleton } from '../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../src/components/primitives/Text';
 import { canAddHives, canLogActions, canManageReminders } from '../../../../../../src/utils/apiaryPermissions';
-import { todayIsoDate } from '../../../../../../src/utils/hiveActionValidation';
-import { isOverdue } from '../../../../../../src/utils/reminderValidation';
 import { colors } from '../../../../../../src/theme/theme';
 
 /** Story_008: a hive with its log, newest first. Every member can read; contributor+ can add. */
@@ -29,6 +27,8 @@ export default function HiveDetailScreen() {
   const loadLog = useHiveActionStore((state) => state.loadLog);
   const apiaryReminders = useReminderStore((state) => (id === undefined ? undefined : state.remindersByApiary[id]));
   const loadReminders = useReminderStore((state) => state.loadReminders);
+  const completeReminder = useReminderStore((state) => state.completeReminder);
+  const deleteReminder = useReminderStore((state) => state.deleteReminder);
 
   useEffect(() => {
     if (!hasLoaded) void loadApiaries();
@@ -90,9 +90,12 @@ export default function HiveDetailScreen() {
         )}
 
         {reminders.length > 0 && <Text size="lg" weight="bold">Reminders</Text>}
-        {reminders.map((reminder) => (
-          <ReminderCard key={reminder.id} reminder={reminder} isOverdue={isOverdue(reminder, todayIsoDate())} />
-        ))}
+        <ReminderList
+          reminders={reminders}
+          canManage={canManageReminders(apiary.role)}
+          onComplete={(reminder) => completeReminder(apiary.id, reminder.id)}
+          onDelete={(reminder) => deleteReminder(apiary.id, reminder.id)}
+        />
         {canManageReminders(apiary.role) && (
           <StyledButton
             label="Add reminder"
