@@ -27,7 +27,8 @@ export function ApiarySwitcher({ apiaries, activeId, onSelect }: ApiarySwitcherP
             onPress={() => onSelect(apiary.id)}
             style={[styles.chip, isActive && styles.chipActive]}
             accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
+            // aria-selected: react-native-web 0.19 ignores accessibilityState (see ToggleChip).
+            aria-selected={isActive}
             testID={`switch-apiary-${apiary.id}`}
           >
             <Text weight={isActive ? 'bold' : 'medium'} color={isActive ? colors.onPrimary : colors.text}>

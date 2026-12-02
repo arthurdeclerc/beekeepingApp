@@ -26,14 +26,23 @@ import type { ReminderInput } from '../../../../../src/types/Reminder';
  * Story_012: create a reminder (title + due date) on the whole apiary or one of its hives.
  * Opened from the hive screen, that hive is preselected (`hiveId` param). Contributor+ only;
  * the database enforces the same (BR-REMIND-002).
+ * Story_014: after logging a varroa treatment, feeding or inspection, the log and batch screens
+ * open this screen with a suggested `title` and `dueDate`; the user saves it (accept), changes
+ * the date first, or skips (nothing is created).
  */
 export default function NewReminderScreen() {
-  const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId?: string }>();
+  const params = useLocalSearchParams<{ id: string; hiveId?: string; title?: string; dueDate?: string }>();
+  const { id, hiveId } = params;
+  const isSuggestion = params.title !== undefined;
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));
   const loadHives = useHiveStore((state) => state.loadHives);
   const addReminder = useReminderStore((state) => state.addReminder);
-  const [form, setForm] = useState<ReminderInput>({ title: '', dueDate: todayIsoDate(), hiveId });
+  const [form, setForm] = useState<ReminderInput>({
+    title: params.title ?? '',
+    dueDate: params.dueDate ?? todayIsoDate(),
+    hiveId,
+  });
   const [errors, setErrors] = useState<ReminderFormErrors>({});
   const [formError, setFormError] = useState<string | undefined>(undefined);
   const [isSaving, setIsSaving] = useState(false);
@@ -87,9 +96,12 @@ export default function NewReminderScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <RouterStack.Screen options={{ title: 'New reminder' }} />
+      <RouterStack.Screen options={{ title: isSuggestion ? 'Plan a follow-up' : 'New reminder' }} />
       <Screen padding="lg">
         <Stack gap="md">
+          {isSuggestion && (
+            <Text testID="reminder-suggestion">Entry saved. Plan a follow-up reminder? Change the date or skip it.</Text>
+          )}
           <InputField
             label="Title"
             value={form.title}
@@ -148,6 +160,15 @@ export default function NewReminderScreen() {
             isLoading={isSaving}
             testID="save-reminder-button"
           />
+          {isSuggestion && (
+            <StyledButton
+              label="Skip"
+              variant="secondary"
+              onPress={() => router.back()}
+              disabled={isSaving}
+              testID="skip-reminder-button"
+            />
+          )}
         </Stack>
       </Screen>
     </KeyboardAvoidingView>

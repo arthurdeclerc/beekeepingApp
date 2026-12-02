@@ -15,12 +15,14 @@ import { Stack } from '../../../../src/components/primitives/Stack';
 import { Text } from '../../../../src/components/primitives/Text';
 import { canLogActions } from '../../../../src/utils/apiaryPermissions';
 import { colors } from '../../../../src/theme/theme';
+import { suggestFollowUp } from '../../../../src/utils/reminderSuggestion';
 import type { HiveActionInput } from '../../../../src/types/HiveAction';
 
 /**
  * Story_011: log one action for several hives of an apiary. All hives start ticked and can be
  * unticked (OQ-009); saving is disabled with none ticked (BR-BATCH-003). One entry per hive is
  * created all or nothing by the server (BR-BATCH-001).
+ * Story_014, BR-BATCH-004: a follow-up suggestion after a batch is ONE reminder for the apiary.
  */
 export default function BatchActionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -72,7 +74,9 @@ export default function BatchActionScreen() {
 
   const handleSubmit = async (input: HiveActionInput) => {
     await logBatch(apiary.id, selectedIds, input);
-    router.back();
+    const suggestion = suggestFollowUp(input.type, input.actionDate);
+    if (suggestion === undefined) router.back();
+    else router.replace({ pathname: '/apiary/[id]/reminder/new', params: { id: apiary.id, ...suggestion } });
   };
 
   const count = selectedIds.length;

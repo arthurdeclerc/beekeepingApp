@@ -3,17 +3,23 @@ import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router'
 import { useHiveActionStore } from '../../../../../../../src/state/useHiveActionStore';
 import { HiveActionForm } from '../../../../../../../src/components/HiveActionForm';
 import { Screen } from '../../../../../../../src/components/primitives/Screen';
+import { suggestFollowUp } from '../../../../../../../src/utils/reminderSuggestion';
 import type { HiveActionInput } from '../../../../../../../src/types/HiveAction';
 
-/** Story_008/009: add a log entry of any type to a hive. */
+/**
+ * Story_008/009: add a log entry of any type to a hive. Story_014: after a type with a follow-up
+ * (varroa, feeding, inspection) it opens the suggested reminder for this hive instead of going back.
+ */
 export default function NewLogEntryScreen() {
-  const { hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
+  const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
   const addAction = useHiveActionStore((state) => state.addAction);
 
   const handleSubmit = async (input: HiveActionInput) => {
-    if (hiveId === undefined) return;
+    if (id === undefined || hiveId === undefined) return;
     await addAction(hiveId, input);
-    router.back();
+    const suggestion = suggestFollowUp(input.type, input.actionDate);
+    if (suggestion === undefined) router.back();
+    else router.replace({ pathname: '/apiary/[id]/reminder/new', params: { id, hiveId, ...suggestion } });
   };
 
   return (
