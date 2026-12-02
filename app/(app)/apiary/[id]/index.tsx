@@ -7,7 +7,7 @@ import { Alert } from '../../../../src/components/Alert';
 import { ConfirmAction } from '../../../../src/components/ConfirmAction';
 import { ApiarySwitcher } from '../../../../src/components/ApiarySwitcher';
 import { HiveCard } from '../../../../src/components/HiveCard';
-import { ReminderCard } from '../../../../src/components/ReminderCard';
+import { ReminderList } from '../../../../src/components/ReminderList';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { Badge } from '../../../../src/components/primitives/Badge';
 import { EmptyState } from '../../../../src/components/primitives/EmptyState';
@@ -28,8 +28,6 @@ import {
   ROLE_LABELS,
 } from '../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../src/utils/errorMessages';
-import { todayIsoDate } from '../../../../src/utils/hiveActionValidation';
-import { isOverdue } from '../../../../src/utils/reminderValidation';
 
 export default function ApiaryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -40,6 +38,8 @@ export default function ApiaryDetailScreen() {
   const reminders = useReminderStore((state) => (id === undefined ? undefined : state.remindersByApiary[id]));
   const remindersError = useReminderStore((state) => state.error);
   const loadReminders = useReminderStore((state) => state.loadReminders);
+  const completeReminder = useReminderStore((state) => state.completeReminder);
+  const deleteReminder = useReminderStore((state) => state.deleteReminder);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
@@ -131,9 +131,14 @@ export default function ApiaryDetailScreen() {
           {reminders?.length === 0 && (
             <EmptyState title="No reminders" description="Planned work for this apiary and its hives shows up here." />
           )}
-          {reminders?.map((reminder) => (
-            <ReminderCard key={reminder.id} reminder={reminder} isOverdue={isOverdue(reminder, todayIsoDate())} />
-          ))}
+          {reminders !== undefined && (
+            <ReminderList
+              reminders={reminders}
+              canManage={canManageReminders(apiary.role)}
+              onComplete={(reminder) => completeReminder(apiary.id, reminder.id)}
+              onDelete={(reminder) => deleteReminder(apiary.id, reminder.id)}
+            />
+          )}
           {canManageReminders(apiary.role) && (
             <StyledButton
               label="Add reminder"

@@ -430,3 +430,32 @@ the list is a "Reminders" section above "Hives" on the apiary screen; each remin
 - Advisors: only the known warnings, plus `apiary_reminders` (our own security definer; checks membership).
 - Not tested: Android (web only). No notifications yet: they come with Story_021 (ADR006).
 
+
+---
+
+## Story_013: Complete or delete a reminder
+Branch: `story-013-complete-reminder` (from `main` after PR #23). Date: 2026-12-02.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/016_complete_reminders.sql` | `done_by`, `done_at` on `reminders` (done = `done_at` set). `reminder_apiary(hive, apiary)` helper. Delete policy contributor+ (AC2/AC3). `complete_reminder(id)`: contributor+ only (`not_allowed`, 42501), records the caller and the time, `reminder_not_found` when it doesn't exist or is already done. `apiary_reminders` now also returns `done_by_name` and `done_at`. **Applied to the hosted project.** |
+| Types / service | `src/types/Reminder.ts`, `src/services/reminderService.ts` | `doneByName`, `doneAt`; `completeReminder`, `deleteReminder` (0 rows → `forbidden`). |
+| Utils | `src/utils/reminderValidation.ts` | `splitReminders`: open (overdue first) and done (most recently finished first). |
+| State | `src/state/useReminderStore.ts` | `completeReminder`, `deleteReminder` (reload afterwards). |
+| UI | `src/components/ReminderCard.tsx`, `src/components/ReminderList.tsx` (new), the apiary and hive screens | Card: "Mark as done", "Delete reminder" (with confirmation), done state (greyed title, "Done" badge, "Done by … on …"). The list shows open reminders, then a "Done" section; both screens use it. |
+| Tests | `src/services/reminderService.test.ts`, `src/utils/reminderValidation.test.ts`, `cypress/e2e/reminders.cy.ts` | Unit tests for the done fields and `splitReminders`; e2e: complete + delete, and read-only has no buttons. |
+| Test fix | `cypress/support/commands.ts` + 5 specs | New `cy.acceptInvitation(name)`: clicks Accept and waits until the invitation card is gone. Before, specs waited for the apiary name, which the invitation card also shows, so they sometimes logged out before the accept had finished (`removeMember.cy.ts` failed that way once). |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 done records my name and the time and moves to the done section | e2e: "Done by Demo Beekeeper on …" under "Done", listed last; SQL: a contributor completes → `done_by_name` set; completing twice → `reminder_not_found` | Passing |
+| 2 delete removes it for everyone | e2e: "Keep" keeps it, "Yes, delete" removes it; SQL: a contributor deletes 1 row | Passing |
+| 3 read-only can't complete or delete | e2e: no Done/Delete buttons for the read-only member; SQL: read-only delete → 0 rows, complete → `not_allowed` | Passing |
+
+### Verification
+- `npm test`: 61/61. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **28/28** in one run (after the `acceptInvitation` fix).
+- Advisors: only the known warnings, plus `complete_reminder` and `reminder_apiary` (own security-definer functions; `complete_reminder` checks the role; `reminder_apiary` only maps a hive to its apiary id and is needed by the delete policy).
+- Not built: undoing "done" (not in the story). Not tested: Android (web only).

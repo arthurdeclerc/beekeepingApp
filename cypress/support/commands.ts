@@ -8,6 +8,8 @@ declare global {
       visitApp(path: string): Chainable<void>;
       /** Like cy.get, but only on the active screen (see the command for why not :visible). */
       onScreen(selector: string): Chainable<JQuery<HTMLElement>>;
+      /** Accepts an invitation on the home screen and waits until it is really accepted. */
+      acceptInvitation(apiaryName: string): Chainable<void>;
     }
   }
 }
@@ -28,6 +30,13 @@ Cypress.Commands.add('visitApp', (path: string) => {
 Cypress.Commands.addQuery('onScreen', function (selector: string) {
   const getFn = cy.now('get', selector) as (subject: unknown) => JQuery<HTMLElement>;
   return (subject) => getFn(subject).filter((_, element) => element.offsetParent !== null);
+});
+
+// The invitation card also shows the apiary name, so waiting for that name passes too early:
+// wait until the card is gone, which only happens after the server accepted it.
+Cypress.Commands.add('acceptInvitation', (apiaryName: string) => {
+  cy.get(`[data-testid="accept-invitation-${apiaryName}"]`).click();
+  cy.get(`[data-testid="invitation-${apiaryName}"]`).should('not.exist');
 });
 
 Cypress.Commands.add('login', () => {

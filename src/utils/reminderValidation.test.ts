@@ -1,9 +1,19 @@
-import { isOverdue, sortReminders, validateReminderForm } from './reminderValidation';
+import { isOverdue, sortReminders, splitReminders, validateReminderForm } from './reminderValidation';
 import type { Reminder } from '../types/Reminder';
 
 // Story_012: reminder form and list order.
-function reminder(id: string, dueDate: string, createdAt = '2026-12-01T10:00:00Z'): Reminder {
-  return { id, hiveId: undefined, hiveName: undefined, title: id, dueDate, createdByName: 'Demo', createdAt };
+function reminder(id: string, dueDate: string, createdAt = '2026-12-01T10:00:00Z', doneAt?: string): Reminder {
+  return {
+    id,
+    hiveId: undefined,
+    hiveName: undefined,
+    title: id,
+    dueDate,
+    createdByName: 'Demo',
+    createdAt,
+    doneByName: doneAt === undefined ? undefined : 'Demo',
+    doneAt,
+  };
 }
 
 describe('validateReminderForm', () => {
@@ -42,5 +52,24 @@ describe('sortReminders', () => {
       reminder('today-1', '2026-12-01', '2026-12-01T09:00:00Z'),
     ]);
     expect(sorted.map((r) => r.id)).toEqual(['late', 'today-1', 'today-2', 'next-week']);
+  });
+});
+
+// Story_013: done reminders move to their own section.
+describe('splitReminders', () => {
+  it('keeps open reminders in due order and puts done ones last-finished first', () => {
+    const { open, done } = splitReminders([
+      reminder('open-later', '2026-12-10'),
+      reminder('done-early', '2026-12-01', undefined, '2026-12-01T08:00:00Z'),
+      reminder('open-overdue', '2026-11-28'),
+      reminder('done-late', '2026-12-05', undefined, '2026-12-02T08:00:00Z'),
+    ]);
+    expect(open.map((item) => item.id)).toEqual(['open-overdue', 'open-later']);
+    expect(done.map((item) => item.id)).toEqual(['done-late', 'done-early']);
+  });
+
+  it('handles a list with only open or only done reminders', () => {
+    expect(splitReminders([reminder('a', '2026-12-01')]).done).toEqual([]);
+    expect(splitReminders([reminder('a', '2026-12-01', undefined, '2026-12-01T08:00:00Z')]).open).toEqual([]);
   });
 });

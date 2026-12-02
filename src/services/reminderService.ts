@@ -9,7 +9,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Checks one row from `apiary_reminders` and turns it into a Reminder (Story_012).
  * hive_id/hive_name are null for an apiary reminder and become undefined. A creator without
- * name and email (deleted account) is shown as "Former member".
+ * name and email (deleted account) is shown as "Former member". done_by_name/done_at are null
+ * while the reminder is open (Story_013).
  * Throws ServiceError('unknown') for any row that does not have the expected shape.
  */
 export function parseReminder(row: unknown): Reminder {
@@ -22,6 +23,8 @@ export function parseReminder(row: unknown): Reminder {
     due_date: dueDate,
     created_by_name: createdByName,
     created_at: createdAt,
+    done_by_name: doneByName,
+    done_at: doneAt,
   } = row;
   if (
     typeof id !== 'string' ||
@@ -30,7 +33,9 @@ export function parseReminder(row: unknown): Reminder {
     typeof createdAt !== 'string' ||
     (hiveId !== null && typeof hiveId !== 'string') ||
     (hiveName !== null && typeof hiveName !== 'string') ||
-    (createdByName !== null && typeof createdByName !== 'string')
+    (createdByName !== null && typeof createdByName !== 'string') ||
+    (doneByName !== null && typeof doneByName !== 'string') ||
+    (doneAt !== null && typeof doneAt !== 'string')
   ) {
     throw new ServiceError('unknown');
   }
@@ -42,6 +47,8 @@ export function parseReminder(row: unknown): Reminder {
     dueDate,
     createdByName: createdByName ?? 'Former member',
     createdAt,
+    doneByName: doneByName ?? undefined,
+    doneAt: doneAt ?? undefined,
   };
 }
 
@@ -68,4 +75,23 @@ export async function addReminder(apiaryId: string, input: ReminderInput): Promi
     .from('reminders')
     .insert({ ...target, title: input.title.trim(), due_date: input.dueDate });
   if (error !== null) throw toServiceError(error);
+}
+
+/**
+ * Marks a reminder as done (Story_013, AC1). The server records the caller and the time.
+ * Read-only members and outsiders get 'forbidden'; an already done reminder gives 'invalid'.
+ */
+export async function completeReminder(reminderId: string): Promise<void> {
+  const { error } = await supabase.rpc('complete_reminder', { p_reminder: reminderId });
+  if (error !== null) throw toServiceError(error);
+}
+
+/**
+ * Deletes a reminder for everyone (Story_013, AC2). RLS only lets contributor+ delete; a blocked
+ * delete removes 0 rows and is reported as ServiceError('forbidden') (AC3).
+ */
+export async function deleteReminder(reminderId: string): Promise<void> {
+  const { data, error } = await supabase.from('reminders').delete().eq('id', reminderId).select('id');
+  if (error !== null) throw toServiceError(error);
+  if (data.length === 0) throw new ServiceError('forbidden');
 }

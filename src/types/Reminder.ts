@@ -10,6 +10,9 @@ export interface Reminder {
   // Display name, or email when the creator has no name (DEC-005).
   createdByName: string;
   createdAt: string;
+  // Story_013: set once the reminder is done; undefined while it is open.
+  doneByName: string | undefined;
+  doneAt: string | undefined;
 }
 
 /** What the reminder form saves; hiveId undefined means the whole apiary. */

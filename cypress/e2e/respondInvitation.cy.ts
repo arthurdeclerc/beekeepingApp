@@ -48,7 +48,7 @@ describe('Respond to invitations', () => {
     cy.get(`[data-testid="invitation-${acceptName}"]`).should('contain', 'Demo Beekeeper invites you as contributor');
 
     // accept: the apiary appears with the invited role
-    cy.get(`[data-testid="accept-invitation-${acceptName}"]`).click();
+    cy.acceptInvitation(acceptName);
     cy.contains(':visible', acceptName).scrollIntoView().should('be.visible');
     cy.get(`[data-testid="invitation-${acceptName}"]`).should('not.exist');
 

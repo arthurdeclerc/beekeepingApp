@@ -1,4 +1,4 @@
-// Story_012: create reminders and see an apiary's reminders. Accounts: the CYPRESS_TEST_EMAIL
+// Story_012/013: create, complete and delete reminders. Accounts: the CYPRESS_TEST_EMAIL
 // owner ("Demo Beekeeper") and, for the read-only test, a new cypress-…@example.com account.
 
 /** A date `offset` days from today as YYYY-MM-DD (local time, like the app). */
@@ -66,6 +66,46 @@ describe('Reminders', () => {
     cy.contains(apiaryName).should('not.exist');
   });
 
+  it('marks a reminder as done and deletes another (Story_013)', () => {
+    const apiaryName = `Reminder done test apiary ${Date.now()}`;
+    cy.login();
+    cy.visitApp('/');
+    createApiary(apiaryName);
+
+    ['Feed colonies', 'Clean bottom boards'].forEach((title) => {
+      cy.get('[data-testid="add-reminder-button"]:visible').click();
+      cy.get('[data-testid="reminder-title-input"]').type(title);
+      cy.get('[data-testid="save-reminder-button"]').click();
+      cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
+      cy.contains(':visible', title).should('be.visible');
+    });
+    cy.get('[data-testid^="reminder-card-"]').should('have.length', 2);
+
+    // done: moves to the Done section with who and when
+    cy.contains('[data-testid^="reminder-card-"]', 'Feed colonies')
+      .find('[data-testid^="complete-reminder-"]').click();
+    cy.get('[data-testid="reminders-done-heading"]').should('be.visible');
+    cy.contains('[data-testid^="reminder-card-"]', 'Feed colonies')
+      .should('contain', 'Done by Demo Beekeeper on')
+      .and('not.contain', 'Mark as done');
+    cy.get('[data-testid^="reminder-card-"]').last().should('contain', 'Feed colonies');
+
+    // delete: "Keep" first keeps it, then "Yes, delete" removes it
+    cy.contains('[data-testid^="reminder-card-"]', 'Clean bottom boards').within(() => {
+      cy.get('[data-testid^="delete-reminder-"]').first().click();
+      cy.get('[data-testid$="-keep"]').click();
+      cy.get('[data-testid^="delete-reminder-"]').first().click();
+      cy.get('[data-testid$="-confirm"]').scrollIntoView().click();
+    });
+    cy.contains('Clean bottom boards').should('not.exist');
+    cy.get('[data-testid^="reminder-card-"]').should('have.length', 1);
+
+    cy.onScreen('[data-testid="delete-apiary-button"]').click();
+    cy.get('[data-testid="confirm-delete-button"]').scrollIntoView().click();
+    cy.get('[data-testid="new-apiary-button"]').should('be.visible');
+    cy.contains(apiaryName).should('not.exist');
+  });
+
   it('a read-only member sees the reminders but cannot add one', function () {
     // `as string | undefined`: Cypress.env() returns any.
     const code = Cypress.env('REGISTRATION_CODE') as string | undefined;
@@ -103,12 +143,15 @@ describe('Reminders', () => {
     cy.get('[data-testid="password-input"]').type('long-enough-password');
     cy.get('[data-testid="code-input"]').type(code ?? '');
     cy.get('[data-testid="register-button"]').click();
-    cy.get(`[data-testid="accept-invitation-${apiaryName}"]`).click();
+    cy.acceptInvitation(apiaryName);
     cy.then(() => cy.visitApp(apiaryPath));
     cy.onScreen('[data-testid="apiary-detail-name"]').should('contain', apiaryName);
     cy.get('[data-testid^="reminder-card-"]').should('have.length', 1)
       .first().should('contain', 'Winter check').and('contain', 'by Demo Beekeeper');
     cy.get('[data-testid="add-reminder-button"]').should('not.exist');
+    // Story_013 AC3: no Done or Delete for read-only members
+    cy.get('[data-testid^="complete-reminder-"]').should('not.exist');
+    cy.get('[data-testid^="delete-reminder-"]').should('not.exist');
     cy.visitApp('/');
     cy.get('[data-testid="logout-button"]').click();
 
