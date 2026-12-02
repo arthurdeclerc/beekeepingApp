@@ -459,3 +459,33 @@ Branch: `story-013-complete-reminder` (from `main` after PR #23). Date: 2026-12-
 - Cypress (hosted DB): **28/28** in one run (after the `acceptInvitation` fix).
 - Advisors: only the known warnings, plus `complete_reminder` and `reminder_apiary` (own security-definer functions; `complete_reminder` checks the role; `reminder_apiary` only maps a hive to its apiary id and is needed by the delete policy).
 - Not built: undoing "done" (not in the story). Not tested: Android (web only).
+
+## Story_014: Get a follow-up reminder suggestion after logging
+Branch: `story-014-reminder-suggestion` (from `main` after PR #24). Date: 2026-12-02. No migration.
+
+Decisions asked (2026-12-02): the suggestion is the existing "New reminder" screen, pre-filled, with a
+"Skip" button; titles per type: "Check varroa after treatment", "Check food stores", "Next inspection".
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Utils | `src/utils/reminderSuggestion.ts` (new) | `addDays` (calendar days over month/year/leap boundaries), `suggestFollowUp(type, date)`: 14/7/9 days + title, undefined for note and supers (BR-LOG-005). Story_015 will replace the fixed days with the user's defaults. |
+| UI | `app/(app)/apiary/[id]/hive/[hiveId]/log/new.tsx`, `app/(app)/apiary/[id]/batch.tsx` | After saving a type with a follow-up, `router.replace` to the reminder screen with the suggestion (hive preselected; after a batch no hive, so ONE apiary reminder, BR-BATCH-004). Otherwise back as before. |
+| UI | `app/(app)/apiary/[id]/reminder/new.tsx` | Accepts `title` / `dueDate` params: pre-fills the form, shows "Entry saved. Plan a follow-up reminder?" and a "Skip" button. Accept = "Save reminder"; the date (and title, target) can be changed first. |
+| Accessibility fix | `src/components/ToggleChip.tsx`, `src/components/ApiarySwitcher.tsx` | react-native-web 0.19 ignores `accessibilityState`, so screen readers on web never heard which chip or apiary tab was chosen. Now `aria-checked` (chips) and `aria-selected` (tabs). Found while writing the e2e check for the preselected target. |
+| Tests | `src/utils/reminderSuggestion.test.ts` (new), `cypress/e2e/reminderSuggestion.cy.ts` (new), `cypress/e2e/hiveLog.cy.ts`, `cypress/e2e/batch.cy.ts` | Unit tests; e2e for accept, change date, skip, no prompt, batch; the existing specs now press "Skip" after varroa/feeding/inspection. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 varroa on 2026-12-01 suggests 2026-12-15 | unit `suggestFollowUp`; e2e: date field shows 2026-12-15 | Passing |
+| 2 accept creates the reminder on that hive; skip creates nothing | e2e: accept → hive reminder; change date → saved with the new date; skip after feeding → still 2 reminders | Passing |
+| 3 batch feeding + accept → one apiary reminder | e2e: 2 hives fed on 2026-12-25 → one "Whole apiary" reminder on 2027-01-01 | Passing |
+| 4 no prompt after a note or a super change | unit; e2e: back on the hive screen, no suggestion | Passing |
+
+### Verification
+- `npm test`: 64/64. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **30/30** in one run.
+- No migration, so no SQL tests or new advisor findings.
+- Not changed: `StyledButton` still sets `busy` via `accessibilityState` (also ignored on web; its disabled state does reach the DOM). Not tested: Android (web only).
+

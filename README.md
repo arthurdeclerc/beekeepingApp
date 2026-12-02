@@ -110,6 +110,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Edit and delete log entries (author, or owner/administrator)
 - [x] Batch: log one action for several hives of an apiary at once
 - [x] Reminders on a hive or a whole apiary, overdue ones first
+- [x] Follow-up reminder suggested after a varroa treatment (14 days), feeding (7) or inspection (9)
 - [ ] Honey harvest per hive and per season
 - [ ] Offline use: enter data without a connection and sync it later
 

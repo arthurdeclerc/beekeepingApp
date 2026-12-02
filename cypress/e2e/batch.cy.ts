@@ -33,6 +33,7 @@ describe('Batch action', () => {
     cy.get('[data-testid="action-type-feeding"]').click();
     cy.get('[data-testid="feed-amount-input"]').type('2');
     cy.get('[data-testid="save-entry-button"]').should('contain', 'Log for 2 hives').click();
+    cy.get('[data-testid="skip-reminder-button"]').click(); // Story_014: no follow-up here
 
     // back on the apiary (the batch screen also shows hive names): A and B have the entry, C has none
     cy.get('[data-testid="batch-count"]').should('not.exist');

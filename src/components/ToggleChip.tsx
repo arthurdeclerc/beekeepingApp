@@ -20,7 +20,9 @@ export function ToggleChip({ label, isActive, disabled, onPress, role, testID }:
       disabled={disabled}
       style={[styles.chip, isActive && styles.chipActive]}
       accessibilityRole={role}
-      accessibilityState={role === 'radio' ? { selected: isActive } : { checked: isActive }}
+      // aria-checked (not accessibilityState): react-native-web 0.19 ignores accessibilityState, so
+      // screen readers on web did not hear which chip is chosen. Radio and checkbox both use it.
+      aria-checked={isActive}
       testID={testID}
     >
       <Text weight={isActive ? 'bold' : 'medium'} color={isActive ? colors.onPrimary : colors.text}>

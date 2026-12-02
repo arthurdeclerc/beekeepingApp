@@ -61,6 +61,7 @@ describe('Hive log', () => {
     cy.contains(':visible', 'Enter the product.').should('be.visible');
     cy.get('[data-testid="varroa-product-input"]').type('Apivar');
     cy.get('[data-testid="save-entry-button"]').click();
+    cy.get('[data-testid="skip-reminder-button"]').click(); // Story_014: no follow-up here
 
     // feeding: 0 is rejected, 2 L sugar syrup is saved
     cy.get('[data-testid="add-entry-button"]').click();
@@ -70,6 +71,7 @@ describe('Hive log', () => {
     cy.contains(':visible', 'Enter an amount above 0').should('be.visible');
     cy.get('[data-testid="feed-amount-input"]').clear().type('2');
     cy.get('[data-testid="save-entry-button"]').click();
+    cy.get('[data-testid="skip-reminder-button"]').click(); // Story_014: no follow-up here
 
     // supers: 6 is rejected, 5 is saved
     cy.get('[data-testid="add-entry-button"]').click();
@@ -87,6 +89,7 @@ describe('Hive log', () => {
     cy.get('[data-testid="temperament-nervous"]').click();
     cy.get('[data-testid="entry-note-input"]').type('Swarm cells checked');
     cy.get('[data-testid="save-entry-button"]').click();
+    cy.get('[data-testid="skip-reminder-button"]').click(); // Story_014: no follow-up here
 
     // only this hive screen shows log cards; older entries may sit below the scroll edge
     cy.get('[data-testid^="hive-action-"]').should('have.length', 4);
@@ -118,6 +121,7 @@ describe('Hive log', () => {
     cy.get('[data-testid="action-type-feeding"]').click();
     cy.get('[data-testid="feed-amount-input"]').type('2');
     cy.get('[data-testid="save-entry-button"]').click();
+    cy.get('[data-testid="skip-reminder-button"]').click(); // Story_014: no follow-up here
     cy.contains(':visible', '2 L sugar syrup').should('be.visible');
 
     // edit: other types are locked, the amount changes
