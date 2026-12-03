@@ -520,3 +520,37 @@ the story fixes the range (1-365) and the defaults (14/7/9).
 - **Epic D (Reminders) MVP is complete** with this story; only Story_021 (phone notification, nice-to-have) is left.
 - Not tested: Android (web only).
 
+## Story_017: Record a honey harvest on a hive
+Branch: `story-017-honey-harvest` (from `main` after PR #26). Date: 2026-12-03.
+
+Decisions asked (2026-12-03): kg 0 < x <= 100 with 2 decimals; after 99 the lot number continues
+with 3 digits (2026-100); date, kg, honey type and lot number can be changed and a harvest can be
+deleted, with the same rights as other log entries (Story_019 will lock jarred harvests); an edited
+lot number must be YYYY-NN with the harvest year.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/018_honey_harvests.sql` | `honey_type` enum; `honey_harvests` (ADR004): `hive_id`/`apiary_id` `on delete set null` + name snapshots, `owner_id` = apiary owner at harvest time, kg 0-100 (2 decimals), lot `YYYY-NN` of the harvest year, unique per owner. Trigger `prepare_honey_harvest` (security definer) fills owner, snapshots, author and the next lot number under an advisory lock per owner (no `lpad`: it would cut 100 to "10"). RLS: owner or hive members read; contributor+ add; edit/delete via `can_manage_hive_action`. `hive_harvests(hive)` for the log. **Applied to the hosted project.** |
+| Types | `src/types/HoneyHarvest.ts` (new) | `HoneyType`, `HoneyHarvest` (`type: 'honey_harvest'`), `HoneyHarvestInput`, `HiveLogEntry`. |
+| Utils | `src/utils/honeyHarvestValidation.ts` (new) | Labels, `isValidLotNumber`, `validateHarvestForm` (kg reuses `parseFeedAmount`: the same 0-100 / 2-decimal rule), `toHarvestForm`, `mergeHiveLog`. |
+| Service / state | `src/services/honeyHarvestService.ts`, `src/state/useHoneyHarvestStore.ts` (new), `src/state/useAuthStore.ts` | Parse, load, add, update, delete; reset on logout. |
+| UI | `src/components/HoneyHarvestCard.tsx`, `src/components/HoneyHarvestForm.tsx`, `app/(app)/apiary/[id]/hive/[hiveId]/harvest/new.tsx`, `.../harvest/[harvestId]/edit.tsx`, the hive screen | "Add honey harvest" on the hive (contributor+); the log merges entries and harvests by date; a harvest card shows kg, type, lot and author; tap to edit or delete. A duplicate lot shows on the lot field. |
+| Tests | `src/utils/honeyHarvestValidation.test.ts`, `src/services/honeyHarvestService.test.ts`, `cypress/e2e/honeyHarvest.cy.ts` (new), `cypress/e2e/reminderSuggestion.cy.ts` | Unit tests; e2e for a harvest, the next lot, bad kg and a duplicate lot. The Story_014 spec used `cy.contains(':visible', …).parents(…)`, which broke once the taller hive screen scrolled the card out of view; it now filters the on-screen cards. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 first harvest of the year 2026-01, next 2026-02, across the owner's apiaries | SQL: 2026-01 (Garden), 2026-02 (second apiary), 2027-01 for a new year, 2026-99 → 2026-100; e2e: the second harvest gets the next number | Passing |
+| 2 harvest in the hive log with kg, type and lot | e2e: "18 kg summer honey · lot 2031-…", by Demo Beekeeper; unit `mergeHiveLog` | Passing |
+| 3 changing a lot to an existing one is rejected | SQL 23505; e2e: "You already use this lot number" | Passing |
+| 4 kg 0 or negative is rejected | unit (0, -1, 100.01, 3 decimals); SQL check (0 and 100.01); e2e for 0 | Passing |
+| 5 after deleting the apiary the harvest still exists with the hive and apiary names | SQL: ids become null, names stay. Shown in the inventory once Story_020 exists. | Passing (DB) |
+
+### Verification
+- SQL (rolled back): AC1/AC5 above; duplicate lot 23505; lot with another year 23514; kg 0 and 100.01 23514; read-only insert 42501; read-only reads the harvest in the log but updates/deletes 0 rows and `can_manage` is false.
+- `npm test`: 78/78. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **32/32** in one run.
+- Advisors: `prepare_honey_harvest` is a trigger function with execute revoked; `hive_harvests` is our own security definer with a membership check.
+- Not tested: Android (web only). The e2e uses the year 2031 so it never takes a real lot number, and deletes its harvests before the apiary (harvests survive an apiary delete).
+

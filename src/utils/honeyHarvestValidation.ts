@@ -1,0 +1,77 @@
+import { isValidIsoDate, parseFeedAmount } from './hiveActionValidation';
+import type { HiveAction } from '../types/HiveAction';
+import type { HiveLogEntry, HoneyHarvest, HoneyHarvestInput, HoneyType } from '../types/HoneyHarvest';
+
+export const HONEY_TYPES: HoneyType[] = ['spring', 'summer', 'heather', 'forest', 'other'];
+
+export const HONEY_TYPE_LABELS: Record<HoneyType, string> = {
+  spring: 'Spring',
+  summer: 'Summer',
+  heather: 'Heather',
+  forest: 'Forest',
+  other: 'Other',
+};
+
+/** The harvest form; kg stays text until it is validated. */
+export interface HarvestForm {
+  harvestDate: string;
+  kgText: string;
+  honeyType: HoneyType;
+  // '' on a new harvest: the server picks the next number.
+  lotNumber: string;
+}
+
+export type HarvestFormErrors = Partial<Record<'harvestDate' | 'kg' | 'lotNumber', string>>;
+
+/**
+ * Story_017, INV-HONEY-001: YYYY-NN (two or more digits) where YYYY is the harvest year.
+ * Same rule as the database check (migration 018).
+ */
+export function isValidLotNumber(lotNumber: string, harvestDate: string): boolean {
+  return /^\d{4}-\d{2,}$/.test(lotNumber) && lotNumber.slice(0, 4) === harvestDate.slice(0, 4);
+}
+
+/**
+ * Checks the harvest form (Story_017): a real date; kg above 0 and at most 100 with 2 decimals
+ * (INV-HONEY-002, the same rule as a feeding amount); on edit a valid lot number. Returns the
+ * field errors, and the input only when there are none.
+ */
+export function validateHarvestForm(
+  form: HarvestForm,
+  isEditing: boolean,
+): { errors: HarvestFormErrors; input: HoneyHarvestInput | undefined } {
+  const errors: HarvestFormErrors = {};
+  if (!isValidIsoDate(form.harvestDate)) errors.harvestDate = 'Enter a date as YYYY-MM-DD.';
+  const kg = parseFeedAmount(form.kgText);
+  if (kg === undefined) errors.kg = 'Enter kg above 0 and up to 100 (2 decimals).';
+  const lotNumber = form.lotNumber.trim();
+  if (isEditing && !isValidLotNumber(lotNumber, form.harvestDate)) {
+    errors.lotNumber = `Use YYYY-NN with the harvest year, e.g. ${form.harvestDate.slice(0, 4)}-01.`;
+  }
+  if (kg === undefined || Object.keys(errors).length > 0) return { errors, input: undefined };
+  return {
+    errors,
+    input: { harvestDate: form.harvestDate, kg, honeyType: form.honeyType, lotNumber: isEditing ? lotNumber : undefined },
+  };
+}
+
+/** The form filled in with a saved harvest, for editing it. */
+export function toHarvestForm(harvest: HoneyHarvest): HarvestForm {
+  return {
+    harvestDate: harvest.harvestDate,
+    kgText: String(harvest.kg),
+    honeyType: harvest.honeyType,
+    lotNumber: harvest.lotNumber,
+  };
+}
+
+/**
+ * Story_017 (ADR004): one hive log from the log actions and the harvests, newest date first;
+ * on the same date the most recently created first, like the hive_log order.
+ */
+export function mergeHiveLog(actions: HiveAction[], harvests: HoneyHarvest[]): HiveLogEntry[] {
+  const dateOf = (entry: HiveLogEntry) => (entry.type === 'honey_harvest' ? entry.harvestDate : entry.actionDate);
+  return [...actions, ...harvests].sort(
+    (a, b) => dateOf(b).localeCompare(dateOf(a)) || b.createdAt.localeCompare(a.createdAt),
+  );
+}

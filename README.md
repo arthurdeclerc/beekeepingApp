@@ -112,7 +112,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Reminders on a hive or a whole apiary, overdue ones first
 - [x] Follow-up reminder suggested after a varroa treatment (14 days), feeding (7) or inspection (9)
 - [x] Settings: your own follow-up days per action type
-- [ ] Honey harvest per hive and per season
+- [x] Honey harvest per hive (kg, honey type) with an automatic lot number per owner
 - [ ] Offline use: enter data without a connection and sync it later
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -158,6 +158,7 @@ To create your own account, use **Create account** on the login screen with regi
    15. `015_reminders.sql` (reminders on a hive or an apiary)
    16. `016_complete_reminders.sql` (mark reminders as done, delete them)
    17. `017_reminder_defaults.sql` (your own follow-up days per action type)
+   18. `018_honey_harvests.sql` (honey harvests with lot numbers)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8

@@ -1,0 +1,82 @@
+import { useEffect } from 'react';
+import { KeyboardAvoidingView, Platform } from 'react-native';
+import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router';
+import { useHoneyHarvestStore } from '../../../../../../../../src/state/useHoneyHarvestStore';
+import { ConfirmAction } from '../../../../../../../../src/components/ConfirmAction';
+import { HoneyHarvestForm } from '../../../../../../../../src/components/HoneyHarvestForm';
+import { StyledButton } from '../../../../../../../../src/components/StyledButton';
+import { EmptyState } from '../../../../../../../../src/components/primitives/EmptyState';
+import { Screen } from '../../../../../../../../src/components/primitives/Screen';
+import { Skeleton } from '../../../../../../../../src/components/primitives/Skeleton';
+import { Stack } from '../../../../../../../../src/components/primitives/Stack';
+import { toHarvestForm } from '../../../../../../../../src/utils/honeyHarvestValidation';
+import type { HoneyHarvestInput } from '../../../../../../../../src/types/HoneyHarvest';
+
+/**
+ * Story_017: change a harvest's date, kg, honey type or lot number, or delete it (agreed
+ * 2026-12-03). Only for the author with contributor rights or an owner/administrator, like other
+ * log entries; the database enforces the same.
+ */
+export default function EditHarvestScreen() {
+  const { hiveId, harvestId } = useLocalSearchParams<{ id: string; hiveId: string; harvestId: string }>();
+  const harvests = useHoneyHarvestStore((state) => (hiveId === undefined ? undefined : state.harvestsByHive[hiveId]));
+  const { loadHarvests, updateHarvest, deleteHarvest } = useHoneyHarvestStore();
+
+  useEffect(() => {
+    if (hiveId !== undefined && harvests === undefined) void loadHarvests(hiveId);
+  }, [hiveId, harvests, loadHarvests]);
+
+  const harvest = harvests?.find((candidate) => candidate.id === harvestId);
+
+  if (harvests === undefined) {
+    return (
+      <Screen padding="lg">
+        <Skeleton height={120} borderRadius={12} />
+      </Screen>
+    );
+  }
+
+  if (hiveId === undefined || harvest === undefined || !harvest.canManage) {
+    return (
+      <Screen padding="lg">
+        <EmptyState
+          title="You can't change this harvest"
+          description="It does not exist, or only its author or an administrator may change it."
+          action={<StyledButton label="Back" onPress={() => router.back()} />}
+        />
+      </Screen>
+    );
+  }
+
+  const handleSubmit = async (input: HoneyHarvestInput) => {
+    await updateHarvest(hiveId, harvest.id, input);
+    router.back();
+  };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <RouterStack.Screen options={{ title: `Harvest ${harvest.lotNumber}` }} />
+      <Screen padding="lg">
+        <Stack gap="lg">
+          <HoneyHarvestForm
+            initialValues={toHarvestForm(harvest)}
+            isEditing
+            submitLabel="Save changes"
+            onSubmit={handleSubmit}
+          />
+          <ConfirmAction
+            label="Delete harvest"
+            question={`Delete harvest ${harvest.lotNumber}?`}
+            detail="It disappears from the hive log for everyone. This cannot be undone."
+            confirmLabel="Yes, delete"
+            onConfirm={async () => {
+              await deleteHarvest(hiveId, harvest.id);
+              router.back();
+            }}
+            testID="delete-harvest"
+          />
+        </Stack>
+      </Screen>
+    </KeyboardAvoidingView>
+  );
+}
