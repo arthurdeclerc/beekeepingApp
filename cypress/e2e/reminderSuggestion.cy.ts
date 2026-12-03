@@ -69,7 +69,7 @@ describe('Reminder suggestion', () => {
     cy.get('[data-testid="reminder-date-input"]').should('have.value', '2026-12-10').clear().type('2026-12-12');
     cy.get('[data-testid="save-reminder-button"]').click();
     cy.get('[data-testid="add-entry-button"]:visible').should('be.visible');
-    cy.contains(':visible', 'Next inspection').parents('[data-testid^="reminder-card-"]').should('contain', '2026-12-12');
+    cy.onScreen('[data-testid^="reminder-card-"]').filter(':contains("Next inspection")').should('contain', '2026-12-12');
 
     // AC2: skipping a feeding suggestion creates nothing
     startEntry('feeding', '2026-12-01');

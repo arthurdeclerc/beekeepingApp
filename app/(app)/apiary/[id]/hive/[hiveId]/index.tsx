@@ -3,9 +3,11 @@ import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router'
 import { useApiaryStore } from '../../../../../../src/state/useApiaryStore';
 import { useHiveActionStore } from '../../../../../../src/state/useHiveActionStore';
 import { useHiveStore } from '../../../../../../src/state/useHiveStore';
+import { useHoneyHarvestStore } from '../../../../../../src/state/useHoneyHarvestStore';
 import { useReminderStore } from '../../../../../../src/state/useReminderStore';
 import { HiveActionCard } from '../../../../../../src/components/HiveActionCard';
 import { HiveCard } from '../../../../../../src/components/HiveCard';
+import { HoneyHarvestCard } from '../../../../../../src/components/HoneyHarvestCard';
 import { ReminderList } from '../../../../../../src/components/ReminderList';
 import { StyledButton } from '../../../../../../src/components/StyledButton';
 import { EmptyState } from '../../../../../../src/components/primitives/EmptyState';
@@ -15,8 +17,12 @@ import { Stack } from '../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../src/components/primitives/Text';
 import { canAddHives, canLogActions, canManageReminders } from '../../../../../../src/utils/apiaryPermissions';
 import { colors } from '../../../../../../src/theme/theme';
+import { mergeHiveLog } from '../../../../../../src/utils/honeyHarvestValidation';
 
-/** Story_008: a hive with its log, newest first. Every member can read; contributor+ can add. */
+/**
+ * Story_008: a hive with its log, newest first. Every member can read; contributor+ can add.
+ * Story_017: honey harvests are part of the same log (ADR004, DEC-003).
+ */
 export default function HiveDetailScreen() {
   const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
@@ -25,6 +31,9 @@ export default function HiveDetailScreen() {
   const log = useHiveActionStore((state) => (hiveId === undefined ? undefined : state.logByHive[hiveId]));
   const logError = useHiveActionStore((state) => state.error);
   const loadLog = useHiveActionStore((state) => state.loadLog);
+  const harvests = useHoneyHarvestStore((state) => (hiveId === undefined ? undefined : state.harvestsByHive[hiveId]));
+  const harvestsError = useHoneyHarvestStore((state) => state.error);
+  const loadHarvests = useHoneyHarvestStore((state) => state.loadHarvests);
   const apiaryReminders = useReminderStore((state) => (id === undefined ? undefined : state.remindersByApiary[id]));
   const loadReminders = useReminderStore((state) => state.loadReminders);
   const completeReminder = useReminderStore((state) => state.completeReminder);
@@ -40,8 +49,11 @@ export default function HiveDetailScreen() {
 
   // Reload every time the screen opens, so entries from other members show up.
   useEffect(() => {
-    if (hiveId !== undefined) void loadLog(hiveId);
-  }, [hiveId, loadLog]);
+    if (hiveId !== undefined) {
+      void loadLog(hiveId);
+      void loadHarvests(hiveId);
+    }
+  }, [hiveId, loadLog, loadHarvests]);
 
   // Story_012: this hive's reminders come from the apiary list (one query per apiary).
   useEffect(() => {
@@ -73,9 +85,14 @@ export default function HiveDetailScreen() {
 
   const params = { id: apiary.id, hiveId: hive.id };
   const reminders = apiaryReminders?.filter((reminder) => reminder.hiveId === hive.id) ?? [];
+  const entries = log === undefined || harvests === undefined ? undefined : mergeHiveLog(log, harvests);
+  const entriesError = logError ?? harvestsError;
 
   return (
-    <Screen padding="lg" refreshing={false} onRefresh={() => void loadLog(hive.id)}>
+    <Screen padding="lg" refreshing={false} onRefresh={() => {
+        void loadLog(hive.id);
+        void loadHarvests(hive.id);
+      }}>
       <RouterStack.Screen options={{ title: hive.name }} />
       <Stack gap="md">
         <HiveCard hive={hive} />
@@ -114,29 +131,53 @@ export default function HiveDetailScreen() {
             testID="add-entry-button"
           />
         )}
-
-        {log === undefined && logError === undefined && <Skeleton height={76} borderRadius={12} />}
-        {log === undefined && logError !== undefined && (
-          <Text size="sm" color={colors.danger}>{logError}</Text>
-        )}
-        {log?.length === 0 && (
-          <EmptyState title="No entries yet" description="Notes, treatments, feedings and inspections will show up here." />
-        )}
-        {log?.map((action) => (
-          <HiveActionCard
-            key={action.id}
-            action={action}
-            onPress={
-              action.canManage
-                ? () =>
-                    router.push({
-                      pathname: '/apiary/[id]/hive/[hiveId]/log/[actionId]/edit',
-                      params: { ...params, actionId: action.id },
-                    })
-                : undefined
-            }
+        {canLogActions(apiary.role) && (
+          <StyledButton
+            label="Add honey harvest"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/apiary/[id]/hive/[hiveId]/harvest/new', params })}
+            testID="add-harvest-button"
           />
-        ))}
+        )}
+
+        {entries === undefined && entriesError === undefined && <Skeleton height={76} borderRadius={12} />}
+        {entries === undefined && entriesError !== undefined && (
+          <Text size="sm" color={colors.danger}>{entriesError}</Text>
+        )}
+        {entries?.length === 0 && (
+          <EmptyState title="No entries yet" description="Notes, treatments, feedings, inspections and harvests will show up here." />
+        )}
+        {entries?.map((action) =>
+          action.type === 'honey_harvest' ? (
+            <HoneyHarvestCard
+              key={action.id}
+              harvest={action}
+              onPress={
+                action.canManage
+                  ? () =>
+                      router.push({
+                        pathname: '/apiary/[id]/hive/[hiveId]/harvest/[harvestId]/edit',
+                        params: { ...params, harvestId: action.id },
+                      })
+                  : undefined
+              }
+            />
+          ) : (
+            <HiveActionCard
+              key={action.id}
+              action={action}
+              onPress={
+                action.canManage
+                  ? () =>
+                      router.push({
+                        pathname: '/apiary/[id]/hive/[hiveId]/log/[actionId]/edit',
+                        params: { ...params, actionId: action.id },
+                      })
+                  : undefined
+              }
+            />
+          ),
+        )}
       </Stack>
     </Screen>
   );

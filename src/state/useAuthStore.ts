@@ -5,6 +5,7 @@ import { useHiveActionStore } from './useHiveActionStore';
 import { useInvitationStore } from './useInvitationStore';
 import { useMemberStore } from './useMemberStore';
 import { useReminderStore } from './useReminderStore';
+import { useHoneyHarvestStore } from './useHoneyHarvestStore';
 import {
   login as loginService,
   logout as logoutService,
@@ -47,6 +48,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         useInvitationStore.getState().reset();
         useMemberStore.getState().reset();
         useReminderStore.getState().reset();
+        useHoneyHarvestStore.getState().reset();
       }
       set({ user, isAuthenticated: user !== undefined, isInitialized: true });
     }),
@@ -79,6 +81,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     useInvitationStore.getState().reset();
     useMemberStore.getState().reset();
     useReminderStore.getState().reset();
+    useHoneyHarvestStore.getState().reset();
     set({ user: undefined, isAuthenticated: false, displayName: '' });
   },
   // Story_002: read the signed-in user's display name; errors reach the caller.
