@@ -16,6 +16,7 @@ import { Text } from '../../../../src/components/primitives/Text';
 import { canLogActions } from '../../../../src/utils/apiaryPermissions';
 import { colors } from '../../../../src/theme/theme';
 import { suggestFollowUp } from '../../../../src/utils/reminderSuggestion';
+import { useReminderStore } from '../../../../src/state/useReminderStore';
 import type { HiveActionInput } from '../../../../src/types/HiveAction';
 
 /**
@@ -32,6 +33,11 @@ export default function BatchActionScreen() {
   const logBatch = useHiveActionStore((state) => state.logBatch);
   // undefined until the hives are known; then every hive starts selected.
   const [selectedIds, setSelectedIds] = useState<string[] | undefined>(undefined);
+
+  // Story_015: load the user's follow-up days for the suggestion; on failure 14/7/9 still apply.
+  useEffect(() => {
+    useReminderStore.getState().loadDefaults().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (!hasLoaded) void loadApiaries();
@@ -74,7 +80,7 @@ export default function BatchActionScreen() {
 
   const handleSubmit = async (input: HiveActionInput) => {
     await logBatch(apiary.id, selectedIds, input);
-    const suggestion = suggestFollowUp(input.type, input.actionDate);
+    const suggestion = suggestFollowUp(input.type, input.actionDate, useReminderStore.getState().defaults);
     if (suggestion === undefined) router.back();
     else router.replace({ pathname: '/apiary/[id]/reminder/new', params: { id: apiary.id, ...suggestion } });
   };

@@ -16,7 +16,7 @@
 | 12 | Story_012 | Create a reminder and see an apiary's reminders | D Reminders | Done |
 | 13 | Story_013 | Complete or delete a reminder | D Reminders | Done |
 | 14 | Story_014 | Get a follow-up reminder suggestion after logging | D Reminders | Done |
-| 15 | Story_015 | Set my default follow-up days per action type | D Reminders | ToDo |
+| 15 | Story_015 | Set my default follow-up days per action type | D Reminders | Done |
 | 16 | Story_017 | Record a honey harvest on a hive | F Honey | ToDo |
 | 17 | Story_018 | Manage my jar sizes | F Honey | ToDo |
 | 18 | Story_019 | Jar honey from one or more harvests | F Honey | ToDo |

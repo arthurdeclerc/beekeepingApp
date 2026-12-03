@@ -21,3 +21,9 @@ export interface ReminderInput {
   dueDate: string;
   hiveId: string | undefined;
 }
+
+/** Story_015: the action types that get a follow-up suggestion (BR-LOG-005). */
+export type FollowUpType = 'varroa_treatment' | 'feeding' | 'inspection';
+
+/** Story_015: a user's follow-up days per type (ENT-004b), 1-365. */
+export type ReminderDefaults = Record<FollowUpType, number>;

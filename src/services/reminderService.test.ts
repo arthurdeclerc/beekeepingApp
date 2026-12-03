@@ -1,4 +1,4 @@
-import { parseReminder } from './reminderService';
+import { parseReminder, parseReminderDefaults } from './reminderService';
 import { ServiceError } from './serviceError';
 
 jest.mock('./supabaseClient', () => ({ supabase: {} }));
@@ -52,5 +52,23 @@ describe('parseReminder (done)', () => {
     const done = parseReminder({ ...row, done_by_name: 'Demo', done_at: '2026-12-02T09:00:00Z' });
     expect(done.doneByName).toBe('Demo');
     expect(done.doneAt).toBe('2026-12-02T09:00:00Z');
+  });
+});
+
+// Story_015: the caller's reminder_defaults rows over 14/7/9.
+describe('parseReminderDefaults', () => {
+  it('keeps 14/7/9 for types without a row', () => {
+    expect(parseReminderDefaults([])).toEqual({ varroa_treatment: 14, feeding: 7, inspection: 9 });
+    expect(parseReminderDefaults([{ action_type: 'feeding', days: 10 }])).toEqual({
+      varroa_treatment: 14,
+      feeding: 10,
+      inspection: 9,
+    });
+  });
+
+  it('rejects rows with a wrong shape', () => {
+    expect(() => parseReminderDefaults(null)).toThrow(ServiceError);
+    expect(() => parseReminderDefaults([{ action_type: 'note', days: 3 }])).toThrow(ServiceError);
+    expect(() => parseReminderDefaults([{ action_type: 'feeding', days: '3' }])).toThrow(ServiceError);
   });
 });
