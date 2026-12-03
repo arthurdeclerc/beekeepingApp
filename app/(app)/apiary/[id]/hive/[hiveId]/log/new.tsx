@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router';
 import { useHiveActionStore } from '../../../../../../../src/state/useHiveActionStore';
 import { HiveActionForm } from '../../../../../../../src/components/HiveActionForm';
 import { Screen } from '../../../../../../../src/components/primitives/Screen';
 import { suggestFollowUp } from '../../../../../../../src/utils/reminderSuggestion';
+import { useReminderStore } from '../../../../../../../src/state/useReminderStore';
 import type { HiveActionInput } from '../../../../../../../src/types/HiveAction';
 
 /**
@@ -14,10 +16,15 @@ export default function NewLogEntryScreen() {
   const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
   const addAction = useHiveActionStore((state) => state.addAction);
 
+  // Story_015: load the user's follow-up days for the suggestion; on failure 14/7/9 still apply.
+  useEffect(() => {
+    useReminderStore.getState().loadDefaults().catch(() => undefined);
+  }, []);
+
   const handleSubmit = async (input: HiveActionInput) => {
     if (id === undefined || hiveId === undefined) return;
     await addAction(hiveId, input);
-    const suggestion = suggestFollowUp(input.type, input.actionDate);
+    const suggestion = suggestFollowUp(input.type, input.actionDate, useReminderStore.getState().defaults);
     if (suggestion === undefined) router.back();
     else router.replace({ pathname: '/apiary/[id]/reminder/new', params: { id, hiveId, ...suggestion } });
   };

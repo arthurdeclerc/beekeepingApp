@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { Stack as RouterStack } from 'expo-router';
 import { useAuthStore } from '../../src/state/useAuthStore';
+import { useReminderStore } from '../../src/state/useReminderStore';
 import { Alert } from '../../src/components/Alert';
+import { ReminderDefaultsForm } from '../../src/components/ReminderDefaultsForm';
+import { Divider } from '../../src/components/primitives/Divider';
 import { StyledButton } from '../../src/components/StyledButton';
 import { InputField } from '../../src/components/primitives/InputField';
 import { Screen } from '../../src/components/primitives/Screen';
@@ -14,9 +17,13 @@ import { messageForError } from '../../src/utils/errorMessages';
 import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from '../../src/utils/registrationValidation';
 import { colors } from '../../src/theme/theme';
 
-/** Story_002: set or change the display name others see as author (DEC-005). */
+/**
+ * Story_002: set or change the display name others see as author (DEC-005).
+ * Story_015: the user's follow-up days per action type.
+ */
 export default function SettingsScreen() {
   const { user, displayName, loadDisplayName, saveDisplayName } = useAuthStore();
+  const { defaults, loadDefaults, saveDefaults } = useReminderStore();
   const [name, setName] = useState('');
   const [hasLoaded, setHasLoaded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -24,13 +31,13 @@ export default function SettingsScreen() {
   const [formError, setFormError] = useState<string | undefined>(undefined);
   const [isSaved, setIsSaved] = useState(false);
 
-  // Load once and prefill the field with the stored name ('' for accounts without one).
+  // Load once and prefill the fields with the stored name ('' for accounts without one) and days.
   useEffect(() => {
-    loadDisplayName()
-      .then(() => setName(useAuthStore.getState().displayName))
+    // The name is prefilled even when loading the days fails (those then show 14/7/9).
+    Promise.all([loadDisplayName().then(() => setName(useAuthStore.getState().displayName)), loadDefaults()])
       .catch((error: unknown) => setFormError(messageForError(error)))
       .finally(() => setHasLoaded(true));
-  }, [loadDisplayName]);
+  }, [loadDisplayName, loadDefaults]);
 
   const handleSave = async () => {
     setIsSaved(false);
@@ -92,6 +99,8 @@ export default function SettingsScreen() {
               isLoading={isSaving}
               testID="save-display-name-button"
             />
+            <Divider />
+            <ReminderDefaultsForm initialValues={defaults} onSubmit={saveDefaults} />
           </Stack>
         )}
       </Screen>

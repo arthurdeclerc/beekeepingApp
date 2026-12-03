@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
 import { ServiceError, toServiceError } from './serviceError';
-import type { Reminder, ReminderInput } from '../types/Reminder';
+import { DEFAULT_FOLLOW_UP_DAYS, FOLLOW_UP_TYPES } from '../utils/reminderSuggestion';
+import type { FollowUpType, Reminder, ReminderDefaults, ReminderInput } from '../types/Reminder';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -94,4 +95,39 @@ export async function deleteReminder(reminderId: string): Promise<void> {
   const { data, error } = await supabase.from('reminders').delete().eq('id', reminderId).select('id');
   if (error !== null) throw toServiceError(error);
   if (data.length === 0) throw new ServiceError('forbidden');
+}
+
+/**
+ * Checks the caller's `reminder_defaults` rows and lays them over 14/7/9 (Story_015): a type
+ * without a row keeps its default. Throws ServiceError('unknown') for a row with a wrong shape.
+ */
+export function parseReminderDefaults(rows: unknown): ReminderDefaults {
+  if (!Array.isArray(rows)) throw new ServiceError('unknown');
+  const defaults = { ...DEFAULT_FOLLOW_UP_DAYS };
+  for (const row of rows) {
+    if (!isRecord(row)) throw new ServiceError('unknown');
+    const { action_type: type, days } = row;
+    const followUpType = FOLLOW_UP_TYPES.find((candidate) => candidate === type);
+    if (followUpType === undefined || typeof days !== 'number') throw new ServiceError('unknown');
+    defaults[followUpType] = days;
+  }
+  return defaults;
+}
+
+/** Loads the signed-in user's follow-up days (Story_015). RLS only returns their own rows (AC3). */
+export async function getMyReminderDefaults(): Promise<ReminderDefaults> {
+  const { data, error } = await supabase.from('reminder_defaults').select('action_type, days');
+  if (error !== null) throw toServiceError(error);
+  return parseReminderDefaults(data);
+}
+
+/**
+ * Saves all three follow-up days for the signed-in user (Story_015): one upsert, so a first save
+ * inserts and later saves update. The database takes the user from the session and rejects days
+ * outside 1-365 ('invalid', AC2).
+ */
+export async function saveMyReminderDefaults(defaults: ReminderDefaults): Promise<void> {
+  const rows = FOLLOW_UP_TYPES.map((type: FollowUpType) => ({ action_type: type, days: defaults[type] }));
+  const { error } = await supabase.from('reminder_defaults').upsert(rows, { onConflict: 'user_id,action_type' });
+  if (error !== null) throw toServiceError(error);
 }

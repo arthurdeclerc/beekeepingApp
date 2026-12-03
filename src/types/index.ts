@@ -6,4 +6,4 @@ export type { Hive, HiveInput, HiveType } from './Hive';
 export type { ActionDetails, HiveAction, HiveActionInput, HiveActionType } from './HiveAction';
 export type { InvitableRole, Invitation, InvitationStatus, MyInvitation } from './Invitation';
 export type { Member } from './Member';
-export type { Reminder, ReminderInput } from './Reminder';
+export type { FollowUpType, Reminder, ReminderDefaults, ReminderInput } from './Reminder';

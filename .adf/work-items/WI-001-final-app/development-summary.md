@@ -489,3 +489,34 @@ Decisions asked (2026-12-02): the suggestion is the existing "New reminder" scre
 - No migration, so no SQL tests or new advisor findings.
 - Not changed: `StyledButton` still sets `busy` via `accessibilityState` (also ignored on web; its disabled state does reach the DOM). Not tested: Android (web only).
 
+## Story_015: Set my default follow-up days per action type
+Branch: `story-015-reminder-defaults` (from `main` after PR #25). Date: 2026-12-03. No open questions:
+the story fixes the range (1-365) and the defaults (14/7/9).
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/017_reminder_defaults.sql` | `reminder_defaults (user_id, action_type, days)`: only varroa/feeding/inspection, days 1-365 (check), `user_id` from the session. RLS: read/insert/update own rows only (AC3). No row = default. **Applied to the hosted project.** |
+| Types | `src/types/Reminder.ts` | `FollowUpType`, `ReminderDefaults`. |
+| Utils | `src/utils/reminderSuggestion.ts` | `DEFAULT_FOLLOW_UP_DAYS`, `FOLLOW_UP_TYPES`, `isFollowUpType`; `suggestFollowUp` takes the user's days; `parseFollowUpDays` and `validateFollowUpDays` (1-365, whole numbers). |
+| Service | `src/services/reminderService.ts` | `parseReminderDefaults` (rows over 14/7/9), `getMyReminderDefaults`, `saveMyReminderDefaults` (one upsert for all three). |
+| State | `src/state/useReminderStore.ts` | `defaults`, `loadDefaults`, `saveDefaults`; reset on logout. |
+| UI | `src/components/ReminderDefaultsForm.tsx` (new), `app/(app)/settings.tsx` | "Follow-up reminders" section in Settings: three fields, one save. |
+| UI | `app/(app)/apiary/[id]/hive/[hiveId]/log/new.tsx`, `app/(app)/apiary/[id]/batch.tsx` | Load the user's days on open and pass them to `suggestFollowUp`; if loading fails, 14/7/9 still apply. |
+| Tests | `src/utils/reminderSuggestion.test.ts`, `src/services/reminderService.test.ts`, `cypress/e2e/reminderDefaults.cy.ts` (new) | Unit tests for bounds, validation, parsing and the suggestion with own days; e2e: 0/366 rejected, 10 saved and used for the next feeding suggestion. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 feeding set to 10 → next feeding suggestion 10 days later | unit `suggestFollowUp` with defaults; e2e: saved 10, reload keeps it, feeding on 2026-12-01 suggests 2026-12-11 | Passing |
+| 2 0 and 366 are rejected | unit `parseFollowUpDays` (1 and 365 accepted); e2e error message; SQL check constraint (23514) | Passing |
+| 3 another user keeps their own values | SQL: the other user sees only their own row and cannot write a row for someone else (42501) | Passing |
+
+### Verification
+- SQL (rolled back): upsert insert + update, bounds 1 and 365 OK, 0 / 366 / `note` rejected, per-user isolation.
+- `npm test`: 69/69. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): **31/31** in one run. The new spec sets feeding back to 7 days at the end.
+- Advisors: nothing new (plain RLS, no security-definer function).
+- **Epic D (Reminders) MVP is complete** with this story; only Story_021 (phone notification, nice-to-have) is left.
+- Not tested: Android (web only).
+
