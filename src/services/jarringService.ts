@@ -1,0 +1,87 @@
+import { supabase } from './supabaseClient';
+import { ServiceError, toServiceError } from './serviceError';
+import { HONEY_TYPES } from '../utils/honeyHarvestValidation';
+import type { JarrableHarvest, JarringInput } from '../types/Jarring';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/**
+ * Checks one row from `jarrable_harvests` and turns it into a JarrableHarvest (Story_019).
+ * kg columns are numeric and arrive as numbers. An owner without name and email can't occur
+ * (their harvests are deleted with the account), so owner_name must be text.
+ * Throws ServiceError('unknown') for a wrong shape.
+ */
+export function parseJarrableHarvest(row: unknown): JarrableHarvest {
+  if (!isRecord(row)) throw new ServiceError('unknown');
+  const {
+    id,
+    lot_number: lotNumber,
+    honey_type: honeyType,
+    harvest_year: harvestYear,
+    harvest_date: harvestDate,
+    kg,
+    remaining_kg: remainingKg,
+    hive_name: hiveName,
+    apiary_name: apiaryName,
+    owner_id: ownerId,
+    owner_name: ownerName,
+  } = row;
+  const type = HONEY_TYPES.find((candidate) => candidate === honeyType);
+  if (
+    typeof id !== 'string' ||
+    typeof lotNumber !== 'string' ||
+    type === undefined ||
+    typeof harvestYear !== 'number' ||
+    typeof harvestDate !== 'string' ||
+    typeof kg !== 'number' ||
+    typeof remainingKg !== 'number' ||
+    typeof hiveName !== 'string' ||
+    typeof apiaryName !== 'string' ||
+    typeof ownerId !== 'string' ||
+    typeof ownerName !== 'string'
+  ) {
+    throw new ServiceError('unknown');
+  }
+  return { id, lotNumber, honeyType: type, harvestYear, harvestDate, kg, remainingKg, hiveName, apiaryName, ownerId, ownerName };
+}
+
+/**
+ * Loads the harvests the signed-in user may jar that still have honey left, oldest first
+ * (Story_019, BR-STOCK-001: own harvests, or from apiaries where the user is contributor+).
+ */
+export async function getJarrableHarvests(): Promise<JarrableHarvest[]> {
+  const { data, error } = await supabase.rpc('jarrable_harvests');
+  if (error !== null) throw toServiceError(error);
+  if (!Array.isArray(data)) throw new ServiceError('unknown');
+  return data.map(parseJarrableHarvest);
+}
+
+/**
+ * Loads an owner's jar sizes in grams (Story_018/019): jarring offers the sizes of the honey's
+ * owner. Empty when the user may not jar any of that owner's harvests.
+ */
+export async function getJarSizesOf(ownerId: string): Promise<number[]> {
+  const { data, error } = await supabase.rpc('jar_sizes_of', { p_owner: ownerId });
+  if (error !== null) throw toServiceError(error);
+  if (!Array.isArray(data)) throw new ServiceError('unknown');
+  return data.map((grams: unknown) => {
+    if (typeof grams !== 'number' || !Number.isInteger(grams)) throw new ServiceError('unknown');
+    return grams;
+  });
+}
+
+/**
+ * Saves a jarring (Story_019, CAP-011) in one database transaction that locks the harvests.
+ * Errors: 'over_remaining' when another jarring used the honey first; 'forbidden' without rights;
+ * 'invalid' for mixed harvests, too heavy jars or an unknown jar size (the form checks these first).
+ */
+export async function createJarring(input: JarringInput): Promise<void> {
+  const { error } = await supabase.rpc('create_jarring', {
+    p_jarring_date: input.jarringDate,
+    p_sources: input.sources.map((source) => ({ harvest_id: source.harvestId, kg: source.kg })),
+    p_lines: input.lines,
+  });
+  if (error !== null) throw toServiceError(error);
+}

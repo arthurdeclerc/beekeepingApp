@@ -9,6 +9,8 @@ export type ServiceErrorReason =
   // Story_003: raised by invite_beekeeper (BR-MEMBER-003, INV-MEMBER-001).
   | 'already_member'
   | 'already_invited'
+  // Story_019: raised by create_jarring when another jarring used the honey first (INV-HONEY-004).
+  | 'over_remaining'
   | 'unknown';
 
 export class ServiceError extends Error {
@@ -32,6 +34,7 @@ export function toServiceError(error: PostgrestError): ServiceError {
     if (error.message === 'already_member') return new ServiceError('already_member');
     if (error.message === 'already_invited') return new ServiceError('already_invited');
     if (error.message === 'invitation_not_found') return new ServiceError('not_found');
+    if (error.message === 'over_remaining') return new ServiceError('over_remaining');
     return new ServiceError('invalid');
   }
   if (/fetch|network/i.test(error.message)) return new ServiceError('network');

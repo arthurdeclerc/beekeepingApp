@@ -12,3 +12,4 @@ export * from './memberService';
 export * from './reminderService';
 export * from './honeyHarvestService';
 export * from './jarSizeService';
+export * from './jarringService';

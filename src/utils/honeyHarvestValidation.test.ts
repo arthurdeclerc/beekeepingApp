@@ -37,6 +37,18 @@ describe('validateHarvestForm', () => {
     expect(validateHarvestForm({ ...form, kgText: '100' }, false).input?.kg).toBe(100);
   });
 
+  // Story_019: a harvest with 17 kg in jars.
+  it('keeps kg at or above the kg in jars and the year for a jarred harvest', () => {
+    const jarred = { kgUsed: 17, year: '2026' };
+    expect(validateHarvestForm({ ...form, kgText: '16.99' }, true, jarred).errors.kg).toBe(
+      '17 kg of this harvest is already in jars. Enter at least that.',
+    );
+    expect(validateHarvestForm({ ...form, kgText: '17' }, true, jarred).input?.kg).toBe(17);
+    expect(validateHarvestForm({ ...form, harvestDate: '2027-01-01', lotNumber: '2027-01' }, true, jarred).errors.harvestDate)
+      .toBe('This harvest is in jars: keep a date in 2026.');
+    expect(validateHarvestForm({ ...form, harvestDate: '2026-09-01' }, true, jarred).input).toBeDefined();
+  });
+
   it('checks the lot number only when editing', () => {
     expect(validateHarvestForm({ ...form, lotNumber: '2027-01' }, false).input).toBeDefined();
     expect(validateHarvestForm({ ...form, lotNumber: '2027-01' }, true).errors.lotNumber).toBeDefined();
@@ -49,7 +61,7 @@ describe('mergeHiveLog', () => {
   });
   const harvest = (id: string, harvestDate: string, createdAt: string): HoneyHarvest => ({
     type: 'honey_harvest', id, harvestDate, kg: 5, honeyType: 'summer', lotNumber: '2026-01',
-    authorName: 'Demo', createdAt, canManage: true,
+    authorName: 'Demo', createdAt, canManage: true, kgUsed: 0,
   });
 
   it('orders actions and harvests by date, newest first, then by creation time', () => {

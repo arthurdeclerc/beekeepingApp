@@ -17,6 +17,8 @@ export function messageForError(error: unknown): string {
         return 'This beekeeper is already a member of this apiary.';
       case 'already_invited':
         return 'This email already has a pending invitation for this apiary.';
+      case 'over_remaining':
+        return 'Some of this honey was just jarred by someone else. Check the kg left and try again.';
       case 'unknown':
         break;
     }
