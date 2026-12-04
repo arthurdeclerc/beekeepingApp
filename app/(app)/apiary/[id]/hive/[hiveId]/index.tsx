@@ -10,24 +10,29 @@ import { HiveCard } from '../../../../../../src/components/HiveCard';
 import { HoneyHarvestCard } from '../../../../../../src/components/HoneyHarvestCard';
 import { ReminderList } from '../../../../../../src/components/ReminderList';
 import { StyledButton } from '../../../../../../src/components/StyledButton';
+import { Card } from '../../../../../../src/components/primitives/Card';
 import { EmptyState } from '../../../../../../src/components/primitives/EmptyState';
 import { Screen } from '../../../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../src/components/primitives/Text';
-import { canAddHives, canLogActions, canManageReminders } from '../../../../../../src/utils/apiaryPermissions';
+import { canAddHives, canLogActions, canManageReminders, moveTargets } from '../../../../../../src/utils/apiaryPermissions';
 import { colors } from '../../../../../../src/theme/theme';
 import { mergeHiveLog } from '../../../../../../src/utils/honeyHarvestValidation';
 
 /**
  * Story_008: a hive with its log, newest first. Every member can read; contributor+ can add.
  * Story_017: honey harvests are part of the same log (ADR004, DEC-003).
+ * Story_016: "Move hive" when the user is contributor+ here and in another apiary, and the
+ * location history (from → to, date, who).
  */
 export default function HiveDetailScreen() {
   const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));
   const loadHives = useHiveStore((state) => state.loadHives);
+  const locations = useHiveStore((state) => (hiveId === undefined ? undefined : state.locationsByHive[hiveId]));
+  const loadLocations = useHiveStore((state) => state.loadLocations);
   const log = useHiveActionStore((state) => (hiveId === undefined ? undefined : state.logByHive[hiveId]));
   const logError = useHiveActionStore((state) => state.error);
   const loadLog = useHiveActionStore((state) => state.loadLog);
@@ -52,8 +57,9 @@ export default function HiveDetailScreen() {
     if (hiveId !== undefined) {
       void loadLog(hiveId);
       void loadHarvests(hiveId);
+      void loadLocations(hiveId);
     }
-  }, [hiveId, loadLog, loadHarvests]);
+  }, [hiveId, loadLog, loadHarvests, loadLocations]);
 
   // Story_012: this hive's reminders come from the apiary list (one query per apiary).
   useEffect(() => {
@@ -105,6 +111,28 @@ export default function HiveDetailScreen() {
             testID="edit-hive-button"
           />
         )}
+        {canAddHives(apiary.role) && moveTargets(apiaries, apiary.id).length > 0 && (
+          <StyledButton
+            label="Move hive"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/apiary/[id]/hive/[hiveId]/move', params })}
+            testID="move-hive-button"
+          />
+        )}
+
+        {locations !== undefined && locations.length > 0 && <Text size="lg" weight="bold">Locations</Text>}
+        {locations?.map((move) => (
+          <Card key={move.id} testID={`hive-move-${move.id}`}>
+            <Stack gap="sm" padding="md">
+              <Text weight="medium">
+                {move.fromApiaryName} → {move.toApiaryName}
+              </Text>
+              <Text size="sm" color={colors.textMuted}>
+                {move.movedAt.slice(0, 10)} · by {move.movedByName}
+              </Text>
+            </Stack>
+          </Card>
+        ))}
 
         {reminders.length > 0 && <Text size="lg" weight="bold">Reminders</Text>}
         <ReminderList

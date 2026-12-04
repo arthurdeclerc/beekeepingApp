@@ -21,6 +21,8 @@ export interface HoneyHarvest {
   canManage: boolean;
   // kg already in jars (Story_019); above 0 locks type, year and deleting, and kg can't go lower.
   kgUsed: number;
+  // Story_016, BR-MOVE-004: the apiary the harvest was made in, only when the hive has moved since.
+  harvestedIn: string | undefined;
 }
 
 /** What the harvest form saves; the lot number is set by the server on create, editable later. */

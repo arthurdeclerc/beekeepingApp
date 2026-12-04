@@ -61,7 +61,7 @@ describe('mergeHiveLog', () => {
   });
   const harvest = (id: string, harvestDate: string, createdAt: string): HoneyHarvest => ({
     type: 'honey_harvest', id, harvestDate, kg: 5, honeyType: 'summer', lotNumber: '2026-01',
-    authorName: 'Demo', createdAt, canManage: true, kgUsed: 0,
+    authorName: 'Demo', createdAt, canManage: true, kgUsed: 0, harvestedIn: undefined,
   });
 
   it('orders actions and harvests by date, newest first, then by creation time', () => {

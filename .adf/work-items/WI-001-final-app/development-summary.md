@@ -650,3 +650,33 @@ Decisions asked (2026-12-04):
 - Cypress (hosted DB): new spec 1/1 (3 own `cypress-honey…` accounts); full suite **36/36** in one run.
 - Advisors: only the new `honey_inventory` (our own security definer function with its own role check).
 - Not tested: Android (web only).
+
+## Story_016: Move a hive to another apiary with its history
+Branch: `story-016-move-hive` (from `main` after PR #30). Date: 2026-12-04.
+
+No open functional questions: OQ-005, OQ-006, OQ-021 and BR-MOVE-001..004 settle the rules. All history moves (done reminders too), because the log, harvests and reminders only store `hive_id`.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/022_hive_moves.sql` | `hive_moves` (snapshot of from/to apiary names, mover, time; RLS on, no client grants). `move_hive(hive, target)` (security definer): locks the hive, needs contributor+ in both apiaries (`not_allowed`, 42501), rejects the same apiary, a name clash fails on `unique (apiary_id, name)` (23505). `hive_locations(hive)`: the history with the mover's display name, for members of the hive's current apiary. `hive_harvests` also returns `harvested_in` (the harvest's own apiary name, only when it differs from the hive's current apiary). **Applied to the hosted project** (`022_hive_moves`, `022_hive_moves_harvested_in`). |
+| Types / service / state | `src/types/Hive.ts`, `src/types/HoneyHarvest.ts`, `src/services/hiveService.ts`, `src/services/honeyHarvestService.ts`, `src/state/useHiveStore.ts` | `HiveMove`; `parseHiveMove`, `getHiveLocations`, `moveHive` (`duplicate` / `forbidden` errors); harvest `harvestedIn`; store `locationsByHive`, `loadLocations`, `moveHive` (reloads the hives of both apiaries and the history). |
+| Utils | `src/utils/apiaryPermissions.ts` | `moveTargets(apiaries, current)`: the other apiaries where the user is contributor+ (BR-MOVE-001). |
+| UI | `app/(app)/apiary/[id]/hive/[hiveId]/move.tsx` (new), `.../index.tsx`, `src/components/HoneyHarvestCard.tsx` | "Move hive" button (contributor+ here and at least one target), move screen with target chips; a name clash says "Rename the hive first". After the move the stack is reset and the hive opens in the target. The hive screen shows a "Locations" list (from → to, date, by). A harvest from before a move shows "Harvested in <apiary>". |
+| Tests | `src/services/hiveService.test.ts` (new), `src/utils/apiaryPermissions.test.ts` (new), `src/services/honeyHarvestService.test.ts`, `src/utils/honeyHarvestValidation.test.ts`, `cypress/e2e/moveHive.cy.ts` (new), `cypress/e2e/reminders.cy.ts` | Parser, `moveTargets`, `harvested_in`; e2e with an owner and a member account. The reminders spec waits with `cy.onScreen` now. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 the hive appears in the target with its log and open reminders; the history shows from → to, date and who | SQL: hive in the target, log 1, reminder still there, `hive_locations` "Garden -> Heide by Demo Beekeeper", today; e2e: note, reminder, "A → B" and "by Cypress Move Owner" on the hive in B | Passing |
+| 2 a member of only the old apiary no longer sees the hive | SQL: hive, log, history and reminder rows 0 for that member; e2e: the member of A sees only Hive 2 and "Hive not found" on the old URL | Passing |
+| 3 a name clash is blocked with "Rename the hive first" | SQL: 23505; e2e: Hive 2 to an apiary with a Hive 2 shows the message | Passing |
+| 4 read-only in the target: no option, the server rejects | unit `moveTargets`; SQL: `not_allowed` (read-only in the target, and read-only in the source); e2e: contributor in A + read-only in B has no "Move hive" | Passing |
+| 5 harvests still show their original apiary | SQL: `apiary_id`/`apiary_name` unchanged, `harvested_in` = Garden after the move (empty before); e2e: "Harvested in <A>" | Passing |
+
+### Verification
+- SQL (rolled back): happy move with log, reminder and harvest; old-only member; name clash; read-only in target; read-only in source; same apiary.
+- `npm test`: 134/134. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): new spec 1/1 (own `cypress-move…` accounts, because harvests survive deleting an apiary); full suite 36/37 in one run: `reminders.cy.ts` waited for "Add entry", which the new "Move hive" button pushed below the scroll edge; fixed (`cy.onScreen`) and rerun 3/3, so **37/37**.
+- Advisors: the new `move_hive` and `hive_locations` (our own security definer functions with their own role checks), and INFO `rls_enabled_no_policy` on `hive_moves` (intended: read only through `hive_locations`).
+- Not tested: Android (web only); two moves of the same hive at the same moment (the row lock is in place).
