@@ -10,6 +10,7 @@ Generated 2026-11-28 by `story-writer`.
 **Delivery contexts:**
 - **MVP**: must be in the final `.apk` (deadline 2027-01-03).
 - **Nice-to-have**: built if time allows.
+- **Change Request**: added after the first backlog was written (CR-001: restyle the whole app, Arthur 2026-12-04).
 
 **Layer tags** (from architecture): `DB` (migration: table, RLS, RPC), `Service`, `State`, `UI`, `Native` (device APIs), `Test`.
 
@@ -539,11 +540,55 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** sell 5 jars.
 - **Value:** correct stock over time.
 
+# Change Request
+
+## Epic G: Look and feel
+- **Purpose:** one consistent, readable look on every screen of the app.
+- **Scope:** visual styling only: colours, typography, spacing, and the look of shared elements (buttons, cards, form fields, alerts, badges, empty and loading states, headers). No new screens, no flow or behaviour changes, no data changes.
+- **Sources:** Arthur's request (CR-001, 2026-12-04); NFR-PLAT-001 (Android, web PWA); NFR-USAB-001 (quick entry at the hive); architecture §6 (build on the primitives, styles in `*.styles.ts`, shared values in `src/theme/theme.ts`).
+
+### Story_023: Restyle the whole app with one consistent look
+- **Epic:** G | **Context:** Change Request (CR-001) | **Layers:** UI, Test | **Dependencies:** Story_016 (the last MVP screen must exist first)
+- **Description:** As a beekeeper using HiveMind, I want every screen to share one clean, consistent look, so that the app feels like one finished product and is easy to read and use at the hive.
+- **Deliverables:**
+  - A refined style guide in `src/theme/theme.ts`: colours, text sizes, spacing, radius and shadows, as named tokens.
+  - The primitives and shared components (`src/components/primitives`, StyledButton, ToggleChip, Alert, cards, forms) restyled on those tokens, so the screens change through them.
+  - Every screen brought in line: login, register, home (apiaries), apiary, members, invite, hive, log and harvest forms, reminders, batch, honey, jar honey, settings.
+  - Hard-coded colours and inline style objects in screens and components moved to the tokens or to `*.styles.ts` files. The theme is the only place for colour values; data colours like the queen marking colours stay where they are.
+- **Business rules / constraints:**
+  - Styling only: every flow, text, role check and `testID` stays the same.
+  - No new UI framework or component library (architecture: no new framework); reuse the primitives.
+  - No `.styles.ts` file inside `app/` (Expo Router treats it as a route).
+  - Accessibility does not regress: text contrast at least 4.5:1 (3:1 for large text) and touch targets at least 48 px (`touchTarget`).
+- **Acceptance criteria:**
+  1. Given any two screens, the same kind of element (primary button, secondary button, card, section heading, form field with error, error alert, empty state, loading skeleton) looks the same on both.
+  2. Outside `src/theme/theme.ts`, no screen or component defines its own colour values (data colours such as queen marking colours excepted).
+  3. All text meets the contrast ratio above and every tappable element is at least 48 px high.
+  4. Every screen fits a 375 px wide phone screen without horizontal scrolling or clipped text, and still looks right on a wide web window.
+  5. Nothing behaves differently: the full Cypress suite and all unit tests pass without changing what they assert.
+- **Test scenarios:**
+  - Full Cypress suite and `npm test` as the regression check (behaviour unchanged).
+  - Manual visual pass over every screen on web at 375 px and at desktop width, with screenshots before and after for the PR.
+  - Manual check on Android (the `.apk`).
+  - Contrast check of the new palette (text, muted text, text on primary, danger).
+  - Search for colour values outside the theme (AC2).
+- **Regression:** Yes (the existing suite guards the behaviour; no new spec needed).
+- **Traceability:** CR-001 (Arthur, 2026-12-04), NFR-PLAT-001, NFR-USAB-001, architecture §6 guideline compliance.
+- **Demo:** walk through login → apiary → hive → log entry → honey on a phone and show the same look everywhere.
+- **Value:** the final `.apk` looks finished and consistent, which matters for the client and the course assessment.
+- **Out of scope:** new screens or navigation, changed texts or flows, app icon and splash screen, the honey and reminder nice-to-haves.
+- **Open questions (decide before implementation):**
+  - OQ-026: the target look. Refine the current honey palette (amber, wax, dark brown), or a new direction or reference (e.g. a screenshot or app Arthur likes)?
+  - OQ-027: dark mode: in scope, or light only?
+  - OQ-028: a custom font (needs `expo-font` and a font file), or the system font?
+
 ---
 
 ## Open questions
 - Story_021: the notification time of day (see the story).
+- Story_023: OQ-026 target look, OQ-027 dark mode, OQ-028 custom font (see the story).
 - No other open product questions. All analysis OQs are resolved.
 
 ## Reviewability notes
 - Story_019 (jarring) is the largest story. It is kept as one because the kg checks and the multi-source selection form one behavior. If the review is too heavy, split into 019a (single harvest) and 019b (multi-source).
+- Story_023 (restyle) touches every screen. To keep the review focused, the theme and the shared components change first, so most screens change through them. If the diff is still too heavy, split into 023a (theme and shared components) and 023b (screen-specific fixes).
