@@ -26,3 +26,29 @@ export interface JarringInput {
   sources: { harvestId: string; kg: number }[];
   lines: { grams: number; count: number }[];
 }
+
+/** One harvest a jarring took honey from, with the names at harvest time (Story_020, AC4). */
+export interface JarringSource {
+  lotNumber: string;
+  hiveName: string;
+  // True when the hive was deleted later (BR-STOCK-003).
+  hiveDeleted: boolean;
+  // undefined when the apiary was deleted later (BR-STOCK-003).
+  apiaryId: string | undefined;
+  apiaryName: string;
+  kgUsed: number;
+}
+
+/** A saved jarring as the honey inventory shows it (ENT-007, Story_020). */
+export interface Jarring {
+  id: string;
+  ownerId: string;
+  // Display name, or email when the owner has no name (DEC-005).
+  ownerName: string;
+  // Calendar date, YYYY-MM-DD.
+  jarringDate: string;
+  honeyType: HoneyType;
+  harvestYear: number;
+  lines: { grams: number; count: number }[];
+  sources: JarringSource[];
+}

@@ -43,11 +43,11 @@ export default function ApiariesScreen() {
           title: 'My apiaries',
           headerRight: () => (
             <Row gap="sm">
-              {/* Story_019: jar honey; becomes the honey overview in Story_020. */}
+              {/* Story_020: the honey inventory, with "Jar honey" (Story_019) on it. */}
               <IconButton
                 icon="flask-outline"
-                label="Jar honey"
-                onPress={() => router.push('/honey/jar')}
+                label="Honey"
+                onPress={() => router.push('/honey')}
                 testID="honey-button"
               />
               <IconButton

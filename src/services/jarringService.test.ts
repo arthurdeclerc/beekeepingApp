@@ -1,4 +1,4 @@
-import { parseJarrableHarvest } from './jarringService';
+import { parseJarrableHarvest, parseJarring } from './jarringService';
 import { ServiceError } from './serviceError';
 
 jest.mock('./supabaseClient', () => ({ supabase: {} }));
@@ -42,5 +42,47 @@ describe('parseJarrableHarvest', () => {
     ['no owner name', { ...row, owner_name: null }],
   ])('rejects %s', (_label, value) => {
     expect(() => parseJarrableHarvest(value)).toThrow(ServiceError);
+  });
+});
+
+// Story_020: rows from honey_inventory (lines and sources as JSON).
+const inventoryRow = {
+  id: 'j1',
+  owner_id: 'o1',
+  owner_name: 'Demo',
+  jarring_date: '2026-08-01',
+  honey_type: 'summer',
+  harvest_year: 2026,
+  lines: [{ grams: 500, count: 30 }],
+  sources: [
+    { lot_number: '2026-01', hive_name: 'Hive A', hive_deleted: false, apiary_id: 'a1', apiary_name: 'Garden', kg_used: 15 },
+    { lot_number: '2026-02', hive_name: 'Hive B', hive_deleted: true, apiary_id: null, apiary_name: 'Old field', kg_used: 2.5 },
+  ],
+};
+
+describe('parseJarring', () => {
+  it('parses a jarring with its lines and sources; a deleted apiary has no id', () => {
+    expect(parseJarring(inventoryRow)).toEqual({
+      id: 'j1',
+      ownerId: 'o1',
+      ownerName: 'Demo',
+      jarringDate: '2026-08-01',
+      honeyType: 'summer',
+      harvestYear: 2026,
+      lines: [{ grams: 500, count: 30 }],
+      sources: [
+        { lotNumber: '2026-01', hiveName: 'Hive A', hiveDeleted: false, apiaryId: 'a1', apiaryName: 'Garden', kgUsed: 15 },
+        { lotNumber: '2026-02', hiveName: 'Hive B', hiveDeleted: true, apiaryId: undefined, apiaryName: 'Old field', kgUsed: 2.5 },
+      ],
+    });
+  });
+
+  it.each([
+    ['lines that are not a list', { ...inventoryRow, lines: null }],
+    ['a line without count', { ...inventoryRow, lines: [{ grams: 500 }] }],
+    ['a source with kg as text', { ...inventoryRow, sources: [{ ...inventoryRow.sources[0], kg_used: '15' }] }],
+    ['an unknown honey type', { ...inventoryRow, honey_type: 'acacia' }],
+  ])('rejects %s', (_label, value) => {
+    expect(() => parseJarring(value)).toThrow(ServiceError);
   });
 });

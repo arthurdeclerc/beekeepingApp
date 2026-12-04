@@ -618,3 +618,35 @@ Decisions asked (2026-12-04):
 - Cypress (hosted DB): new spec 1/1 (own `cypress-jarring-…` account); full suite **35/35** in one run.
 - Advisors: only the new RPCs `create_jarring`, `jarrable_harvests`, `jar_sizes_of` (our own security definer functions, each checks rights itself); the helpers `can_jar_honey`, `harvest_kg_used` and the trigger function are not callable.
 - Not tested: Android (web only).
+
+## Story_020: View the honey inventory
+Branch: `story-020-honey-inventory` (from `main` after PR #29). Date: 2026-12-04.
+
+Decisions asked (2026-12-04):
+- Totals per owner: someone who sees honey of more than one owner, or of another owner, gets a heading per owner. With only their own honey there is no heading.
+- The apiary filter applies to the totals and the jarrings. A mixed jarring counts whole (OQ-024).
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/021_honey_inventory.sql` | `honey_inventory()` (security definer): one row per visible jarring with owner name, lines and sources (lot, hive, apiary, kg used, deleted flags) as JSON. Visible: own jarrings, plus jarrings with a source harvest from an apiary where the caller is contributor+ (BR-STOCK-002); read-only members get nothing. The tables stay owner-readable only. **Applied to the hosted project.** |
+| Types / utils | `src/types/Jarring.ts`, `src/utils/honeyInventory.ts` (new) | `Jarring`, `JarringSource`; `isMixed`, `apiaryFilterOptions` (deleted apiaries labelled, keyed by name), `filterByApiary`, `stockByOwner` (per owner → type/year/size; own first; newest year first). |
+| Service / state | `src/services/jarringService.ts`, `src/state/useJarringStore.ts` | `parseJarring` (+ lines and sources), `getHoneyInventory`; `inventory` + `loadInventory` in the store, also reloaded after a jarring. |
+| UI | `app/(app)/honey/index.tsx` (new), `app/(app)/index.tsx` | The home honey button now opens **Honey**: "Jar honey" button, apiary filter chips (when there is more than one apiary), stock per owner, and jarring cards (date, type/year, jars, one line per lot with hive, apiary and kg; "mixed" badge; "(deleted)" labels). Pull to refresh. |
+| Tests | `src/utils/honeyInventory.test.ts`, `src/services/jarringService.test.ts`, `cypress/e2e/honeyInventory.cy.ts` (new), `cypress/e2e/jarring.cy.ts` | Unit tests for the aggregation, filter, mixed label and parser; e2e with owner, contributor and read-only accounts. The jarring spec now opens Jar honey via the Honey screen. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 the owner sees the correct totals after jarrings | unit `stockByOwner`; e2e: 30 jars summer 2026 500 g, 18 jars 250 g. Removals are subtracted once Story_022 exists (`shortcut:` comment in `stockByOwner`). | Passing |
+| 2 filter on apiary X shows only jarrings with a source from X; mixed labelled | unit `filterByApiary`/`isMixed`; e2e: filter on B leaves 1 card with "mixed" and only the 250 g total | Passing |
+| 3 a contributor sees only stock linked to their apiaries; read-only sees nothing | SQL: contributor of B sees only the mixed jarring, reads 0 rows from the tables directly; read-only of C sees nothing; e2e: contributor sees 18 x 250 g under the owner's name and no 500 g; read-only sees "No jars yet" | Passing |
+| 4 the drill-down shows lot numbers and hive names | e2e: "Lot 2026-01 · Hive A · Honey apiary A … · 15 kg"; SQL sources JSON | Passing |
+| BR-STOCK-003 deleted apiary label | SQL: `apiary_id` null and `hive_deleted` true after deleting the apiary; e2e: filter "… (deleted)" and "Hive B (deleted) · … (deleted)" | Passing |
+
+### Verification
+- SQL (rolled back): as above, with three apiaries (Garden, a contributor apiary and a read-only apiary that is deleted afterwards).
+- `npm test`: 126/126. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): new spec 1/1 (3 own `cypress-honey…` accounts); full suite **36/36** in one run.
+- Advisors: only the new `honey_inventory` (our own security definer function with its own role check).
+- Not tested: Android (web only).
