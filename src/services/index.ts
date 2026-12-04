@@ -11,3 +11,4 @@ export * from './invitationService';
 export * from './memberService';
 export * from './reminderService';
 export * from './honeyHarvestService';
+export * from './jarSizeService';

@@ -1,5 +1,5 @@
 // Story_002: change the display name in Settings. Uses the CYPRESS_TEST_EMAIL account and
-// leaves its name set to "Demo Beekeeper".
+// leaves its name set to "Demo Beekeeper". Settings scrolls (Story_018 jar sizes), hence scrollIntoView.
 describe('Settings', () => {
   beforeEach(() => {
     cy.login();
@@ -19,7 +19,7 @@ describe('Settings', () => {
     const name = `Cypress ${Date.now()}`;
     cy.get('[data-testid="display-name-input"]').clear().type(name);
     cy.get('[data-testid="save-display-name-button"]').click();
-    cy.get('[data-testid="settings-saved"]').should('be.visible');
+    cy.get('[data-testid="settings-saved"]').scrollIntoView().should('be.visible');
     cy.get('[data-testid="shown-as"]').should('contain', name);
 
     cy.visitApp('/settings');
@@ -28,6 +28,6 @@ describe('Settings', () => {
     // leave the demo account with a readable name
     cy.get('[data-testid="display-name-input"]').clear().type('Demo Beekeeper');
     cy.get('[data-testid="save-display-name-button"]').click();
-    cy.get('[data-testid="settings-saved"]').should('be.visible');
+    cy.get('[data-testid="settings-saved"]').scrollIntoView().should('be.visible');
   });
 });

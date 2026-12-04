@@ -6,7 +6,7 @@
 ## Decision
 Nothing stores a running "stock" number. The stock is always derived from the records.
 - **Tables:**
-  - `jar_sizes`: owner_id, grams, unique per owner. The four defaults (250/450/500/1000) are seeded when a user first owns an apiary (in the existing owner trigger).
+  - `jar_sizes`: owner_id, grams, unique per owner. The four defaults (250/450/500/1000) are seeded for every user at sign-up (trigger on `auth.users`, migration 019; Arthur, 2026-12-04: the defaults are there for everyone, who can change them in Settings).
   - `jarrings`: owner_id, date, honey_type, harvest_year.
   - `jarring_sources`: jarring_id, harvest_id, kg_used.
   - `jarring_lines`: jarring_id, grams, count.

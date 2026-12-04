@@ -554,3 +554,33 @@ lot number must be YYYY-NN with the harvest year.
 - Advisors: `prepare_honey_harvest` is a trigger function with execute revoked; `hive_harvests` is our own security definer with a membership check.
 - Not tested: Android (web only). The e2e uses the year 2031 so it never takes a real lot number, and deletes its harvests before the apiary (harvests survive an apiary delete).
 
+## Story_018: Manage my jar sizes
+Branch: `story-018-jar-sizes` (from `main` after PR #27). Date: 2026-12-04.
+
+Decision asked (2026-12-04): every user gets the defaults 250/450/500/1000 g from the start and can
+change them in Settings. So they are seeded at sign-up instead of at the first own apiary
+(ADR005 updated). Existing accounts were backfilled.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/019_jar_sizes.sql` | `jar_sizes` (owner_id from `auth.uid()`, grams > 0, primary key (owner, grams) = no duplicates). RLS: a user reads, adds and removes only their own sizes; no update grant. Trigger `users_seed_jar_sizes` (security definer, execute revoked) seeds the defaults at sign-up; backfill for existing users. **Applied to the hosted project.** |
+| Utils | `src/utils/jarSizeValidation.ts` (new) | `validateJarSize`: whole number, > 0, not in the list yet, with a message per case. |
+| Service / state | `src/services/jarSizeService.ts`, `src/state/useJarSizeStore.ts` (new), `src/state/useAuthStore.ts`, `src/services/index.ts` | `parseJarSizes`, load (sorted), add, remove (`not_found` when nothing was removed); reload after each change; reset on logout. |
+| UI | `src/components/JarSizeList.tsx` (new), `app/(app)/settings.tsx` | "Jar sizes" under the follow-up days: the list with a remove button per size, and a field + "Add jar size". Remove has no confirmation: a size can be added again and stock keeps its grams. |
+| Docs | `ADR005-honey-stock-ledger.md`, README | Seeding moment; roadmap and migration list. |
+| Tests | `src/utils/jarSizeValidation.test.ts`, `src/services/jarSizeService.test.ts`, `cypress/e2e/jarSizes.cy.ts` (new), `cypress/e2e/settings.cy.ts` | Unit tests for validation and the parser; e2e for AC1-AC4; the Story_002 spec scrolls to "Saved." now that Settings is longer. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 a new owner sees 250/450/500/1000 g | SQL: sign-up trigger seeds them, every existing user has 4; e2e: a new `cypress-jars-…` account sees all four | Passing |
+| 2 adding 330 g makes it available in jarring | SQL + e2e: 330 g is added and kept after a reload. Jarring offers the list once Story_019 exists. | Passing (list) |
+| 3 a duplicate or 0 is rejected | unit (0, duplicate, decimals, signs, text); SQL 23505 and 23514; e2e for 500 and 0 | Passing |
+| 4 after removing 450 g it is not offered; existing 450 g stock is still listed | SQL + e2e: 450 g is gone after a reload. Stock stays by design: jarring lines store the grams, not a link to `jar_sizes` (ADR005). Checked once Story_019/020 exist. | Passing (list) |
+
+### Verification
+- SQL (rolled back, as the demo owner): sees 250/450/500/1000; adds 330; removes 450; removing another user's sizes deletes 0 rows; duplicate 500 → 23505; 0 → 23514; insert with another `owner_id` → 42501; update → 42501. A new `auth.users` row gets the four defaults.
+- `npm test`: 97/97. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): new spec 2/2; full suite 33/34. The one failure was `settings.cy.ts`: Settings now scrolls, and after clicking Save the "Saved." text sat above the view. Fixed with `scrollIntoView()`; Settings, jar size and follow-up day specs then 5/5.
+- Not tested: Android (web only). AC2/AC4 for jarring and stock wait for Story_019/020.
