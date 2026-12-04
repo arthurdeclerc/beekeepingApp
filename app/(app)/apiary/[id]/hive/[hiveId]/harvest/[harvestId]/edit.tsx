@@ -9,6 +9,8 @@ import { EmptyState } from '../../../../../../../../src/components/primitives/Em
 import { Screen } from '../../../../../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../../../src/components/primitives/Stack';
+import { Text } from '../../../../../../../../src/components/primitives/Text';
+import { colors } from '../../../../../../../../src/theme/theme';
 import { toHarvestForm } from '../../../../../../../../src/utils/honeyHarvestValidation';
 import type { HoneyHarvestInput } from '../../../../../../../../src/types/HoneyHarvest';
 
@@ -16,6 +18,7 @@ import type { HoneyHarvestInput } from '../../../../../../../../src/types/HoneyH
  * Story_017: change a harvest's date, kg, honey type or lot number, or delete it (agreed
  * 2026-12-03). Only for the author with contributor rights or an owner/administrator, like other
  * log entries; the database enforces the same.
+ * Story_019: a harvest in jars can't be deleted and keeps its type and year (agreed 2026-12-04).
  */
 export default function EditHarvestScreen() {
   const { hiveId, harvestId } = useLocalSearchParams<{ id: string; hiveId: string; harvestId: string }>();
@@ -63,18 +66,25 @@ export default function EditHarvestScreen() {
             isEditing
             submitLabel="Save changes"
             onSubmit={handleSubmit}
+            kgUsed={harvest.kgUsed}
           />
-          <ConfirmAction
-            label="Delete harvest"
-            question={`Delete harvest ${harvest.lotNumber}?`}
-            detail="It disappears from the hive log for everyone. This cannot be undone."
-            confirmLabel="Yes, delete"
-            onConfirm={async () => {
-              await deleteHarvest(hiveId, harvest.id);
-              router.back();
-            }}
-            testID="delete-harvest"
-          />
+          {harvest.kgUsed > 0 ? (
+            <Text size="sm" color={colors.textMuted} testID="harvest-cannot-delete">
+              This harvest is in jars, so it can't be deleted.
+            </Text>
+          ) : (
+            <ConfirmAction
+              label="Delete harvest"
+              question={`Delete harvest ${harvest.lotNumber}?`}
+              detail="It disappears from the hive log for everyone. This cannot be undone."
+              confirmLabel="Yes, delete"
+              onConfirm={async () => {
+                await deleteHarvest(hiveId, harvest.id);
+                router.back();
+              }}
+              testID="delete-harvest"
+            />
+          )}
         </Stack>
       </Screen>
     </KeyboardAvoidingView>

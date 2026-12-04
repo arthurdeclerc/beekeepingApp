@@ -23,4 +23,11 @@ describe('toServiceError', () => {
     expect(toServiceError(pgError('42501', 'not_owner')).reason).toBe('forbidden');
     expect(toServiceError(pgError('P0001', 'invitation_not_found')).reason).toBe('not_found');
   });
+
+  // Story_019: create_jarring lost the race for a harvest's remaining kg.
+  it('recognises over_remaining and keeps other jarring rules as invalid', () => {
+    expect(toServiceError(pgError('P0001', 'over_remaining')).reason).toBe('over_remaining');
+    expect(toServiceError(pgError('P0001', 'over_weight')).reason).toBe('invalid');
+    expect(toServiceError(pgError('42501', 'not_allowed')).reason).toBe('forbidden');
+  });
 });

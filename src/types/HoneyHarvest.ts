@@ -19,6 +19,8 @@ export interface HoneyHarvest {
   createdAt: string;
   // True when the signed-in user may edit or delete it (same rights as log entries).
   canManage: boolean;
+  // kg already in jars (Story_019); above 0 locks type, year and deleting, and kg can't go lower.
+  kgUsed: number;
 }
 
 /** What the harvest form saves; the lot number is set by the server on create, editable later. */

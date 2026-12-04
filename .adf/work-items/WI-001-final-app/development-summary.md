@@ -584,3 +584,37 @@ change them in Settings. So they are seeded at sign-up instead of at the first o
 - `npm test`: 97/97. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): new spec 2/2; full suite 33/34. The one failure was `settings.cy.ts`: Settings now scrolls, and after clicking Save the "Saved." text sat above the view. Fixed with `scrollIntoView()`; Settings, jar size and follow-up day specs then 5/5.
 - Not tested: Android (web only). AC2/AC4 for jarring and stock wait for Story_019/020.
+
+## Story_019: Jar honey from one or more harvests
+Branch: `story-019-jarring` (from `main` after PR #28). Date: 2026-12-04.
+
+Decisions asked (2026-12-04):
+- Start point: a honey button on the home screen opens "Jar honey" (it becomes the honey overview in Story_020).
+- A harvest that is (partly) in jars can't be deleted; its kg can't drop below the kg used; its honey type and year stay fixed; the lot number stays editable.
+- The jarring date is today by default and can be changed.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/020_jarrings.sql` | `jarrings`, `jarring_sources` (kg_used), `jarring_lines` (grams, count) per ADR005; owner-only read (Story_020 widens it), no direct writes. `create_jarring(date, sources, lines)` (security definer): checks the input shape, locks the source harvests `for update` in id order, then BR-STOCK-001 (42501), INV-HONEY-003 (`jarring_mixed`), INV-HONEY-004 (`over_remaining`), the owner's jar sizes (`unknown_jar_size`) and OQ-023 (`over_weight`). `jarrable_harvests()` (remaining kg > 0, with owner name), `jar_sizes_of(owner)` (the owner's sizes for someone who may jar their honey). Trigger `guard_jarred_harvest` for the edit rules. `hive_harvests` also returns `kg_used`. The harvest foreign key in `jarring_sources` is `deferrable initially deferred`: otherwise deleting an account failed (its harvests were deleted before the cascade removed its jarrings). **Applied to the hosted project** (as `020_jarrings` + `020_jarrings_deferred_harvest_fk`; the file has both). |
+| Types / utils | `src/types/Jarring.ts`, `src/utils/jarringValidation.ts` (new) | `JarrableHarvest`, `JarringInput`; `canJarTogether`, `jarringTotals` (in whole grams, no float errors), `validateJarringForm`. |
+| Service / state | `src/services/jarringService.ts`, `src/state/useJarringStore.ts` (new), `serviceError.ts`, `errorMessages.ts`, `useAuthStore.ts`, `services/index.ts` | Parse, load harvests, load an owner's sizes, create (reload after). New reason `over_remaining` for losing the race on a harvest. Reset on logout. |
+| UI | `app/(app)/honey/jar.tsx` (new), `app/(app)/index.tsx` | Honey button on home. Jar screen: date, harvests as checkbox chips with kg left (after the first choice only those of the same owner/type/year), kg per chosen harvest, a jar count per owner jar size, an info line "In jars: x kg of y kg used · z kg not in jars", save → "Saved: n jars." and the new kg left. |
+| Harvest lock | `src/types/HoneyHarvest.ts`, `honeyHarvestService.ts`, `honeyHarvestValidation.ts`, `HoneyHarvestForm.tsx`, `harvest/[harvestId]/edit.tsx` | `kgUsed` on a harvest; for a harvest in jars the form locks the honey type, checks kg >= used and the same year, and the edit screen shows "can't be deleted" instead of the delete button. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 lot 2026-01 (18 kg): 30 x 500 g from 15 kg leaves 3 kg; stock 30 jars summer 2026 500 g | SQL: remaining 3.00, line "500g x30 summer 2031"; unit; e2e: "3 kg left". The stock list itself is Story_020. | Passing |
+| 2 more kg than remaining is rejected | SQL `over_remaining` (18.01 of 18); unit; e2e "Only 18 kg left in this harvest." | Passing |
+| 3 heavier jars rejected; lighter allowed with the difference shown | SQL `over_weight` (31 x 500 g from 15 kg) and 4.5 kg from 5 kg saved; unit; e2e error text and "0.5 kg not in jars" | Passing |
+| 4 summer + spring or two years can't be mixed | SQL `jarring_mixed` for both; unit; e2e: the spring lot disappears after choosing summer | Passing |
+| 5 two harvests from different apiaries combine; the jarring lists both lots | SQL: sources "2031-01 Garden + 2031-02 SQL test apiary 019"; e2e: both kg left go down. Listing the lots in the stock is Story_020. | Passing |
+
+### Verification
+- SQL (rolled back): the AC cases above; outsider → 42501; contributor of the other apiary only sees and jars that harvest, sees the owner's jar sizes, reads no jarrings; read-only → 42501; duplicate harvest in the sources → `invalid_jarring`; unknown size 330 → `unknown_jar_size`; edit kg 14.99 below 15 used → `harvest_kg_below_used`; type or year change → `harvest_jarred`; kg down to exactly the used kg and a new lot number → allowed; delete → 23503; deleting an account with jarrings → everything gone.
+- Concurrency (ADR005): `create_jarring` locks the harvests `for update`, so a second jarring waits and then sees the kg used by the first. Not tested with two live sessions (the SQL tool runs one session).
+- `npm test`: 115/115. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): new spec 1/1 (own `cypress-jarring-…` account); full suite **35/35** in one run.
+- Advisors: only the new RPCs `create_jarring`, `jarrable_harvests`, `jar_sizes_of` (our own security definer functions, each checks rights itself); the helpers `can_jar_honey`, `harvest_kg_used` and the trigger function are not callable.
+- Not tested: Android (web only).

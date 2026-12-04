@@ -13,6 +13,7 @@ const row = {
   author_name: 'Demo',
   created_at: '2026-06-01T10:00:00Z',
   can_manage: true,
+  kg_used: 0,
 };
 
 describe('parseHoneyHarvest', () => {
@@ -27,6 +28,7 @@ describe('parseHoneyHarvest', () => {
       authorName: 'Demo',
       createdAt: '2026-06-01T10:00:00Z',
       canManage: true,
+      kgUsed: 0,
     });
   });
 
@@ -38,5 +40,6 @@ describe('parseHoneyHarvest', () => {
     expect(() => parseHoneyHarvest(null)).toThrow(ServiceError);
     expect(() => parseHoneyHarvest({ ...row, honey_type: 'acacia' })).toThrow(ServiceError);
     expect(() => parseHoneyHarvest({ ...row, kg: '18.5' })).toThrow(ServiceError);
+    expect(() => parseHoneyHarvest({ ...row, kg_used: undefined })).toThrow(ServiceError);
   });
 });

@@ -19,13 +19,17 @@ interface HoneyHarvestFormProps {
   isEditing: boolean;
   submitLabel: string;
   onSubmit: (input: HoneyHarvestInput) => Promise<void>;
+  // Story_019: kg already in jars; above 0 fixes the honey type and year.
+  kgUsed?: number;
 }
 
 /**
  * Story_017: date, kg and honey type of a harvest, plus the lot number when editing.
  * Validation: validateHarvestForm. A lot number the owner already uses is shown on the field (AC3).
+ * Story_019: a harvest in jars keeps its honey type and year, and kg can't go below the kg used.
  */
-export function HoneyHarvestForm({ initialValues, isEditing, submitLabel, onSubmit }: HoneyHarvestFormProps) {
+export function HoneyHarvestForm({ initialValues, isEditing, submitLabel, onSubmit, kgUsed = 0 }: HoneyHarvestFormProps) {
+  const jarred = kgUsed > 0 ? { kgUsed, year: initialValues.harvestDate.slice(0, 4) } : undefined;
   const [form, setForm] = useState<HarvestForm>(initialValues);
   const [errors, setErrors] = useState<HarvestFormErrors>({});
   const [formError, setFormError] = useState<string | undefined>(undefined);
@@ -35,7 +39,7 @@ export function HoneyHarvestForm({ initialValues, isEditing, submitLabel, onSubm
 
   const handleSave = async () => {
     setFormError(undefined);
-    const result = validateHarvestForm(form, isEditing);
+    const result = validateHarvestForm(form, isEditing, jarred);
     setErrors(result.errors);
     if (result.input === undefined) return;
     setIsSaving(true);
@@ -83,7 +87,7 @@ export function HoneyHarvestForm({ initialValues, isEditing, submitLabel, onSubm
               key={option}
               label={HONEY_TYPE_LABELS[option]}
               isActive={option === form.honeyType}
-              disabled={isSaving}
+              disabled={isSaving || jarred !== undefined}
               onPress={() => update({ honeyType: option })}
               role="radio"
               testID={`honey-type-${option}`}
@@ -91,6 +95,11 @@ export function HoneyHarvestForm({ initialValues, isEditing, submitLabel, onSubm
           ))}
         </Row>
       </Stack>
+      {jarred !== undefined && (
+        <Text size="sm" color={colors.textMuted} testID="harvest-in-jars">
+          {jarred.kgUsed} kg of this harvest is in jars, so the honey type and year stay as they are.
+        </Text>
+      )}
       {isEditing ? (
         <InputField
           label="Lot number"
