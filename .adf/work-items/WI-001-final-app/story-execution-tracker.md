@@ -23,8 +23,9 @@
 | 19 | Story_020 | View the honey inventory | F Honey | Done |
 | 20 | Story_016 | Move a hive to another apiary with its history | E Moving hives | Done |
 | 21 | Story_023 | Restyle the whole app with one consistent look | G Look and feel | ToDo |
-| 22 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
-| 23 | Story_022 | Remove jars from stock | F Honey | ToDo |
+| 22 | Story_024 | Dark mode that follows the phone, with an override in Settings | G Look and feel | ToDo |
+| 23 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
+| 24 | Story_022 | Remove jars from stock | F Honey | ToDo |
 
 Order rationale:
 - Account and name first: every other story shows authors.
@@ -32,4 +33,5 @@ Order rationale:
 - Sharing next, then reminders (they build on the log), then honey.
 - The move comes last in the MVP because it carries the log, reminders and harvests along.
 - The restyle (CR-001) comes right after the MVP and before the nice-to-haves, so the final `.apk` gets the new look. Nice-to-haves built later reuse it.
+- Dark mode (CR-002) follows the restyle: it adds a dark set to the colour roles Story_023 defines.
 - Nice-to-have last.
