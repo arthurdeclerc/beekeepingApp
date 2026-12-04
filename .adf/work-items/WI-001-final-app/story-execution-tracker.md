@@ -20,7 +20,7 @@
 | 16 | Story_017 | Record a honey harvest on a hive | F Honey | Done |
 | 17 | Story_018 | Manage my jar sizes | F Honey | Done |
 | 18 | Story_019 | Jar honey from one or more harvests | F Honey | Done |
-| 19 | Story_020 | View the honey inventory | F Honey | ToDo |
+| 19 | Story_020 | View the honey inventory | F Honey | Done |
 | 20 | Story_016 | Move a hive to another apiary with its history | E Moving hives | ToDo |
 | 21 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
 | 22 | Story_022 | Remove jars from stock | F Honey | ToDo |

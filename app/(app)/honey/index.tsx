@@ -1,0 +1,146 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Stack as RouterStack, router } from 'expo-router';
+import { useAuthStore } from '../../../src/state/useAuthStore';
+import { useJarringStore } from '../../../src/state/useJarringStore';
+import { Alert } from '../../../src/components/Alert';
+import { StyledButton } from '../../../src/components/StyledButton';
+import { ToggleChip } from '../../../src/components/ToggleChip';
+import { Badge } from '../../../src/components/primitives/Badge';
+import { Card } from '../../../src/components/primitives/Card';
+import { EmptyState } from '../../../src/components/primitives/EmptyState';
+import { Row } from '../../../src/components/primitives/Row';
+import { Screen } from '../../../src/components/primitives/Screen';
+import { Skeleton } from '../../../src/components/primitives/Skeleton';
+import { Stack } from '../../../src/components/primitives/Stack';
+import { Text } from '../../../src/components/primitives/Text';
+import { colors } from '../../../src/theme/theme';
+import { messageForError } from '../../../src/utils/errorMessages';
+import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
+import { apiaryFilterOptions, filterByApiary, isMixed, stockByOwner } from '../../../src/utils/honeyInventory';
+import type { Jarring, JarringSource } from '../../../src/types/Jarring';
+
+/** "Lot 2026-01 · Hive A · Garden · 15 kg", with "(deleted)" after a deleted hive or apiary. */
+function sourceLabel(source: JarringSource): string {
+  const hive = source.hiveDeleted ? `${source.hiveName} (deleted)` : source.hiveName;
+  const apiary = source.apiaryId === undefined ? `${source.apiaryName} (deleted)` : source.apiaryName;
+  return `Lot ${source.lotNumber} · ${hive} · ${apiary} · ${source.kgUsed} kg`;
+}
+
+/** One jarring with its jars, lots and hives (AC4); "mixed" when it took honey from several apiaries. */
+function JarringCard({ jarring }: { jarring: Jarring }) {
+  return (
+    <Card testID={`jarring-card-${jarring.id}`}>
+      <Stack gap="sm">
+        <Row justify="space-between">
+          <Text weight="bold">
+            {jarring.jarringDate} · {HONEY_TYPE_LABELS[jarring.honeyType]} {jarring.harvestYear}
+          </Text>
+          {isMixed(jarring) && <Badge label="mixed" variant="warning" />}
+        </Row>
+        <Text>{jarring.lines.map((line) => `${line.count} × ${line.grams} g`).join(', ')}</Text>
+        {jarring.sources.map((source) => (
+          <Text key={source.lotNumber} size="sm" color={colors.textMuted}>
+            {sourceLabel(source)}
+          </Text>
+        ))}
+      </Stack>
+    </Card>
+  );
+}
+
+/**
+ * Story_020: the honey inventory (CAP-014). Stock per owner by honey type, year and jar size
+ * (agreed 2026-12-04: a heading per owner when it isn't only the user's own honey), a filter per
+ * source apiary that applies to the totals and the jarrings (agreed 2026-12-04; mixed jarrings
+ * count whole, OQ-024), and the jarrings with their lots and hives. What the user may see is
+ * decided by honey_inventory (BR-STOCK-002). "Jar honey" opens the Story_019 screen.
+ */
+export default function HoneyScreen() {
+  const userId = useAuthStore((state) => state.user?.id);
+  const { inventory, loadInventory } = useJarringStore();
+  const [apiary, setApiary] = useState<string | undefined>(undefined);
+  const [error, setError] = useState<string | undefined>(undefined);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const load = useCallback(() => {
+    setError(undefined);
+    setIsRefreshing(true);
+    loadInventory()
+      .catch((loadError: unknown) => setError(messageForError(loadError)))
+      .finally(() => setIsRefreshing(false));
+  }, [loadInventory]);
+
+  useEffect(load, [load]);
+
+  const options = apiaryFilterOptions(inventory ?? []);
+  // A filter on an apiary that is no longer in the list (e.g. after a refresh) falls back to all.
+  const activeApiary = options.some((option) => option.key === apiary) ? apiary : undefined;
+  const shown = filterByApiary(inventory ?? [], activeApiary);
+  const stock = stockByOwner(shown, userId);
+  const showOwners = stock.some((owner) => owner.ownerId !== userId);
+
+  return (
+    <Screen padding="lg" refreshing={isRefreshing && inventory !== undefined} onRefresh={load}>
+      <RouterStack.Screen options={{ title: 'Honey' }} />
+      <Stack gap="md">
+        <StyledButton label="Jar honey" onPress={() => router.push('/honey/jar')} testID="jar-honey-button" />
+        {error !== undefined && (
+          <Alert testID="honey-error">
+            <Text size="sm" color={colors.danger}>{error}</Text>
+          </Alert>
+        )}
+        {inventory === undefined ? (
+          error === undefined && <Skeleton height={120} borderRadius={12} />
+        ) : inventory.length === 0 ? (
+          <EmptyState title="No jars yet" description="Jarred honey from your apiaries shows up here." />
+        ) : (
+          <>
+            {options.length > 1 && (
+              <Row gap="sm" wrap>
+                <ToggleChip
+                  label="All apiaries"
+                  isActive={activeApiary === undefined}
+                  disabled={false}
+                  onPress={() => setApiary(undefined)}
+                  role="radio"
+                  testID="honey-filter-all"
+                />
+                {options.map((option) => (
+                  <ToggleChip
+                    key={option.key}
+                    label={option.label}
+                    isActive={option.key === activeApiary}
+                    disabled={false}
+                    onPress={() => setApiary(option.key)}
+                    role="radio"
+                    testID={`honey-filter-${option.label}`}
+                  />
+                ))}
+              </Row>
+            )}
+            <Text size="lg" weight="bold">Stock</Text>
+            {stock.map((owner) => (
+              <Stack key={owner.ownerId} gap="sm" testID={`stock-${owner.ownerId}`}>
+                {showOwners && <Text weight="bold">{owner.ownerId === userId ? 'Your honey' : owner.ownerName}</Text>}
+                {owner.rows.map((row) => (
+                  <Row key={`${row.honeyType}-${row.harvestYear}-${row.grams}`} justify="space-between">
+                    <Text>
+                      {HONEY_TYPE_LABELS[row.honeyType]} {row.harvestYear} · {row.grams} g
+                    </Text>
+                    <Text weight="bold" testID={`stock-${row.honeyType}-${row.harvestYear}-${row.grams}`}>
+                      {row.count} jars
+                    </Text>
+                  </Row>
+                ))}
+              </Stack>
+            ))}
+            <Text size="lg" weight="bold">Jarrings</Text>
+            {shown.map((jarring) => (
+              <JarringCard key={jarring.id} jarring={jarring} />
+            ))}
+          </>
+        )}
+      </Stack>
+    </Screen>
+  );
+}

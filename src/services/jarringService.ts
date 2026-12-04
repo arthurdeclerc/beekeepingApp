@@ -1,7 +1,7 @@
 import { supabase } from './supabaseClient';
 import { ServiceError, toServiceError } from './serviceError';
 import { HONEY_TYPES } from '../utils/honeyHarvestValidation';
-import type { JarrableHarvest, JarringInput } from '../types/Jarring';
+import type { JarrableHarvest, Jarring, JarringInput, JarringSource } from '../types/Jarring';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -84,4 +84,91 @@ export async function createJarring(input: JarringInput): Promise<void> {
     p_lines: input.lines,
   });
   if (error !== null) throw toServiceError(error);
+}
+
+/** One `{grams, count}` of a jarring's lines; throws ServiceError('unknown') for a wrong shape. */
+function parseLine(value: unknown): { grams: number; count: number } {
+  if (!isRecord(value)) throw new ServiceError('unknown');
+  const { grams, count } = value;
+  if (typeof grams !== 'number' || typeof count !== 'number') throw new ServiceError('unknown');
+  return { grams, count };
+}
+
+/**
+ * One source of a jarring (Story_020). apiary_id is null once the apiary was deleted; it becomes
+ * undefined (BR-STOCK-003). Throws ServiceError('unknown') for a wrong shape.
+ */
+function parseSource(value: unknown): JarringSource {
+  if (!isRecord(value)) throw new ServiceError('unknown');
+  const {
+    lot_number: lotNumber,
+    hive_name: hiveName,
+    hive_deleted: hiveDeleted,
+    apiary_id: apiaryId,
+    apiary_name: apiaryName,
+    kg_used: kgUsed,
+  } = value;
+  if (
+    typeof lotNumber !== 'string' ||
+    typeof hiveName !== 'string' ||
+    typeof hiveDeleted !== 'boolean' ||
+    (apiaryId !== null && typeof apiaryId !== 'string') ||
+    typeof apiaryName !== 'string' ||
+    typeof kgUsed !== 'number'
+  ) {
+    throw new ServiceError('unknown');
+  }
+  return { lotNumber, hiveName, hiveDeleted, apiaryId: apiaryId ?? undefined, apiaryName, kgUsed };
+}
+
+/**
+ * Checks one row from `honey_inventory` and turns it into a Jarring (Story_020): lines and
+ * sources arrive as JSON arrays. Throws ServiceError('unknown') for a wrong shape.
+ */
+export function parseJarring(row: unknown): Jarring {
+  if (!isRecord(row)) throw new ServiceError('unknown');
+  const {
+    id,
+    owner_id: ownerId,
+    owner_name: ownerName,
+    jarring_date: jarringDate,
+    honey_type: honeyType,
+    harvest_year: harvestYear,
+    lines,
+    sources,
+  } = row;
+  const type = HONEY_TYPES.find((candidate) => candidate === honeyType);
+  if (
+    typeof id !== 'string' ||
+    typeof ownerId !== 'string' ||
+    typeof ownerName !== 'string' ||
+    typeof jarringDate !== 'string' ||
+    type === undefined ||
+    typeof harvestYear !== 'number' ||
+    !Array.isArray(lines) ||
+    !Array.isArray(sources)
+  ) {
+    throw new ServiceError('unknown');
+  }
+  return {
+    id,
+    ownerId,
+    ownerName,
+    jarringDate,
+    honeyType: type,
+    harvestYear,
+    lines: lines.map(parseLine),
+    sources: sources.map(parseSource),
+  };
+}
+
+/**
+ * Loads the jarrings the signed-in user may see, newest first (Story_020, BR-STOCK-002): all of
+ * their own, plus those with honey from an apiary where they are contributor+. Read-only: none.
+ */
+export async function getHoneyInventory(): Promise<Jarring[]> {
+  const { data, error } = await supabase.rpc('honey_inventory');
+  if (error !== null) throw toServiceError(error);
+  if (!Array.isArray(data)) throw new ServiceError('unknown');
+  return data.map(parseJarring);
 }

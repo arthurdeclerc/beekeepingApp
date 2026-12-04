@@ -26,6 +26,7 @@ function addHarvest(date: string, kg: string, honeyType: string) {
 function openJarring() {
   cy.visitApp('/');
   cy.get('[data-testid="honey-button"]').click();
+  cy.get('[data-testid="jar-honey-button"]').click();
   cy.get('[data-testid="jarring-date-input"]').should('be.visible');
 }
 

@@ -115,6 +115,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Honey harvest per hive (kg, honey type) with an automatic lot number per owner
 - [x] Settings: your own jar sizes (starts with 250, 450, 500 and 1000 g)
 - [x] Jar honey from one or more harvests (same honey type and year), with the kg left per harvest
+- [x] Honey inventory: jars per honey type, year and size, per owner, with a filter per apiary and the lots and hives of each jarring
 - [ ] Offline use: enter data without a connection and sync it later
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -163,6 +164,7 @@ To create your own account, use **Create account** on the login screen with regi
    18. `018_honey_harvests.sql` (honey harvests with lot numbers)
    19. `019_jar_sizes.sql` (jar sizes per user, with the four defaults)
    20. `020_jarrings.sql` (jarring honey into jars, with the kg checks)
+   21. `021_honey_inventory.sql` (the honey inventory per role)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8
