@@ -12,7 +12,10 @@ interface HoneyHarvestCardProps {
   onPress?: () => void;
 }
 
-/** A honey harvest in the hive log: kg, honey type, lot number and author (Story_017, AC2). */
+/**
+ * A honey harvest in the hive log: kg, honey type, lot number and author (Story_017, AC2).
+ * After a move it also names the apiary it was harvested in (Story_016, AC5).
+ */
 export function HoneyHarvestCard({ harvest, onPress }: HoneyHarvestCardProps) {
   return (
     <Card onPress={onPress} testID={`honey-harvest-${harvest.id}`}>
@@ -24,6 +27,9 @@ export function HoneyHarvestCard({ harvest, onPress }: HoneyHarvestCardProps) {
         <Text weight="medium">
           {harvest.kg} kg {HONEY_TYPE_LABELS[harvest.honeyType].toLowerCase()} honey · lot {harvest.lotNumber}
         </Text>
+        {harvest.harvestedIn !== undefined && (
+          <Text size="sm" color={colors.textMuted}>Harvested in {harvest.harvestedIn}</Text>
+        )}
         <Text size="sm" color={colors.textMuted}>
           by {harvest.authorName}
           {onPress !== undefined ? ' · tap to edit' : ''}

@@ -19,6 +19,16 @@ export interface Hive {
   createdAt: string;
 }
 
+/** One move of a hive between apiaries (Story_016); names are a snapshot taken at the move. */
+export interface HiveMove {
+  id: string;
+  fromApiaryName: string;
+  toApiaryName: string;
+  // Display name, or email (DEC-005); "Former member" after the account was deleted.
+  movedByName: string;
+  movedAt: string;
+}
+
 export interface HiveInput {
   name: string;
   type: HiveType;

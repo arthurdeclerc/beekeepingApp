@@ -1,4 +1,4 @@
-import type { ApiaryRole } from '../types/Apiary';
+import type { Apiary, ApiaryRole } from '../types/Apiary';
 
 export const ROLE_LABELS: Record<ApiaryRole, string> = {
   owner: 'Owner',
@@ -28,6 +28,12 @@ export function canLogActions(role: ApiaryRole): boolean {
 // Story_012, BR-REMIND-002: contributor+ create reminders; read-only members only read them.
 export function canManageReminders(role: ApiaryRole): boolean {
   return canAddHives(role);
+}
+
+// Story_016, BR-MOVE-001: a hive can move to every other apiary where the user is contributor+
+// (and the user must be contributor+ where the hive is now: the caller checks that role).
+export function moveTargets(apiaries: Apiary[], currentApiaryId: string): Apiary[] {
+  return apiaries.filter((apiary) => apiary.id !== currentApiaryId && canAddHives(apiary.role));
 }
 
 // Story_003, BR-MEMBER-001: only the owner invites beekeepers.

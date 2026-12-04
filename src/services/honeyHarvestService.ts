@@ -11,6 +11,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Checks one row from `hive_harvests` and turns it into a HoneyHarvest (Story_017).
  * kg is a numeric column; it arrives as a number. An author without name and email (deleted
  * account) is shown as "Former member". kg_used is the kg already in jars (Story_019).
+ * harvested_in is set only after the hive moved to another apiary (Story_016, BR-MOVE-004).
  * Throws ServiceError('unknown') for a wrong shape.
  */
 export function parseHoneyHarvest(row: unknown): HoneyHarvest {
@@ -25,6 +26,7 @@ export function parseHoneyHarvest(row: unknown): HoneyHarvest {
     created_at: createdAt,
     can_manage: canManage,
     kg_used: kgUsed,
+    harvested_in: harvestedIn,
   } = row;
   const type = HONEY_TYPES.find((candidate) => candidate === honeyType);
   if (
@@ -36,7 +38,8 @@ export function parseHoneyHarvest(row: unknown): HoneyHarvest {
     typeof createdAt !== 'string' ||
     typeof canManage !== 'boolean' ||
     typeof kgUsed !== 'number' ||
-    (authorName !== null && typeof authorName !== 'string')
+    (authorName !== null && typeof authorName !== 'string') ||
+    (harvestedIn !== null && typeof harvestedIn !== 'string')
   ) {
     throw new ServiceError('unknown');
   }
@@ -51,6 +54,7 @@ export function parseHoneyHarvest(row: unknown): HoneyHarvest {
     createdAt,
     canManage,
     kgUsed,
+    harvestedIn: harvestedIn ?? undefined,
   };
 }
 

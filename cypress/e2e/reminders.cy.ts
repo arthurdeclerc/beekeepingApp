@@ -44,7 +44,7 @@ describe('Reminders', () => {
     cy.get('[data-testid="reminder-title-input"]').type('Check queen');
     cy.get('[data-testid="reminder-date-input"]').clear().type(isoDate(-2));
     cy.get('[data-testid="save-reminder-button"]').click();
-    cy.get('[data-testid="add-entry-button"]:visible').should('be.visible');
+    cy.onScreen('[data-testid="add-entry-button"]').should('exist');
     // the hive screen shows only its own reminder
     cy.get('[data-testid^="reminder-card-"]:visible').should('have.length', 1)
       .first().should('contain', 'Check queen').and('contain', 'Overdue');

@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient';
 import { ServiceError, toServiceError } from './serviceError';
-import type { Hive, HiveInput, HiveType } from '../types/Hive';
+import type { Hive, HiveInput, HiveMove, HiveType } from '../types/Hive';
 
 const HIVE_COLUMNS =
   'id, apiary_id, name, hive_type, notes, queen_birth_year, queen_breed, queen_marked, queen_clipped, queen_mated, created_at';
@@ -106,4 +106,47 @@ export async function updateHive(id: string, input: HiveInput): Promise<Hive> {
   const [row] = data;
   if (row === undefined) throw new ServiceError('forbidden');
   return parseHive(row);
+}
+
+/**
+ * Checks one row of `hive_locations` (Story_016). A mover without name and email (deleted
+ * account) is shown as "Former member". Throws ServiceError('unknown') for a wrong shape.
+ */
+export function parseHiveMove(row: unknown): HiveMove {
+  if (!isRecord(row)) throw new ServiceError('unknown');
+  const {
+    id,
+    from_apiary_name: fromApiaryName,
+    to_apiary_name: toApiaryName,
+    moved_by_name: movedByName,
+    moved_at: movedAt,
+  } = row;
+  if (
+    typeof id !== 'string' ||
+    typeof fromApiaryName !== 'string' ||
+    typeof toApiaryName !== 'string' ||
+    typeof movedAt !== 'string' ||
+    (movedByName !== null && typeof movedByName !== 'string')
+  ) {
+    throw new ServiceError('unknown');
+  }
+  return { id, fromApiaryName, toApiaryName, movedByName: movedByName ?? 'Former member', movedAt };
+}
+
+/** The location history of a hive, newest first (Story_016, AC1); only members get rows. */
+export async function getHiveLocations(hiveId: string): Promise<HiveMove[]> {
+  const { data, error } = await supabase.rpc('hive_locations', { target_hive: hiveId });
+  if (error !== null) throw toServiceError(error);
+  if (!Array.isArray(data)) throw new ServiceError('unknown');
+  return data.map(parseHiveMove);
+}
+
+/**
+ * Moves a hive to another apiary with its log, harvests and reminders (Story_016, CAP-005).
+ * The server checks contributor+ in both apiaries ('forbidden', BR-MOVE-001) and rejects a name
+ * that is already used in the target ('duplicate', BR-MOVE-002).
+ */
+export async function moveHive(hiveId: string, targetApiaryId: string): Promise<void> {
+  const { error } = await supabase.rpc('move_hive', { p_hive: hiveId, p_target: targetApiaryId });
+  if (error !== null) throw toServiceError(error);
 }
