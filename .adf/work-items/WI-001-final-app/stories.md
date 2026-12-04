@@ -10,6 +10,7 @@ Generated 2026-11-28 by `story-writer`.
 **Delivery contexts:**
 - **MVP**: must be in the final `.apk` (deadline 2027-01-03).
 - **Nice-to-have**: built if time allows.
+- **Change Request**: added after the first backlog was written (CR-001: restyle the whole app; CR-002: dark mode; Arthur 2026-12-04).
 
 **Layer tags** (from architecture): `DB` (migration: table, RLS, RPC), `Service`, `State`, `UI`, `Native` (device APIs), `Test`.
 
@@ -539,11 +540,89 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** sell 5 jars.
 - **Value:** correct stock over time.
 
+# Change Request
+
+## Epic G: Look and feel
+- **Purpose:** one consistent, readable look on every screen of the app.
+- **Scope:** visual styling only: colours, typography, spacing, and the look of shared elements (buttons, cards, form fields, alerts, badges, empty and loading states, headers). No new screens, no flow or behaviour changes, no data changes.
+- **Sources:** Arthur's requests (CR-001 restyle, CR-002 dark mode, 2026-12-04); NFR-PLAT-001 (Android, web PWA); NFR-USAB-001 (quick entry at the hive); architecture §6 (build on the primitives, styles in `*.styles.ts`, shared values in `src/theme/theme.ts`).
+
+### Story_023: Restyle the whole app with one consistent look
+- **Epic:** G | **Context:** Change Request (CR-001) | **Layers:** UI, Test | **Dependencies:** Story_016 (the last MVP screen must exist first)
+- **Description:** As a beekeeper using HiveMind, I want every screen to share one modern, clean and consistent look, so that the app feels like one finished product and is easy to read and use at the hive.
+- **Decision (Arthur, 2026-12-04, OQ-026):** a more modern, cleaner ("strakker") design: a new direction, not a light touch-up of the current look. Calm surfaces, clear hierarchy and generous whitespace; the honey identity may stay as an accent.
+- **Deliverables:**
+  - A new, modern style guide in `src/theme/theme.ts`: colours, text sizes, spacing, radius and shadows, as named tokens. Colours are named by role (background, surface, text, muted, primary, danger, border), so Story_024 can add a dark set with the same names.
+  - The primitives and shared components (`src/components/primitives`, StyledButton, ToggleChip, Alert, cards, forms) restyled on those tokens, so the screens change through them.
+  - Every screen brought in line: login, register, home (apiaries), apiary, members, invite, hive, log and harvest forms, reminders, batch, honey, jar honey, settings.
+  - Hard-coded colours and inline style objects in screens and components moved to the tokens or to `*.styles.ts` files. The theme is the only place for colour values; data colours like the queen marking colours stay where they are.
+- **Business rules / constraints:**
+  - Styling only: every flow, text, role check and `testID` stays the same.
+  - No new UI framework or component library (architecture: no new framework); reuse the primitives.
+  - No `.styles.ts` file inside `app/` (Expo Router treats it as a route).
+  - Accessibility does not regress: text contrast at least 4.5:1 (3:1 for large text) and touch targets at least 48 px (`touchTarget`).
+- **Acceptance criteria:**
+  1. Given any two screens, the same kind of element (primary button, secondary button, card, section heading, form field with error, error alert, empty state, loading skeleton) looks the same on both.
+  2. Outside `src/theme/theme.ts`, no screen or component defines its own colour values (data colours such as queen marking colours excepted).
+  3. All text meets the contrast ratio above and every tappable element is at least 48 px high.
+  4. Every screen fits a 375 px wide phone screen without horizontal scrolling or clipped text, and still looks right on a wide web window.
+  5. Nothing behaves differently: the full Cypress suite and all unit tests pass without changing what they assert.
+- **Test scenarios:**
+  - Full Cypress suite and `npm test` as the regression check (behaviour unchanged).
+  - Manual visual pass over every screen on web at 375 px and at desktop width, with screenshots before and after for the PR.
+  - Manual check on Android (the `.apk`).
+  - Contrast check of the new palette (text, muted text, text on primary, danger).
+  - Search for colour values outside the theme (AC2).
+- **Regression:** Yes (the existing suite guards the behaviour; no new spec needed).
+- **Traceability:** CR-001 (Arthur, 2026-12-04), NFR-PLAT-001, NFR-USAB-001, architecture §6 guideline compliance.
+- **Demo:** walk through login → apiary → hive → log entry → honey on a phone and show the same look everywhere.
+- **Value:** the final `.apk` looks finished and consistent, which matters for the client and the course assessment.
+- **Out of scope:** new screens or navigation, changed texts or flows, app icon and splash screen, dark mode (Story_024), the honey and reminder nice-to-haves.
+- **Resolved:** OQ-026 modern, cleaner design (see Decision); OQ-027 dark mode becomes its own story (Story_024).
+- **Open question (decide before implementation):**
+  - OQ-028: a custom font (needs `expo-font` and a font file), or the system font?
+
+### Story_024: Dark mode that follows the phone, with an override in Settings
+- **Epic:** G | **Context:** Change Request (CR-002) | **Layers:** State, UI, Test | **Dependencies:** Story_023 (the restyle defines the colour roles that get a dark set)
+- **Description:** As a beekeeper, I want the app to be dark or light like my phone, and to override that in the app's Settings, so that it is comfortable to read in the evening and matches my preference.
+- **Deliverables:**
+  - A dark colour set in `src/theme/theme.ts` with the same role names as the light set from Story_023.
+  - The app follows the phone's appearance setting (light or dark) by default and switches live when the phone setting changes.
+  - In Settings, an "Appearance" choice: **System** (default), **Light**, **Dark**. Light or Dark overrides the phone setting until the user picks System again.
+  - The choice is remembered on the device across app restarts (installed AsyncStorage; `app.json` already has `userInterfaceStyle: automatic`).
+  - All screens, the status bar and the navigation headers use the active colour set; also on the web PWA, following the browser or OS setting.
+- **Business rules / constraints:**
+  - Default is System: without a choice, the phone decides (Arthur, 2026-12-04).
+  - An in-app choice of Light or Dark always wins over the phone setting.
+  - Both colour sets meet the contrast rule of Story_023 (text at least 4.5:1).
+  - No new dependency; data colours (queen marking colours, honey type badges) stay recognisable on the dark background.
+- **Acceptance criteria:**
+  1. Given Appearance = System and the phone in dark mode, when the app opens, then every screen is dark; when the phone switches to light, the app follows without a restart.
+  2. Given the phone in dark mode, when the user picks Light in Settings, then the app is light, and stays light after a restart.
+  3. Given the phone in light mode, when the user picks Dark, then the app is dark, and stays dark after a restart.
+  4. When the user picks System again, the app follows the phone again.
+  5. In dark mode, all text meets 4.5:1 contrast and no screen shows a light-only element (white card, black text on a dark background, unreadable status bar).
+- **Test scenarios:**
+  - Unit test for the pure choice logic: (stored preference, system scheme) → active scheme, including "no preference stored" and an unknown stored value (falls back to System).
+  - Cypress: pick Dark and Light in Settings and check that the screen background changes and the choice survives a reload; System on the web follows the browser setting.
+  - Manual on Android (`.apk`): switch the phone setting with Appearance = System, then override in the app and restart.
+  - Contrast check of the dark palette.
+- **Regression:** Yes (Settings choice and persistence in Cypress).
+- **Traceability:** CR-002 (Arthur, 2026-12-04), NFR-PLAT-001, Story_023 colour roles.
+- **Demo:** turn on dark mode on the phone and the app follows; set Light in Settings and the app stays light.
+- **Value:** comfortable use in low light and respect for the user's phone preference.
+- **Out of scope:** a custom accent colour or other themes, scheduled (time-based) dark mode, dark app icon or splash screen.
+- **Open question (decide before implementation):**
+  - OQ-029: where the override is remembered. Recommendation: per device (like the phone's own setting, no migration). Alternative: per account in the database, so it follows the user to another device.
+
 ---
 
 ## Open questions
 - Story_021: the notification time of day (see the story).
+- Story_023: OQ-028 custom font (see the story). OQ-026 and OQ-027 are resolved.
+- Story_024: OQ-029 where the appearance choice is remembered (see the story).
 - No other open product questions. All analysis OQs are resolved.
 
 ## Reviewability notes
 - Story_019 (jarring) is the largest story. It is kept as one because the kg checks and the multi-source selection form one behavior. If the review is too heavy, split into 019a (single harvest) and 019b (multi-source).
+- Story_023 (restyle) touches every screen. To keep the review focused, the theme and the shared components change first, so most screens change through them. If the diff is still too heavy, split into 023a (theme and shared components) and 023b (screen-specific fixes).
