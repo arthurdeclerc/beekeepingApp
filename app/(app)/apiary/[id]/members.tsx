@@ -16,7 +16,7 @@ import { Screen } from '../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../src/components/primitives/Stack';
 import { Text } from '../../../../src/components/primitives/Text';
-import { canInvite, ROLE_LABELS } from '../../../../src/utils/apiaryPermissions';
+import { canInvite, ROLE_EXPLANATIONS, ROLE_LABELS } from '../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../src/utils/errorMessages';
 import { INVITABLE_ROLES } from '../../../../src/utils/invitationValidation';
 import { useColors } from '../../../../src/theme/scheme';
@@ -26,6 +26,7 @@ import type { InvitableRole } from '../../../../src/types/Invitation';
  * Story_005: the owner sees who has access with which role, changes roles, and reaches the
  * invitations (BR-MEMBER-006). Story_006: removes members and cancels invitations. The owner's own row has no role picker (BR-MEMBER-005).
  * Only the owner gets here; the server functions check it too.
+ * Story_028: under each role picker, what the member's current role may do.
  */
 export default function MembersScreen() {
   const colors = useColors();
@@ -133,6 +134,11 @@ export default function MembersScreen() {
                       />
                     ))}
                   </Row>
+                )}
+                {member.role !== 'owner' && (
+                  <Text size="sm" color={colors.textMuted} testID={`member-${member.name}-role-explanation`}>
+                    {ROLE_EXPLANATIONS[member.role]}
+                  </Text>
                 )}
                 {member.role !== 'owner' && (
                   <ConfirmAction

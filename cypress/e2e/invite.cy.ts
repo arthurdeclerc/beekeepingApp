@@ -26,7 +26,12 @@ describe('Invite beekeeper', () => {
 
     // a new beekeeper, with capitals: stored in lowercase
     cy.get('[data-testid="invite-email-input"]').clear().type('New.Beekeeper@Example.com');
+    // Story_028: the explanation follows the chosen role (contributor is the default)
+    cy.get('[data-testid="invite-role-explanation"]').should('contain', 'Can add and edit hives');
+    cy.get('[data-testid="invite-role-read_only"]').click();
+    cy.get('[data-testid="invite-role-explanation"]').should('contain', "can't change anything");
     cy.get('[data-testid="invite-role-administrator"]').click();
+    cy.get('[data-testid="invite-role-explanation"]').should('contain', 'edit the apiary');
     cy.get('[data-testid="send-invite-button"]').click();
     cy.get('[data-testid="invite-sent"]').should('contain', 'new.beekeeper@example.com');
     cy.get('[data-testid="pending-invitation-new.beekeeper@example.com"]').should('contain', 'Administrator');
