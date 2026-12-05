@@ -19,7 +19,7 @@ import { Text } from '../../../../src/components/primitives/Text';
 import { canInvite, ROLE_LABELS } from '../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../src/utils/errorMessages';
 import { INVITABLE_ROLES } from '../../../../src/utils/invitationValidation';
-import { colors } from '../../../../src/theme/theme';
+import { useColors } from '../../../../src/theme/scheme';
 import type { InvitableRole } from '../../../../src/types/Invitation';
 
 /**
@@ -28,6 +28,7 @@ import type { InvitableRole } from '../../../../src/types/Invitation';
  * Only the owner gets here; the server functions check it too.
  */
 export default function MembersScreen() {
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const members = useMemberStore((state) => (id === undefined ? undefined : state.membersByApiary[id]));

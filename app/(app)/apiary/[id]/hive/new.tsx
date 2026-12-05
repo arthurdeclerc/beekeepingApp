@@ -10,12 +10,13 @@ import { Screen } from '../../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../src/components/primitives/Text';
-import { colors } from '../../../../../src/theme/theme';
+import { useColors } from '../../../../../src/theme/scheme';
 import { canAddHives } from '../../../../../src/utils/apiaryPermissions';
 import type { HiveInput } from '../../../../../src/types/Hive';
 import { layout } from '../../../../../src/components/layout.styles';
 
 export default function NewHiveScreen() {
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const createHive = useHiveStore((state) => state.createHive);

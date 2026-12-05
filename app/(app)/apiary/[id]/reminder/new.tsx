@@ -14,7 +14,7 @@ import { Screen } from '../../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../src/components/primitives/Text';
-import { colors } from '../../../../../src/theme/theme';
+import { useColors } from '../../../../../src/theme/scheme';
 import { canManageReminders } from '../../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../../src/utils/errorMessages';
 import { todayIsoDate } from '../../../../../src/utils/hiveActionValidation';
@@ -32,6 +32,7 @@ import { layout } from '../../../../../src/components/layout.styles';
  * the date first, or skips (nothing is created).
  */
 export default function NewReminderScreen() {
+  const colors = useColors();
   const params = useLocalSearchParams<{ id: string; hiveId?: string; title?: string; dueDate?: string }>();
   const { id, hiveId } = params;
   const isSuggestion = params.title !== undefined;

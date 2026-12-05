@@ -10,7 +10,7 @@ import { Screen } from '../../../../../../../../src/components/primitives/Screen
 import { Skeleton } from '../../../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../../../src/components/primitives/Text';
-import { colors } from '../../../../../../../../src/theme/theme';
+import { useColors } from '../../../../../../../../src/theme/scheme';
 import { toHarvestForm } from '../../../../../../../../src/utils/honeyHarvestValidation';
 import type { HoneyHarvestInput } from '../../../../../../../../src/types/HoneyHarvest';
 import { layout } from '../../../../../../../../src/components/layout.styles';
@@ -22,6 +22,7 @@ import { layout } from '../../../../../../../../src/components/layout.styles';
  * Story_019: a harvest in jars can't be deleted and keeps its type and year (agreed 2026-12-04).
  */
 export default function EditHarvestScreen() {
+  const colors = useColors();
   const { hiveId, harvestId } = useLocalSearchParams<{ id: string; hiveId: string; harvestId: string }>();
   const harvests = useHoneyHarvestStore((state) => (hiveId === undefined ? undefined : state.harvestsByHive[hiveId]));
   const { loadHarvests, updateHarvest, deleteHarvest } = useHoneyHarvestStore();

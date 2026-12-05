@@ -23,7 +23,7 @@
 | 19 | Story_020 | View the honey inventory | F Honey | Done |
 | 20 | Story_016 | Move a hive to another apiary with its history | E Moving hives | Done |
 | 21 | Story_023 | Restyle the whole app with one consistent look | G Look and feel | Done |
-| 22 | Story_024 | Dark mode that follows the phone, with an override in Settings | G Look and feel | ToDo |
+| 22 | Story_024 | Dark mode that follows the phone, with an override in Settings | G Look and feel | Done |
 | 23 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
 | 24 | Story_022 | Remove jars from stock | F Honey | ToDo |
 

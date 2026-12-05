@@ -4,7 +4,7 @@ import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { QueenColorDot } from './QueenColorDot';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { HIVE_TYPE_LABELS } from '../utils/hiveTypes';
 import type { Hive } from '../types/Hive';
 
@@ -26,6 +26,7 @@ function queenSummary(hive: Hive): string {
 }
 
 export function HiveCard({ hive, onPress }: HiveCardProps) {
+  const colors = useColors();
   const summary = queenSummary(hive);
   return (
     <Card onPress={onPress} testID={`hive-card-${hive.id}`}>

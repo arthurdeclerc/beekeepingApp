@@ -1,5 +1,5 @@
 import { Text as RNText } from 'react-native';
-import { styles } from './Text.styles';
+import { useStyles } from './Text.styles';
 
 interface TextProps {
   children: React.ReactNode;
@@ -25,6 +25,7 @@ export function Text({
   numberOfLines,
   testID,
 }: TextProps) {
+  const styles = useStyles();
   return (
     <RNText
       style={[

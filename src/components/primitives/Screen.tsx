@@ -1,5 +1,5 @@
 import { RefreshControl, ScrollView, View } from 'react-native';
-import { styles } from './Screen.styles';
+import { useStyles } from './Screen.styles';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -17,6 +17,7 @@ export function Screen({
   refreshing = false,
   onRefresh,
 }: ScreenProps) {
+  const styles = useStyles();
   if (!scrollable) {
     return (
       <View style={[styles.container, styles.column, styles[padding]]}>

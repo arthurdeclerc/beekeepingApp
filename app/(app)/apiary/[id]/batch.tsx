@@ -14,7 +14,7 @@ import { Skeleton } from '../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../src/components/primitives/Stack';
 import { Text } from '../../../../src/components/primitives/Text';
 import { canLogActions } from '../../../../src/utils/apiaryPermissions';
-import { colors } from '../../../../src/theme/theme';
+import { useColors } from '../../../../src/theme/scheme';
 import { suggestFollowUp } from '../../../../src/utils/reminderSuggestion';
 import { useReminderStore } from '../../../../src/state/useReminderStore';
 import type { HiveActionInput } from '../../../../src/types/HiveAction';
@@ -27,6 +27,7 @@ import { layout } from '../../../../src/components/layout.styles';
  * Story_014, BR-BATCH-004: a follow-up suggestion after a batch is ONE reminder for the apiary.
  */
 export default function BatchActionScreen() {
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));

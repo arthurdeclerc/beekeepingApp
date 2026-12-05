@@ -3,8 +3,8 @@ import { Pressable, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { Icon } from './Icon';
 import { Text } from './Text';
-import { colors } from '../../theme/theme';
-import { styles, webNoOutline } from './InputField.styles';
+import { useColors } from '../../theme/scheme';
+import { useStyles, webNoOutline } from './InputField.styles';
 
 interface InputFieldProps {
   label: string;
@@ -43,6 +43,8 @@ export function InputField({
   maxLength,
   autoCapitalize = 'none',
 }: InputFieldProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const hasError = error !== undefined;

@@ -6,11 +6,11 @@ import { Text } from './primitives/Text';
 import { QueenColorDot } from './QueenColorDot';
 import { StyledButton } from './StyledButton';
 import { ToggleChip } from './ToggleChip';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
 import { HIVE_TYPES, HIVE_TYPE_LABELS } from '../utils/hiveTypes';
 import { queenColorForYear } from '../utils/queenColor';
-import { styles } from './HiveForm.styles';
+import { useStyles } from './HiveForm.styles';
 import type { HiveInput, HiveType } from '../types/Hive';
 
 // Same limits as the check constraints in the database.
@@ -43,6 +43,8 @@ function parseYear(text: string): number | undefined | 'invalid' {
 }
 
 export function HiveForm({ initialValues = EMPTY_INPUT, submitLabel, onSubmit }: HiveFormProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const [name, setName] = useState(initialValues.name);
   const [type, setType] = useState<HiveType>(initialValues.type);
   const [notes, setNotes] = useState(initialValues.notes);

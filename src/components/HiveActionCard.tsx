@@ -2,7 +2,7 @@ import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { ACTION_TYPE_LABELS, actionSummary } from '../utils/hiveActionLabels';
 import type { HiveAction } from '../types/HiveAction';
 
@@ -14,6 +14,7 @@ interface HiveActionCardProps {
 
 /** One log entry: type, date, details summary, note and author (Story_008/009); tap to edit (Story_010). */
 export function HiveActionCard({ action, onPress }: HiveActionCardProps) {
+  const colors = useColors();
   const summary = actionSummary(action);
   return (
     <Card onPress={onPress} testID={`hive-action-${action.id}`}>

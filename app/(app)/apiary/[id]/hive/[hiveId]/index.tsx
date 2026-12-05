@@ -17,7 +17,7 @@ import { Skeleton } from '../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../src/components/primitives/Text';
 import { canAddHives, canLogActions, canManageReminders, moveTargets } from '../../../../../../src/utils/apiaryPermissions';
-import { colors } from '../../../../../../src/theme/theme';
+import { useColors } from '../../../../../../src/theme/scheme';
 import { mergeHiveLog } from '../../../../../../src/utils/honeyHarvestValidation';
 
 /**
@@ -27,6 +27,7 @@ import { mergeHiveLog } from '../../../../../../src/utils/honeyHarvestValidation
  * location history (from → to, date, who).
  */
 export default function HiveDetailScreen() {
+  const colors = useColors();
   const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));

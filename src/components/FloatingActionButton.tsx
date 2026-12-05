@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Icon } from './primitives/Icon';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { FAB_SIZE, styles } from './FloatingActionButton.styles';
 
 interface FloatingActionButtonProps {
@@ -15,6 +15,7 @@ interface FloatingActionButtonProps {
  * shape of the HiveMind look (Story_023). The press colour shows the tap.
  */
 export function FloatingActionButton({ label, onPress, testID }: FloatingActionButtonProps) {
+  const colors = useColors();
   return (
     <Pressable
       onPress={onPress}

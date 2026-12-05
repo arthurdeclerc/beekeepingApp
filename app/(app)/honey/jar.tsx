@@ -13,7 +13,7 @@ import { Skeleton } from '../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../src/components/primitives/Stack';
 import { Text } from '../../../src/components/primitives/Text';
 import { ServiceError } from '../../../src/services/serviceError';
-import { colors } from '../../../src/theme/theme';
+import { useColors } from '../../../src/theme/scheme';
 import { messageForError } from '../../../src/utils/errorMessages';
 import { todayIsoDate } from '../../../src/utils/hiveActionValidation';
 import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
@@ -31,6 +31,7 @@ const NO_ERRORS: JarringFormErrors = { kg: {}, count: {} };
  * jar sizes (Story_018). Saving goes through create_jarring; the remaining kg is reloaded after.
  */
 export default function JarHoneyScreen() {
+  const colors = useColors();
   const userId = useAuthStore((state) => state.user?.id);
   const { harvests, sizesByOwner, loadHarvests, loadSizesOf, createJarring } = useJarringStore();
   const [form, setForm] = useState<JarringForm>({ jarringDate: todayIsoDate(), kgTexts: {}, countTexts: {} });

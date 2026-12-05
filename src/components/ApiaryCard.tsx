@@ -3,7 +3,7 @@ import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { ROLE_LABELS } from '../utils/apiaryPermissions';
 import type { Apiary } from '../types/Apiary';
 
@@ -13,6 +13,7 @@ interface ApiaryCardProps {
 }
 
 export function ApiaryCard({ apiary, onPress }: ApiaryCardProps) {
+  const colors = useColors();
   return (
     <Card onPress={onPress} testID={`apiary-card-${apiary.id}`}>
       <Stack gap="sm" padding="md">

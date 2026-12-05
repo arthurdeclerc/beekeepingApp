@@ -12,7 +12,7 @@ import { StyledButton } from '../src/components/StyledButton';
 import { Screen } from '../src/components/primitives/Screen';
 import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
-import { colors } from '../src/theme/theme';
+import { useColors } from '../src/theme/scheme';
 import { layout } from '../src/components/layout.styles';
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -27,6 +27,7 @@ function errorMessageFor(error: unknown): string {
 }
 
 export default function LoginScreen() {
+  const colors = useColors();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>(undefined);

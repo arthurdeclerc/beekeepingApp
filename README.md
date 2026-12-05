@@ -118,6 +118,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Honey inventory: jars per honey type, year and size, per owner, with a filter per apiary and the lots and hives of each jarring
 - [x] Move a hive to another apiary with its log, harvests and reminders, with a location history
 - [x] New look: smoke grey and honey, with Bricolage Grotesque titles and Atkinson Hyperlegible text (fonts under the SIL Open Font License, in `assets/fonts`)
+- [x] Dark mode: follows the phone (or browser), with System / Light / Dark in Settings, remembered on the device
 - [ ] Offline use: enter data without a connection and sync it later
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

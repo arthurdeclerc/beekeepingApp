@@ -1,6 +1,6 @@
 import { View, Pressable } from 'react-native';
 
-import { styles } from './Card.styles';
+import { useStyles } from './Card.styles';
 
 interface CardProps {
   children: React.ReactNode;
@@ -9,6 +9,7 @@ interface CardProps {
 }
 
 export function Card({ children, onPress, testID }: CardProps) {
+  const styles = useStyles();
   if (onPress !== undefined) {
     return (
       <Pressable

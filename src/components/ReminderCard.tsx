@@ -6,7 +6,7 @@ import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
 import type { Reminder } from '../types/Reminder';
 
@@ -25,6 +25,7 @@ interface ReminderCardProps {
  * get a Done button, and every reminder a Delete with confirmation, when actions are given.
  */
 export function ReminderCard({ reminder, isOverdue, onComplete, onDelete }: ReminderCardProps) {
+  const colors = useColors();
   const [isCompleting, setIsCompleting] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
   const isDone = reminder.doneAt !== undefined;

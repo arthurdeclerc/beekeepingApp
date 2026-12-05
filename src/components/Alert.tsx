@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { styles } from './Alert.styles';
+import { useStyles } from './Alert.styles';
 
 interface AlertProps {
   children: React.ReactNode;
@@ -10,6 +10,7 @@ interface AlertProps {
 
 // Red box for errors and destructive confirmations.
 export function Alert({ children, outlined = false, testID }: AlertProps) {
+  const styles = useStyles();
   return (
     <View
       style={[styles.base, !outlined && styles.compact, outlined && styles.outlined]}

@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
-import { styles } from './ToggleChip.styles';
+import { useColors } from '../theme/scheme';
+import { useStyles } from './ToggleChip.styles';
 
 interface ToggleChipProps {
   label: string;
@@ -14,6 +14,8 @@ interface ToggleChipProps {
 
 /** A pill-shaped choice used as radio (pick one) or checkbox (on/off), e.g. hive type or action type. */
 export function ToggleChip({ label, isActive, disabled, onPress, role, testID }: ToggleChipProps) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}

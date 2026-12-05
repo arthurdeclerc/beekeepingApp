@@ -1,17 +1,20 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing } from '../../theme/theme';
+import { radius, spacing } from '../../theme/theme';
+import { themedStyles } from '../../theme/scheme';
 
-export const styles = StyleSheet.create({
-  base: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.borderStrong,
-    borderRadius: radius.lg,
-  },
-  action: { marginTop: spacing.sm, alignSelf: 'stretch' },
-});
+export const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    base: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.lg,
+      paddingHorizontal: spacing.md,
+      borderWidth: 1,
+      borderStyle: 'dashed',
+      borderColor: colors.borderStrong,
+      borderRadius: radius.lg,
+    },
+    action: { marginTop: spacing.sm, alignSelf: 'stretch' },
+  }),
+);
