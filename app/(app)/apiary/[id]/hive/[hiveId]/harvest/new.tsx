@@ -5,6 +5,7 @@ import { HoneyHarvestForm } from '../../../../../../../src/components/HoneyHarve
 import { Screen } from '../../../../../../../src/components/primitives/Screen';
 import { todayIsoDate } from '../../../../../../../src/utils/hiveActionValidation';
 import type { HoneyHarvestInput } from '../../../../../../../src/types/HoneyHarvest';
+import { layout } from '../../../../../../../src/components/layout.styles';
 
 /** Story_017: record a honey harvest on a hive; the server gives it the next lot number. */
 export default function NewHarvestScreen() {
@@ -18,7 +19,7 @@ export default function NewHarvestScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'Honey harvest' }} />
       <Screen padding="lg">
         <HoneyHarvestForm

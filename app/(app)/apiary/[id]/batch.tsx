@@ -18,6 +18,7 @@ import { colors } from '../../../../src/theme/theme';
 import { suggestFollowUp } from '../../../../src/utils/reminderSuggestion';
 import { useReminderStore } from '../../../../src/state/useReminderStore';
 import type { HiveActionInput } from '../../../../src/types/HiveAction';
+import { layout } from '../../../../src/components/layout.styles';
 
 /**
  * Story_011: log one action for several hives of an apiary. All hives start ticked and can be
@@ -88,7 +89,7 @@ export default function BatchActionScreen() {
   const count = selectedIds.length;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'Log for several hives' }} />
       <Screen padding="lg">
         <Stack gap="lg">

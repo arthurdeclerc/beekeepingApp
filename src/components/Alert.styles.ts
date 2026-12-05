@@ -7,6 +7,6 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.dangerBackground,
   },
-  compact: { padding: 12 },
-  outlined: { borderWidth: 2, borderColor: colors.danger },
+  compact: { paddingVertical: spacing.sm + 4, paddingHorizontal: spacing.md },
+  outlined: { borderWidth: 1.5, borderColor: colors.danger },
 });

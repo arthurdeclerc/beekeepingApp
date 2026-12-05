@@ -13,6 +13,7 @@ import { Text } from '../../../../../src/components/primitives/Text';
 import { colors } from '../../../../../src/theme/theme';
 import { canAddHives } from '../../../../../src/utils/apiaryPermissions';
 import type { HiveInput } from '../../../../../src/types/Hive';
+import { layout } from '../../../../../src/components/layout.styles';
 
 export default function NewHiveScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -52,7 +53,7 @@ export default function NewHiveScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'New hive' }} />
       <Screen padding="lg">
         <Stack gap="lg">

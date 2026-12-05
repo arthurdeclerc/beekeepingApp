@@ -7,6 +7,7 @@ import { Screen } from '../../../../../../../src/components/primitives/Screen';
 import { suggestFollowUp } from '../../../../../../../src/utils/reminderSuggestion';
 import { useReminderStore } from '../../../../../../../src/state/useReminderStore';
 import type { HiveActionInput } from '../../../../../../../src/types/HiveAction';
+import { layout } from '../../../../../../../src/components/layout.styles';
 
 /**
  * Story_008/009: add a log entry of any type to a hive. Story_014: after a type with a follow-up
@@ -30,7 +31,7 @@ export default function NewLogEntryScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'New entry' }} />
       <Screen padding="lg">
         <HiveActionForm onSubmit={handleSubmit} />

@@ -15,6 +15,7 @@ import { toActionForm } from '../../../../../../../../src/utils/hiveActionValida
 import { messageForError } from '../../../../../../../../src/utils/errorMessages';
 import { colors } from '../../../../../../../../src/theme/theme';
 import type { HiveActionInput } from '../../../../../../../../src/types/HiveAction';
+import { layout } from '../../../../../../../../src/components/layout.styles';
 
 /**
  * Story_010: correct or delete a log entry. Only offered for entries the user may manage
@@ -72,7 +73,7 @@ export default function EditLogEntryScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: `Edit ${ACTION_TYPE_LABELS[action.type].toLowerCase()}` }} />
       <Screen padding="lg">
         <Stack gap="lg">

@@ -4,6 +4,7 @@ import { useApiaryStore } from '../../../src/state/useApiaryStore';
 import { ApiaryForm } from '../../../src/components/ApiaryForm';
 import { Screen } from '../../../src/components/primitives/Screen';
 import type { ApiaryInput } from '../../../src/types/Apiary';
+import { layout } from '../../../src/components/layout.styles';
 
 export default function NewApiaryScreen() {
   const createApiary = useApiaryStore((state) => state.createApiary);
@@ -14,7 +15,7 @@ export default function NewApiaryScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'New apiary' }} />
       <Screen padding="lg">
         <ApiaryForm submitLabel="Save apiary" onSubmit={handleSubmit} />

@@ -9,7 +9,7 @@ function createApiaryWithHives(apiaryName: string, hiveNames: string[]) {
   hiveNames.forEach((name) => {
     cy.onScreen('[data-testid="add-hive-button"]').click();
     cy.get('[data-testid="hive-name-input"]:visible').type(name);
-    cy.get('[data-testid="hive-save-button"]:visible').click();
+    cy.onScreen('[data-testid="hive-save-button"]').click();
     cy.contains(':visible', name).should('exist');
   });
 }

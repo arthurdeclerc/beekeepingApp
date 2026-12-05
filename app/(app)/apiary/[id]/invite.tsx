@@ -19,6 +19,7 @@ import { messageForError } from '../../../../src/utils/errorMessages';
 import { INVITABLE_ROLES, validateInviteEmail } from '../../../../src/utils/invitationValidation';
 import { colors } from '../../../../src/theme/theme';
 import type { InvitableRole } from '../../../../src/types/Invitation';
+import { layout } from '../../../../src/components/layout.styles';
 
 /**
  * Story_003: the owner invites a beekeeper by email with a role, and sees the pending
@@ -86,7 +87,7 @@ export default function InviteScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'Invite beekeeper' }} />
       <Screen padding="lg">
         <Stack gap="lg">

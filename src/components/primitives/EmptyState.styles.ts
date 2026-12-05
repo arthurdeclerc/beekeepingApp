@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { spacing } from '../../theme/theme';
+import { colors, radius, spacing } from '../../theme/theme';
 
 export const styles = StyleSheet.create({
   base: {
@@ -8,6 +8,10 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.borderStrong,
+    borderRadius: radius.lg,
   },
   action: { marginTop: spacing.sm, alignSelf: 'stretch' },
 });

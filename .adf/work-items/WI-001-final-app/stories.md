@@ -578,9 +578,7 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** walk through login → apiary → hive → log entry → honey on a phone and show the same look everywhere.
 - **Value:** the final `.apk` looks finished and consistent, which matters for the client and the course assessment.
 - **Out of scope:** new screens or navigation, changed texts or flows, app icon and splash screen, dark mode (Story_024), the honey and reminder nice-to-haves.
-- **Resolved:** OQ-026 modern, cleaner design (see Decision); OQ-027 dark mode becomes its own story (Story_024).
-- **Open question (decide before implementation):**
-  - OQ-028: a custom font (needs `expo-font` and a font file), or the system font?
+- **Resolved:** OQ-026 modern, cleaner design (see Decision); OQ-027 dark mode becomes its own story (Story_024); OQ-028 custom fonts (Arthur, 2026-12-05): Bricolage Grotesque Bold for titles and Atkinson Hyperlegible for text, as OFL font files in `assets/fonts`, loaded with the installed `expo-font`. Direction (Arthur, 2026-12-05): "smoke and honey": cool smoke-grey ground, honey only for the main action, ink for selection.
 
 ### Story_024: Dark mode that follows the phone, with an override in Settings
 - **Epic:** G | **Context:** Change Request (CR-002) | **Layers:** State, UI, Test | **Dependencies:** Story_023 (the restyle defines the colour roles that get a dark set)
@@ -619,7 +617,7 @@ Generated 2026-11-28 by `story-writer`.
 
 ## Open questions
 - Story_021: the notification time of day (see the story).
-- Story_023: OQ-028 custom font (see the story). OQ-026 and OQ-027 are resolved.
+- Story_023: all resolved (OQ-026, OQ-027, OQ-028).
 - Story_024: OQ-029 where the appearance choice is remembered (see the story).
 - No other open product questions. All analysis OQs are resolved.
 

@@ -17,6 +17,7 @@ import { Row } from '../../src/components/primitives/Row';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { colors } from '../../src/theme/theme';
+import { layout } from '../../src/components/layout.styles';
 
 export default function ApiariesScreen() {
   const { apiaries, hasLoaded, isLoading, error, loadApiaries } = useApiaryStore();
@@ -37,7 +38,7 @@ export default function ApiariesScreen() {
   const openNewApiary = () => router.push('/apiary/new');
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={layout.fill}>
       <RouterStack.Screen
         options={{
           title: 'My apiaries',
@@ -117,7 +118,7 @@ export default function ApiariesScreen() {
             />
           ))}
 
-          {apiaries.length > 0 && <View style={{ height: 72 }} />}
+          {apiaries.length > 0 && <View style={layout.fabSpacer} />}
         </Stack>
       </Screen>
       <FloatingActionButton label="New apiary" onPress={openNewApiary} testID="new-apiary-button" />

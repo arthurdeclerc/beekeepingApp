@@ -11,6 +11,11 @@ interface TextProps {
   testID?: string;
 }
 
+/**
+ * App text in the house fonts. Bold text at size lg and up is a heading or title (section heading,
+ * card title, button label) and gets the display face; everything else uses the body face.
+ * Story_023: one rule here keeps headings the same on every screen without touching the screens.
+ */
 export function Text({
   children,
   size = 'md',
@@ -25,7 +30,7 @@ export function Text({
       style={[
         styles.base,
         styles[size],
-        styles[weight],
+        weight === 'bold' && size !== 'sm' && size !== 'md' ? styles.display : styles[weight],
         { textAlign: align },
         color !== undefined && { color },
       ]}

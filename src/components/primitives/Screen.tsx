@@ -19,7 +19,7 @@ export function Screen({
 }: ScreenProps) {
   if (!scrollable) {
     return (
-      <View style={[styles.container, styles[padding]]}>
+      <View style={[styles.container, styles.column, styles[padding]]}>
         {children}
       </View>
     );
@@ -28,7 +28,7 @@ export function Screen({
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={[styles.content, styles[padding]]}
+      contentContainerStyle={[styles.content, styles.column, styles[padding]]}
       refreshControl={
         onRefresh === undefined ? undefined : (
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

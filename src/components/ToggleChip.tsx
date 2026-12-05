@@ -25,7 +25,7 @@ export function ToggleChip({ label, isActive, disabled, onPress, role, testID }:
       aria-checked={isActive}
       testID={testID}
     >
-      <Text weight={isActive ? 'bold' : 'medium'} color={isActive ? colors.onPrimary : colors.text}>
+      <Text weight={isActive ? 'bold' : 'medium'} color={isActive ? colors.onSelected : colors.text}>
         {label}
       </Text>
     </Pressable>

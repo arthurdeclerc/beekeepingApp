@@ -680,3 +680,41 @@ No open functional questions: OQ-005, OQ-006, OQ-021 and BR-MOVE-001..004 settle
 - Cypress (hosted DB): new spec 1/1 (own `cypress-move…` accounts, because harvests survive deleting an apiary); full suite 36/37 in one run: `reminders.cy.ts` waited for "Add entry", which the new "Move hive" button pushed below the scroll edge; fixed (`cy.onScreen`) and rerun 3/3, so **37/37**.
 - Advisors: the new `move_hive` and `hive_locations` (our own security definer functions with their own role checks), and INFO `rls_enabled_no_policy` on `hive_moves` (intended: read only through `hive_locations`).
 - Not tested: Android (web only); two moves of the same hive at the same moment (the row lock is in place).
+
+## Story_023: Restyle the whole app with one consistent look
+Branch: `story-023-restyle` (from `main` after PR #32). Date: 2026-12-05.
+
+Decisions (Arthur, 2026-12-05): direction A "smoke and honey" (chosen from two mock-ups), and OQ-028 custom fonts. No migration (styling only).
+
+### Design
+- **Colour:** cool smoke-grey ground (`#ECEEEA`), white surfaces, ink text (`#1D2420`). Honey (`#F2B01E`) is kept for the main action on a screen only (primary button, + button), so "what to tap" stands out at the hive. A chosen chip or apiary is ink with white text: selection never looks like an action. Colours are named by role (`background`, `surface`, `text`, `textMuted`, `primary`, `selected`, `danger`, …) for Story_024's dark set.
+- **Type:** Bricolage Grotesque Bold for screen titles, headings, card titles and button labels; Atkinson Hyperlegible (made for legibility) for all other text. Rule in `Text`: bold at size lg and up is a heading.
+- **Shape:** flat (no shadows); radius follows hierarchy (badge 6, control 10, card 14, chip pill). The + button is a flat honeycomb cell, the one bold shape, matching the logo. An empty state is a dashed outline, like an empty frame.
+- **Layout:** screen content is a centred column of max. 640 px, so a wide web window doesn't stretch buttons and cards.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Theme | `src/theme/theme.ts` | New role-named colours, `fonts`, `fontSize`, `spacing` (xs..xl), `radius` (sm..pill). The only place for colour values. |
+| Fonts | `assets/fonts/*.ttf` + OFL licences, `app/_layout.tsx` | Three static font files (~190 KB) loaded with the installed `expo-font`; the app waits for them (or starts with the system font if loading fails). Status bar `dark` (the app is light-only until Story_024). |
+| Primitives | `Text`, `Card`, `Badge` (+ new `Badge.styles.ts`), `InputField`, `EmptyState`, `Skeleton`, `Screen` | Text families per weight; cards 1 px hairline; badge text colour per variant; fields keep one border width in every state (no layout jump), outline 3:1; field labels the same size as chip-group labels; content column. |
+| Components | `StyledButton`, `ToggleChip`, `ApiarySwitcher` (shares ToggleChip's chip styles), `Alert`, `FloatingActionButton`, `QueenColorDot` (+ `QueenColorDot.styles.ts`) | Primary honey / secondary grey outline; ink selection; hexagon + button (`MaterialCommunityIcons` from the installed `@expo/vector-icons`); queen dot style out of the component. |
+| Screens | `app/**` (16 files), `src/components/layout.styles.ts` (new) | Inline `style={{ flex: 1 }}` / spacer moved to shared `layout.fill` / `layout.fabSpacer` (no `.styles.ts` in `app/`). Header titles in the display face. No texts, flows, role checks or `testID`s changed. |
+| Web | `app/+html.tsx`, `public/manifest.json` | Browser theme colour from the theme / the new background. |
+| Tests | `src/utils/contrast.ts` + `contrast.test.ts` (new), `cypress/e2e/batch.cy.ts`, `cypress/e2e/reminderSuggestion.cy.ts` | WCAG contrast ratio; every text pair of the palette ≥ 4.5:1, field outlines ≥ 3:1 (reused by Story_024 for the dark set). Two specs find the hive Save button with `cy.onScreen` instead of `:visible` (it now sits below the scroll edge); what they assert is unchanged. |
+| Docs | `stories.md`, tracker, README roadmap, `screenshots/story-023/` | OQ-028 and the direction recorded; before/after screenshots at 375 px. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 the same kind of element looks the same on every screen | All styling sits in the primitives and shared components; screens only use them. Visual pass at 375 px over login, register, apiaries, apiary, members, hive, hive edit, new entry (with a field error), batch, reminder, harvest, jar honey, settings. | Passing (manual) |
+| 2 no colour values outside `theme.ts` | `grep` for `#hex` / `rgb(` in `app/` and `src/` (stories, tests and `queenColor.ts` data colours excepted): no hits. No `style={{` left. | Passing |
+| 3 contrast ≥ 4.5:1 (3:1 large) and touch targets ≥ 48 px | `contrast.test.ts` (15 text pairs + field outline); buttons and fields 52 px, chips 48 px (were 40), + button 68 px | Passing |
+| 4 fits 375 px; looks right on a wide window | Visual pass at 375 × 812 and 1280 × 800 (centred 640 px column) | Passing (manual) |
+| 5 nothing behaves differently | `npm test` 152/152 and Cypress 37/37; no assertion changed (two selectors, see Tests) | Passing |
+
+### Verification
+- `npm test`: 152/152 (18 new contrast tests). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): full suite 34/37 in one run: `batch.cy.ts` and `reminderSuggestion.cy.ts` looked for the hive form's Save button with `:visible`, and the taller fields and chips put it below the scroll edge. Switched to `cy.onScreen` (same element, same click, same assertions; as in Story_016) and reran both: 3/3, so **37/37**.
+- Not tested: Android (web only): fonts on the `.apk`, and whether the hexagon glyph sits centred on a real phone. Storybook stories not opened.
+- Deviation: the story lists shadow tokens; the design is flat on purpose, so there are none (`theme.ts` says so). Splash screen and app icon keep the old cream background (out of scope).

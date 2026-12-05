@@ -1,29 +1,31 @@
 import { Platform, StyleSheet } from 'react-native';
-import { colors, radius, spacing, touchTarget } from '../../theme/theme';
+import { colors, fonts, radius, spacing, touchTarget } from '../../theme/theme';
 
 // Web only: hide the browser's default focus ring; the field border shows focus instead.
 // `as object`: react-native-web supports `outlineStyle`, but React Native's style types don't list it.
 export const webNoOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as object) : {};
 
+// The border keeps one width in every state, so focus or an error never shifts the layout.
 export const styles = StyleSheet.create({
-  container: { gap: spacing.sm / 2 },
+  container: { gap: spacing.xs + 2 },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: touchTarget,
+    minHeight: touchTarget + 4,
     borderWidth: 2,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.md - 2,
   },
   fieldMultiline: { alignItems: 'flex-start', minHeight: 110 },
-  fieldFocused: { borderColor: colors.borderFocus, borderWidth: 3 },
-  fieldError: { borderColor: colors.danger, borderWidth: 3 },
+  fieldFocused: { borderColor: colors.borderFocus },
+  fieldError: { borderColor: colors.danger },
   input: {
     flex: 1,
     minHeight: touchTarget,
     fontSize: 16,
+    fontFamily: fonts.body,
     color: colors.text,
   },
   inputMultiline: { minHeight: 100, paddingTop: spacing.sm + 2, textAlignVertical: 'top' },
