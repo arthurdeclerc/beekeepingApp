@@ -798,3 +798,40 @@ The texts, checked against the analysis role table, BR-LOG-003/004, BR-MEMBER-00
 - Visual check of the invite screen in the browser pane.
 - Not tested: Android (web only), and a real screen reader.
 
+## Story_027: Stay logged in on my phone until I log out
+Branch: `story-027-stay-logged-in` (from `main` after PR #36). Date: 2026-12-05. Source: user feedback round 1 (CR-004). No migration.
+
+Input (Arthur, 2026-12-05): users notice it "after a while not using the app".
+
+### Cause
+After a while unused, the access token (1 hour) has expired, so at start-up supabase-js first renews it. When that fails because there is no network yet (phone just woken, no coverage at the hive), supabase-js keeps the session in storage, but reports the start-up session (`INITIAL_SESSION`) as missing. `watchSession` turned that into "logged out", so the app showed the login screen. Users then logged in again, which looks like being logged out. Verified with `session.cy.ts`: it fails on the old `watchSession` (login screen) and passes with the fix.
+
+Also found while looking, and fixed (AC4): the native session storage (`secureStorage.ts`) deleted the old session before writing the new one on every token refresh. If the app stopped in between, or something read the session at that moment, there was no session.
+
+Checked and fine: supabase-js keeps the session on network errors during a refresh and only removes it when the server refuses the refresh token. The app itself only logs out through the logout button.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Session events | `src/services/authService.ts` | `watchSession`: a missing start-up session falls back to the user of the session still stored on the device (`parseStoredUser`); supabase-js renews the token once the network is back. Every other event works as before; `SIGNED_OUT` (own logout, or the server refusing the refresh token) still logs out. A later event wins over a running lookup. |
+| Storage key | `src/services/supabaseClient.ts` | `SESSION_STORAGE_KEY`, the key supabase-js already used by default, written out so `authService` can read it. Same value, so nobody is logged out by the update. |
+| Native storage | `src/services/secureStorage.ts` | Each save writes the chunks under a new generation, then switches the pointer (`<key>.chunks` = `generation:count`), then deletes the old chunks. Operations run one at a time. The old format (pointer = count) is still read and moves to the new format on the next save, so an app update keeps users logged in. |
+| Tests | `src/services/secureStorage.test.ts` (new), `src/services/authService.test.ts`, `cypress/e2e/session.cy.ts` (new) | Interrupted save, read during a save, old format, damaged chunks; stored-user parsing and the start-up fallback; e2e with an expired token and a failing, then working, refresh. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 still logged in the next day (expired token) | `session.cy.ts` (expired stored token, refresh succeeds, apiaries load) | Passing (web) |
+| 2 no logout without network; data loads once online | `session.cy.ts` (refresh fails with a network error: stays on the apiaries screen); `authService.test.ts` (start-up fallback) | Passing (web) |
+| 3 logout still logs out, also after a restart | `session.cy.ts` (logout, reload stays on login); `authService.test.ts` (`SIGNED_OUT` with a stored session) | Passing |
+| 4 killed while saving: still logged in | `secureStorage.test.ts` (interrupted save keeps the previous session; reads during a save never see "no session") | Passing (unit) |
+
+### Verification
+- `npm test`: 191/191 (16 new). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `session.cy.ts` 1/1; on the old `watchSession` it fails on the login screen (checked, then restored); full suite 37/40 in one run: the Metro dev server ran out of memory before the last two specs (`session.cy.ts`, `settings.cy.ts`), which then had no server; after a restart both passed (3/3), so **40/40**.
+- Not tested: Android. To check on the `.apk`: log in, leave the app for more than an hour (or a night), open it in airplane mode (should stay on the apiaries, with "No connection" for the data), then with network (data loads after pulling down or opening a screen).
+
+### Notes
+- While offline at start-up, data screens show their usual connection error; they load again by pulling down or opening a screen once the network is back. No automatic reload was added.
+- `shortcut:` in `secureStorage.ts`: if the app stops right after the pointer switch, the old chunks stay behind (a few KB, unused).
+

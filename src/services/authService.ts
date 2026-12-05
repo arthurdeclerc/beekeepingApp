@@ -1,7 +1,8 @@
 import { AppState } from 'react-native';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './supabaseClient';
+import { sessionStorage } from './secureStorage';
+import { SESSION_STORAGE_KEY, supabase } from './supabaseClient';
 import type { AuthFailureReason, Credentials, RegistrationInput } from '../types/Auth';
 import type { User } from '../types/User';
 
@@ -16,16 +17,48 @@ export class AuthFailure extends Error {
   }
 }
 
+function buildUser(id: string, email: string, metadataName: unknown, token: string): User {
+  return { id, email, name: typeof metadataName === 'string' && metadataName !== '' ? metadataName : email, token };
+}
+
 function toUser(session: Session): User {
   const { user, access_token } = session;
-  const metadataName: unknown = user.user_metadata['name'];
-  const email = user.email ?? '';
-  return {
-    id: user.id,
-    email,
-    name: typeof metadataName === 'string' && metadataName !== '' ? metadataName : email,
-    token: access_token,
-  };
+  return buildUser(user.id, user.email ?? '', user.user_metadata['name'], access_token);
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+/**
+ * Story_027: the user of a session as it is stored on the device (JSON written by supabase-js), or
+ * undefined when nothing usable is stored. A session counts only with a refresh token and a user id:
+ * without a refresh token it can never be renewed. Never throws: a damaged value means "no session".
+ */
+export function parseStoredUser(raw: string | null): User | undefined {
+  if (raw === null) return undefined;
+  let session: unknown;
+  try {
+    session = JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+  if (!isRecord(session) || typeof session.refresh_token !== 'string' || session.refresh_token === '') return undefined;
+  const { user, access_token } = session;
+  if (!isRecord(user) || typeof user.id !== 'string' || user.id === '') return undefined;
+  const metadata = isRecord(user.user_metadata) ? user.user_metadata : {};
+  return buildUser(
+    user.id,
+    typeof user.email === 'string' ? user.email : '',
+    metadata['name'],
+    typeof access_token === 'string' ? access_token : '',
+  );
+}
+
+async function storedUser(): Promise<User | undefined> {
+  try {
+    return parseStoredUser(await sessionStorage.getItem(SESSION_STORAGE_KEY));
+  } catch {
+    return undefined;
+  }
 }
 
 export async function login({ email, password }: Credentials): Promise<User> {
@@ -88,11 +121,29 @@ export async function logout(): Promise<void> {
   if (error !== null) throw new AuthFailure('unknown');
 }
 
-// Fires once with the stored session (or undefined) and again on every login, logout,
-// token refresh and expiry. Returns a cleanup function.
+/**
+ * Fires once with the stored session (or undefined) and again on every login, logout, token refresh
+ * and expiry. Returns a cleanup function.
+ *
+ * Story_027: after a while unused the access token has expired, and supabase-js reports the start-up
+ * session as missing when renewing it fails, e.g. without network at the hive, although the session is
+ * still stored. Then the stored user is used, so the app doesn't drop to the login screen; supabase-js
+ * renews the token once the network is back. Only a real logout (SIGNED_OUT: the user's own, or the
+ * server refusing the refresh token) ends the session.
+ */
 export function watchSession(onChange: (user: User | undefined) => void): () => void {
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+  // A later event wins over a stored-user lookup that is still running.
+  let eventNumber = 0;
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
     // Keep this synchronous: calling Supabase from inside the callback can deadlock.
+    eventNumber += 1;
+    if (event === 'INITIAL_SESSION' && session === null) {
+      const thisEvent = eventNumber;
+      void storedUser().then((user) => {
+        if (thisEvent === eventNumber) onChange(user);
+      });
+      return;
+    }
     onChange(session === null ? undefined : toUser(session));
   });
 

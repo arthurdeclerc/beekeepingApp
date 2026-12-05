@@ -93,6 +93,7 @@ To create your own account, use **Create account** on the login screen with regi
 ## Roadmap
 
 - [x] Log in with email and password (Supabase Auth)
+- [x] Stay logged in until you log out, also when the app opens without network
 - [x] Create an account with a registration code
 - [x] Settings: change your display name
 - [x] Apiaries: create, edit and delete
