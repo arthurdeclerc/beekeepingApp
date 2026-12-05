@@ -59,8 +59,11 @@ describe('Members', () => {
     cy.get('[data-testid="member-Demo Beekeeper"]').should('contain', '(you)').and('contain', 'Owner');
     cy.get('[data-testid^="member-Demo Beekeeper-role-"]').should('not.exist');
     cy.get('[data-testid="member-Cypress Member"]').should('contain', 'Contributor');
+    // Story_028: the explanation shows what the current role may do
+    cy.get('[data-testid="member-Cypress Member-role-explanation"]').should('contain', 'Can add and edit hives');
     cy.get('[data-testid="member-Cypress Member-role-read_only"]').click();
     cy.get('[data-testid="member-Cypress Member"]').should('contain', 'Read-only');
+    cy.get('[data-testid="member-Cypress Member-role-explanation"]').should('contain', "can't change anything");
     cy.visitApp('/');
     cy.get('[data-testid="logout-button"]').click();
 

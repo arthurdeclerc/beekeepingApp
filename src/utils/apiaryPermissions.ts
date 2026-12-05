@@ -1,10 +1,24 @@
 import type { Apiary, ApiaryRole } from '../types/Apiary';
+import type { InvitableRole } from '../types/Invitation';
 
 export const ROLE_LABELS: Record<ApiaryRole, string> = {
   owner: 'Owner',
   administrator: 'Administrator',
   contributor: 'Contributor',
   read_only: 'Read-only',
+};
+
+/**
+ * Story_028 (CR-005): what each role may do, shown under the role choice when inviting or changing a
+ * member's role. Keep in line with the checks below and the RLS policies (analysis role table,
+ * BR-LOG-003/004, BR-MEMBER-001, BR-STOCK-002): the owner trusts this text when giving access.
+ */
+export const ROLE_EXPLANATIONS: Record<InvitableRole, string> = {
+  administrator:
+    "Can do everything a contributor can, and also edit the apiary and change or delete anyone's log entries. Can't invite or manage members.",
+  contributor:
+    'Can add and edit hives, log actions, manage reminders, and harvest and jar honey. Can only change their own log entries.',
+  read_only: "Can view the apiary, its hives, log and reminders, but can't change anything and doesn't see the honey stock.",
 };
 
 // Mirrors the Row Level Security policies in the database; the database is the real gatekeeper.

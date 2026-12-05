@@ -14,7 +14,7 @@ import { Screen } from '../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../src/components/primitives/Stack';
 import { Text } from '../../../../src/components/primitives/Text';
-import { canInvite, ROLE_LABELS } from '../../../../src/utils/apiaryPermissions';
+import { canInvite, ROLE_EXPLANATIONS, ROLE_LABELS } from '../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../src/utils/errorMessages';
 import { INVITABLE_ROLES, validateInviteEmail } from '../../../../src/utils/invitationValidation';
 import { useColors } from '../../../../src/theme/scheme';
@@ -24,6 +24,7 @@ import { layout } from '../../../../src/components/layout.styles';
 /**
  * Story_003: the owner invites a beekeeper by email with a role, and sees the pending
  * invitations of this apiary. Only the owner gets here (BR-MEMBER-001); the server checks it too.
+ * Story_028: the chosen role's explanation sits right below the role choice.
  */
 export default function InviteScreen() {
   const colors = useColors();
@@ -124,6 +125,9 @@ export default function InviteScreen() {
                   />
                 ))}
               </Row>
+              <Text size="sm" color={colors.textMuted} testID="invite-role-explanation">
+                {ROLE_EXPLANATIONS[role]}
+              </Text>
             </Stack>
             {formError !== undefined && (
               <Alert testID="invite-error">

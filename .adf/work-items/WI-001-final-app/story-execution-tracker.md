@@ -24,7 +24,7 @@
 | 20 | Story_016 | Move a hive to another apiary with its history | E Moving hives | Done |
 | 21 | Story_023 | Restyle the whole app with one consistent look | G Look and feel | Done |
 | 22 | Story_024 | Dark mode that follows the phone, with an override in Settings | G Look and feel | Done |
-| 23 | Story_028 | See what a role may do when picking it | B Shared apiaries | ToDo |
+| 23 | Story_028 | See what a role may do when picking it | B Shared apiaries | Done |
 | 24 | Story_027 | Stay logged in on my phone until I log out | A Account & Profile | ToDo |
 | 25 | Story_022 | Remove jars from a jarring (sold, given away, ...) | F Honey | ToDo |
 | 26 | Story_025 | Edit or delete a jarring | F Honey | ToDo |

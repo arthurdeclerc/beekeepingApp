@@ -103,6 +103,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Invite beekeepers to an apiary by email, with a role (owner only)
 - [x] Accept or decline invitations (shown at the top of your apiaries)
 - [x] Members screen for the owner: see members and change their roles
+- [x] An explanation of what each role may do, under the role choice when inviting or changing a role
 - [x] Remove members and cancel invitations (owner)
 - [x] Leave an apiary you were invited to
 - [x] Hive log: dated notes per hive, with author

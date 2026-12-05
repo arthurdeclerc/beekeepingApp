@@ -766,3 +766,35 @@ Decisions (Arthur, 2026-12-05): OQ-029 the choice is remembered **per device** (
 - **`useSyncExternalStore` instead of `useColorScheme`:** on web, react-native-web's `useColorScheme` keeps a copy per component and re-subscribes on every render; components that re-rendered during a switch missed it and kept the old colours (seen on chips and fields). Reading `Appearance.getColorScheme()` through `useSyncExternalStore` can't go stale.
 - **Cypress:** `Cypress.automation(...)` runs when it is called, not in the command queue, so the spec calls it inside `cy.then`; otherwise every emulation of a test happens at once, before the first visit.
 - Splash screen and app icon stay light (out of scope).
+
+## Story_028: See what a role may do when picking it
+Branch: `story-028-role-explanation` (from `main` after PR #35). Date: 2026-12-05. Source: user feedback round 1 (CR-005). No migration (UI only).
+
+Decision (Arthur, 2026-12-05): the explanation shows on the invite screen and on the members screen.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Texts | `src/utils/apiaryPermissions.ts` | `ROLE_EXPLANATIONS` per invitable role, next to `ROLE_LABELS` and the permission checks they describe, so a rule change and its text sit together. |
+| Invite | `app/(app)/apiary/[id]/invite.tsx` | The chosen role's explanation right below the role chips (`invite-role-explanation`). |
+| Members | `app/(app)/apiary/[id]/members.tsx` | Below each member's role picker, the explanation of their current role (`member-<name>-role-explanation`); not for the owner, who has no picker. |
+| Tests | `src/utils/apiaryPermissions.test.ts`, `cypress/e2e/invite.cy.ts`, `cypress/e2e/members.cy.ts` | Every invitable role has its own text; the text follows the chosen role on both screens. |
+
+The texts, checked against the analysis role table, BR-LOG-003/004, BR-MEMBER-001 and BR-STOCK-002:
+- Administrator: everything a contributor can, and also edit the apiary and change or delete anyone's log entries; can't invite or manage members.
+- Contributor: add and edit hives, log actions, manage reminders, harvest and jar honey; only change their own log entries.
+- Read-only: view the apiary, its hives, log and reminders; can't change anything and doesn't see the honey stock.
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 invite: explanation below the choice, changes with the role | `invite.cy.ts` (contributor default, read-only, administrator) | Passing |
+| 2 members: explanation of the selected role per member | `members.cy.ts` (contributor, then read-only after the change) | Passing |
+| 3 readable by screen readers | Plain `Text` right after the radio chips, no icon or colour only | Passing (by construction) |
+
+### Verification
+- `npm test`: 175/175 (1 new). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `invite.cy.ts` + `members.cy.ts` 2/2; full suite **39/39** in one run.
+- Visual check of the invite screen in the browser pane.
+- Not tested: Android (web only), and a real screen reader.
+
