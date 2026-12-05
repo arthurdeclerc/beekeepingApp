@@ -332,7 +332,7 @@ Notation: **Contributor+** = `OWNER`, `ADMINISTRATOR`, `CONTRIBUTOR` of the apia
 | OQ-016 | Single-hive delete? | DEFERRED | Not requested; no such capability today | Arthur |
 | OQ-017 | Exact field formats per action type (free text vs. lists, units) | RESOLVED | Varroa product + dose: free text. Feeding type: list (sugar syrup, fondant, honey, pollen, other) + amount number with unit (L, kg). Super count: whole number 1-5 | Arthur |
 | OQ-018 | Remove a jar size that still has stock? | RESOLVED | Removing a size only hides it for new jarrings; existing stock stays visible | Arthur |
-| OQ-019 | Stock removal: which jarring/lot does it come from (traceability of removed jars)? | RESOLVED | No: removal by size + type + year only | Arthur |
+| OQ-019 | Stock removal: which jarring/lot does it come from (traceability of removed jars)? | SUPERSEDED | Was: by size + type + year only. Now (CR-003, Arthur 2026-12-05): a removal comes from one jarring | Arthur |
 | OQ-020 | Password rules for registration (min. length)? | RESOLVED | Minimum 8 characters | Arthur |
 | OQ-021 | Do open reminders on a hive move along with the hive? | RESOLVED | Yes, open hive reminders move with the hive | Arthur |
 | OQ-022 | Upper limit for default reminder days? | RESOLVED | Default days 1-365 | Arthur |

@@ -10,7 +10,7 @@ Generated 2026-11-28 by `story-writer`.
 **Delivery contexts:**
 - **MVP**: must be in the final `.apk` (deadline 2027-01-03).
 - **Nice-to-have**: built if time allows.
-- **Change Request**: added after the first backlog was written (CR-001: restyle the whole app; CR-002: dark mode; Arthur 2026-12-04).
+- **Change Request**: added after the first backlog was written (CR-001: restyle the whole app; CR-002: dark mode; Arthur 2026-12-04). CR-003 to CR-005: user feedback round 1 (2026-12-05, see `user-feedback.md`).
 
 **Layer tags** (from architecture): `DB` (migration: table, RLS, RPC), `Service`, `State`, `UI`, `Native` (device APIs), `Test`.
 
@@ -521,24 +521,82 @@ Generated 2026-11-28 by `story-writer`.
 
 ## Epic F: Honey (continued)
 
-### Story_022: Remove jars from stock
-- **Epic:** F | **Context:** Nice-to-have | **Layers:** DB, Service, UI | **Dependencies:** Story_020
-- **Description:** As an owner or contributor, I want to remove jars from stock with a reason, so that the inventory matches reality after selling, giving away or breaking jars.
-- **Deliverables:** a "Remove jars" form (size, type, year, count, reason) and the `remove_jars` RPC. Removals are listed in the dashboard.
+### Story_022: Remove jars from a jarring (sold, given away, ...)
+- **Epic:** F | **Context:** Change Request (CR-003, user feedback 2026-12-05; was Nice-to-have) | **Layers:** DB, Service, State, UI, Test | **Dependencies:** Story_020
+- **Description:** As an owner or contributor, I want to take jars out of stock from a specific jarring, one at a time if needed, with a reason, so that the inventory matches reality and I know which harvest each sold or given jar came from.
+- **Deliverables:**
+  - "Remove jars" on a jarring in the Honey screen: jar size (one of the jarring's sizes), count (1 or more), reason.
+  - The `remove_jars` RPC; `stock_removals` gets a `jarring_id` (the shape ADR005 foresaw for a removal per jarring).
+  - Per jarring: the jars left per size, and its removals (reason, who, when).
+  - The stock totals subtract the removals (replaces the `shortcut:` in `stockByOwner`).
 - **Business rules:**
-  - INV-STOCK-001: the count must not exceed the jars in stock.
+  - INV-STOCK-001, per jarring and size: the count must not exceed the jars of that size left in that jarring.
   - Reasons: sold, gift, own use, broken.
-  - OQ-019: no lot choice.
-  - BR-STOCK-001 roles.
+  - OQ-019 superseded (Arthur, 2026-12-05, CR-003): a removal always comes from one jarring, so its lots and hives stay known.
+  - BR-STOCK-001 roles: the owner, or contributor+ of the jarring's source apiaries; read-only never.
 - **Acceptance criteria:**
-  1. Removing 5 of 30 jars as "sold" leaves 25.
-  2. Removing more than the stock is rejected.
-  3. Removals are listed with reason, who and when.
-- **Test scenarios:** happy removal; over stock; role check.
+  1. From a jarring of 30 × 500 g, removing 1 jar as "sold" leaves 29 in that jarring and in the stock totals.
+  2. Removing more than the jars of that size left in that jarring is rejected, also when another jarring of the same type, year and size still has jars.
+  3. The removal is listed on its jarring with reason, who and when.
+  4. A read-only member can't remove jars: no button, and the RPC refuses.
+- **Test scenarios:**
+  - Unit: jars left per size of a jarring; totals with removals.
+  - SQL (rolled back): over stock, roles, two removals at once (row lock, ADR005).
+  - Cypress: remove 1 jar as sold; over stock rejected.
 - **Regression:** Yes.
-- **Traceability:** CAP-012, OQ-012e, OQ-019.
-- **Demo:** sell 5 jars.
-- **Value:** correct stock over time.
+- **Traceability:** CR-003, CAP-012, OQ-012e, OQ-019 (superseded).
+- **Demo:** sell 1 jar of lot 2026-01 and see 29 left.
+- **Value:** correct stock over time, with each sold jar traceable to its harvest.
+
+### Story_025: Edit or delete a jarring
+- **Epic:** F | **Context:** Change Request (CR-003) | **Layers:** DB, Service, State, UI, Test | **Dependencies:** Story_019, Story_022
+- **Description:** As an owner or contributor, I want to edit or delete a jarring I entered wrongly, so that the stock and the kg left on my harvests are right again.
+- **Deliverables:**
+  - From a jarring in the Honey screen: an edit screen (date, jar lines, kg used per source) and a delete with confirmation.
+  - `update_jarring` and `delete_jarring` RPCs, in one transaction with the same row locks as `create_jarring`.
+- **Business rules:**
+  - The same checks as Story_019: kg used ≤ kg left on the harvest (plus what this jarring already used), jar weight ≤ kg used.
+  - A jar line can't go below the jars of that size already removed (Story_022).
+  - Deleting gives all kg back to the source harvests and takes the jars out of the stock. Not allowed while removals exist on the jarring: undo those first (Story_026) (Arthur, 2026-12-05).
+  - BR-STOCK-001: the same roles as for jarring.
+- **Acceptance criteria:**
+  1. Changing 30 × 500 g into 28 × 500 g shows 28 jars in the stock.
+  2. Changing the kg used from 15 to 14 gives 1 kg back to the harvest; using more than is left is rejected, and so are jars weighing more than the kg used.
+  3. Deleting a jarring gives its kg back to its harvests and removes its jars from the stock.
+  4. Deleting a jarring with removals is refused with a message to undo them first; lowering a size below its removed jars is refused.
+  5. A read-only member can't edit or delete a jarring.
+- **Test scenarios:**
+  - Unit: the edit form's validation (reuses the jarring checks).
+  - SQL (rolled back): each rule above, and roles.
+  - Cypress: edit the count; delete and see the kg back on the harvest.
+- **Regression:** Yes.
+- **Traceability:** CR-003, CAP-011, INV-HONEY-004, OQ-023.
+- **Demo:** fix a jarring entered as 30 instead of 28 jars; delete a test jarring.
+- **Value:** a typo no longer leaves the stock wrong.
+- **Open question (decide before implementation):**
+  - OQ-030: can the source harvests of a jarring change when editing? Recommendation: no, only the kg per source; to use other harvests, delete the jarring and jar again. Alternative: add and remove sources in the edit screen.
+
+### Story_026: Edit or undo a jar removal
+- **Epic:** F | **Context:** Change Request (CR-003) | **Layers:** DB, Service, State, UI, Test | **Dependencies:** Story_022
+- **Description:** As an owner or contributor, I want to change or undo a removal I entered wrongly, so that the jars come back in the stock or the reason and count are right.
+- **Deliverables:**
+  - On a removal in a jarring: edit (count, reason) and undo (delete, with confirmation).
+  - `update_jar_removal` and `delete_jar_removal` RPCs.
+- **Business rules:**
+  - INV-STOCK-001: a new count must not exceed the jars left plus this removal's own count.
+  - BR-STOCK-001 roles, as for removing jars.
+- **Acceptance criteria:**
+  1. Undoing a removal of 1 "sold" jar brings the jarring back from 29 to 30, also in the totals.
+  2. Changing a removal from 1 to 3 jars leaves 27; a count above what is left is rejected.
+  3. Changing the reason from "sold" to "gift" shows the new reason.
+  4. A read-only member can't edit or undo a removal.
+- **Test scenarios:**
+  - SQL (rolled back): over stock on edit, roles.
+  - Cypress: undo a removal; edit the count.
+- **Regression:** Yes.
+- **Traceability:** CR-003, INV-STOCK-001.
+- **Demo:** undo a jar marked as sold by mistake.
+- **Value:** mistakes in the stock are easy to fix.
 
 # Change Request
 
@@ -615,10 +673,65 @@ Generated 2026-11-28 by `story-writer`.
 
 ---
 
+## Epic A: Account & Profile (continued)
+
+### Story_027: Stay logged in on my phone until I log out
+- **Epic:** A | **Context:** Change Request (CR-004, user feedback 2026-12-05) | **Layers:** Service, Native, Test | **Dependencies:** none
+- **Description:** As a beekeeper, I want to stay logged in on my phone until I log out myself, so that I don't have to log in again at the hive.
+- **Deliverables:**
+  - Find out why the session is lost on the phone now. Places to look:
+    - the token refresh when the app comes back after a long time;
+    - a refresh without network at the hive;
+    - the chunked SecureStore write in `secureStorage.ts`, which removes the old session before writing the new one;
+    - the Supabase session settings (JWT expiry, refresh token rotation and reuse interval).
+  - Fix the cause in the services layer, not per screen.
+- **Business rules:**
+  - The session has no time limit: only the user's own logout ends it, or the server when the session is really revoked (password change, account deleted) (Arthur, 2026-12-05).
+  - A network error never logs the user out.
+  - The tokens stay in SecureStore; logout still clears them.
+- **Acceptance criteria:**
+  1. After closing the app and opening it again the next day (the access token has expired), the user is still logged in.
+  2. Opening the app without network does not log out; once online, the data loads again.
+  3. Logging out still logs out, also after a restart.
+  4. If the app is killed while the session is being saved, the user is still logged in at the next start.
+- **Test scenarios:**
+  - Unit: the storage adapter keeps a readable session when a save is interrupted.
+  - Manual on the `.apk`: next day, airplane mode, more than an hour in the background.
+  - Cypress: the login and logout specs still pass (web).
+- **Regression:** Yes (login specs) + manual.
+- **Traceability:** CR-004, NFR-SEC-001 (tokens in SecureStore), NFR-USAB-001.
+- **Demo:** open the app the day after, without logging in.
+- **Value:** no login prompt at the hive with gloves on.
+
+## Epic B: Shared apiaries (continued)
+
+### Story_028: See what a role may do when picking it
+- **Epic:** B | **Context:** Change Request (CR-005, user feedback 2026-12-05) | **Layers:** UI, Test | **Dependencies:** Story_003, Story_005
+- **Description:** As an owner, I want to read what a role may do when I pick it, so that I give each beekeeper the right access.
+- **Deliverables:**
+  - One explanation per invitable role (administrator, contributor, read-only), next to `ROLE_LABELS` in `apiaryPermissions.ts`.
+  - Shown right below the role choice on the invite screen, and below each member's role picker on the members screen (Arthur, 2026-12-05).
+- **Business rules:**
+  - The texts match what the roles may really do (the role table in the analysis and the RLS policies): administrator edits the apiary and all log entries; contributor adds hives, logs, reminders and honey, and edits their own log entries; read-only only views.
+- **Acceptance criteria:**
+  1. Picking a role on the invite screen shows its explanation right below the choice; picking another role changes the text.
+  2. On the members screen, each member's role picker shows the explanation of the selected role.
+  3. The explanation is text that screen readers read, not only a colour or icon.
+- **Test scenarios:**
+  - Unit: every invitable role has an explanation.
+  - Cypress: on the invite screen, switching the role changes the explanation.
+- **Regression:** Yes.
+- **Traceability:** CR-005, Story_003, Story_005, BR-MEMBER roles.
+- **Demo:** pick "Read-only" and read that this person can only view.
+- **Value:** fewer wrong roles, fewer questions to the owner.
+
+---
+
 ## Open questions
 - Story_021: the notification time of day (see the story).
 - Story_023: all resolved (OQ-026, OQ-027, OQ-028).
 - Story_024: all resolved (OQ-029 per device).
+- Story_025: OQ-030 whether a jarring's source harvests can change when editing (see the story).
 - No other open product questions. All analysis OQs are resolved.
 
 ## Reviewability notes

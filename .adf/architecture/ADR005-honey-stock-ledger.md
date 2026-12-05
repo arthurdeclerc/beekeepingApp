@@ -24,5 +24,5 @@ Nothing stores a running "stock" number. The stock is always derived from the re
 ## Consequences
 - Always correct and auditable: the history is the stock.
 - Open questions change the shape, not the approach:
-  - OQ-019: removal per jarring/lot would add a `jarring_id` to `stock_removals`.
+  - OQ-019: removal per jarring/lot would add a `jarring_id` to `stock_removals`. Decided by CR-003 (Arthur, 2026-12-05): removals are per jarring, so Story_022 adds `jarring_id`, and INV-STOCK-001 is checked per jarring and size.
   - OQ-024: how the per-apiary filter works for a mixed jarring.

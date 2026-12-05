@@ -24,8 +24,12 @@
 | 20 | Story_016 | Move a hive to another apiary with its history | E Moving hives | Done |
 | 21 | Story_023 | Restyle the whole app with one consistent look | G Look and feel | Done |
 | 22 | Story_024 | Dark mode that follows the phone, with an override in Settings | G Look and feel | Done |
-| 23 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
-| 24 | Story_022 | Remove jars from stock | F Honey | ToDo |
+| 23 | Story_028 | See what a role may do when picking it | B Shared apiaries | ToDo |
+| 24 | Story_027 | Stay logged in on my phone until I log out | A Account & Profile | ToDo |
+| 25 | Story_022 | Remove jars from a jarring (sold, given away, ...) | F Honey | ToDo |
+| 26 | Story_025 | Edit or delete a jarring | F Honey | ToDo |
+| 27 | Story_026 | Edit or undo a jar removal | F Honey | ToDo |
+| 28 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
 
 Order rationale:
 - Account and name first: every other story shows authors.
@@ -34,4 +38,5 @@ Order rationale:
 - The move comes last in the MVP because it carries the log, reminders and harvests along.
 - The restyle (CR-001) comes right after the MVP and before the nice-to-haves, so the final `.apk` gets the new look. Nice-to-haves built later reuse it.
 - Dark mode (CR-002) follows the restyle: it adds a dark set to the colour roles Story_023 defines.
+- User feedback round 1 (CR-003..005, 2026-12-05) comes before the remaining nice-to-have: the role explanation first (small), then staying logged in (affects every phone user), then the honey corrections in dependency order (022 → 025 → 026).
 - Nice-to-have last.
