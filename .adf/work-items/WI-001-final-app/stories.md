@@ -610,15 +610,15 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** turn on dark mode on the phone and the app follows; set Light in Settings and the app stays light.
 - **Value:** comfortable use in low light and respect for the user's phone preference.
 - **Out of scope:** a custom accent colour or other themes, scheduled (time-based) dark mode, dark app icon or splash screen.
-- **Open question (decide before implementation):**
-  - OQ-029: where the override is remembered. Recommendation: per device (like the phone's own setting, no migration). Alternative: per account in the database, so it follows the user to another device.
+- **Resolved:** OQ-029 per device (Arthur, 2026-12-05): the choice is stored with the installed AsyncStorage, no migration.
+- **Decision (Arthur, 2026-12-05):** `expo-system-ui` is added after all (exception to "no new dependency"). On Android, `userInterfaceStyle: automatic` only takes effect with it in the build, and it colours the root view behind the screens, so no white flash shows between screens in dark mode.
 
 ---
 
 ## Open questions
 - Story_021: the notification time of day (see the story).
 - Story_023: all resolved (OQ-026, OQ-027, OQ-028).
-- Story_024: OQ-029 where the appearance choice is remembered (see the story).
+- Story_024: all resolved (OQ-029 per device).
 - No other open product questions. All analysis OQs are resolved.
 
 ## Reviewability notes

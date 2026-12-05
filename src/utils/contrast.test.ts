@@ -1,4 +1,5 @@
-import { colors } from '../theme/theme';
+import { darkColors, lightColors } from '../theme/theme';
+import type { ColorPalette } from '../theme/theme';
 import { contrastRatio } from './contrast';
 
 describe('contrastRatio', () => {
@@ -9,8 +10,12 @@ describe('contrastRatio', () => {
   });
 });
 
-// Story_023 AC3: every text colour the app draws on a background reaches 4.5:1.
-describe('palette contrast', () => {
+// Story_023 AC3 / Story_024 AC5: in both colour sets, every text colour the app draws on a background
+// reaches 4.5:1.
+describe.each([
+  ['light', lightColors],
+  ['dark', darkColors],
+])('%s palette contrast', (_scheme: string, colors: ColorPalette) => {
   const textPairs: [string, string, string][] = [
     ['text on background', colors.text, colors.background],
     ['text on surface', colors.text, colors.surface],

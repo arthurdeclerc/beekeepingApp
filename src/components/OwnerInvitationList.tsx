@@ -5,7 +5,7 @@ import { Row } from './primitives/Row';
 import { Skeleton } from './primitives/Skeleton';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { ROLE_LABELS } from '../utils/apiaryPermissions';
 import type { Invitation } from '../types/Invitation';
 
@@ -18,6 +18,7 @@ interface OwnerInvitationListProps {
 
 /** The owner's view of an apiary's open and declined invitations (Story_003/004/005). */
 export function OwnerInvitationList({ invitations, onCancel }: OwnerInvitationListProps) {
+  const colors = useColors();
   return (
     <Stack gap="sm">
       <Text size="lg" weight="bold">Invitations</Text>

@@ -4,9 +4,9 @@ import { InputField } from './primitives/InputField';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { StyledButton } from './StyledButton';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
-import { styles } from './ApiaryForm.styles';
+import { useStyles } from './ApiaryForm.styles';
 import type { ApiaryInput } from '../types/Apiary';
 
 // Same limits as the check constraints in the database.
@@ -21,6 +21,8 @@ interface ApiaryFormProps {
 }
 
 export function ApiaryForm({ initialValues, submitLabel, onSubmit }: ApiaryFormProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const [name, setName] = useState(initialValues?.name ?? '');
   const [address, setAddress] = useState(initialValues?.address ?? '');
   const [notes, setNotes] = useState(initialValues?.notes ?? '');

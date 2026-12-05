@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated } from 'react-native';
-import { styles } from './Skeleton.styles';
+import { useStyles } from './Skeleton.styles';
 
 interface SkeletonProps {
   width?: number | `${number}%`;
@@ -9,6 +9,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ width = '100%', height = 16, borderRadius = 4 }: SkeletonProps) {
+  const styles = useStyles();
   const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {

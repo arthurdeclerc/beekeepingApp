@@ -6,7 +6,7 @@ import { InputField } from './primitives/InputField';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
 import { validateJarSize } from '../utils/jarSizeValidation';
 
@@ -22,6 +22,7 @@ interface JarSizeListProps {
  * again, and existing stock keeps its grams (OQ-018). One change at a time (isBusy).
  */
 export function JarSizeList({ sizes, onAdd, onRemove }: JarSizeListProps) {
+  const colors = useColors();
   const [text, setText] = useState('');
   const [fieldError, setFieldError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | undefined>(undefined);

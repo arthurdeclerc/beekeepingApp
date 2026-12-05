@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 import type { ComponentProps } from 'react';
 import { Icon } from './primitives/Icon';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { styles } from './IconButton.styles';
 
 interface IconButtonProps {
@@ -12,6 +12,7 @@ interface IconButtonProps {
 }
 
 export function IconButton({ icon, label, onPress, testID }: IconButtonProps) {
+  const colors = useColors();
   return (
     <Pressable
       onPress={onPress}

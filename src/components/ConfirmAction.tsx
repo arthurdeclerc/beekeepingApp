@@ -3,7 +3,7 @@ import { Alert } from './Alert';
 import { StyledButton } from './StyledButton';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
 
 interface ConfirmActionProps {
@@ -21,6 +21,7 @@ interface ConfirmActionProps {
  * Test ids: `<testID>` opens, `<testID>-confirm` confirms, `<testID>-keep` closes.
  */
 export function ConfirmAction({ label, question, detail, confirmLabel, onConfirm, testID }: ConfirmActionProps) {
+  const colors = useColors();
   const [isOpen, setIsOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);

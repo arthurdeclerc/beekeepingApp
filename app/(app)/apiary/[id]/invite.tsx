@@ -17,7 +17,7 @@ import { Text } from '../../../../src/components/primitives/Text';
 import { canInvite, ROLE_LABELS } from '../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../src/utils/errorMessages';
 import { INVITABLE_ROLES, validateInviteEmail } from '../../../../src/utils/invitationValidation';
-import { colors } from '../../../../src/theme/theme';
+import { useColors } from '../../../../src/theme/scheme';
 import type { InvitableRole } from '../../../../src/types/Invitation';
 import { layout } from '../../../../src/components/layout.styles';
 
@@ -26,6 +26,7 @@ import { layout } from '../../../../src/components/layout.styles';
  * invitations of this apiary. Only the owner gets here (BR-MEMBER-001); the server checks it too.
  */
 export default function InviteScreen() {
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const pending = useInvitationStore((state) => (id === undefined ? undefined : state.pendingByApiary[id]));

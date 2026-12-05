@@ -6,7 +6,7 @@ import { ToggleChip } from './ToggleChip';
 import { InputField } from './primitives/InputField';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
 import {
   ACTION_TYPES,
@@ -50,6 +50,7 @@ export function HiveActionForm({
   isSubmitDisabled = false,
   onSubmit,
 }: HiveActionFormProps) {
+  const colors = useColors();
   const [form, setForm] = useState<ActionForm>(initialValues ?? emptyActionForm(todayIsoDate()));
   const [errors, setErrors] = useState<ActionFormErrors>({});
   const [formError, setFormError] = useState<string | undefined>(undefined);

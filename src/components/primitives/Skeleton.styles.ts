@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../../theme/theme';
+import { themedStyles } from '../../theme/scheme';
 
-export const styles = StyleSheet.create({
-  base: { backgroundColor: colors.skeleton },
-});
+export const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    base: { backgroundColor: colors.skeleton },
+  }),
+);

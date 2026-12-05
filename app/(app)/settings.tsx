@@ -7,6 +7,7 @@ import { useJarSizeStore } from '../../src/state/useJarSizeStore';
 import { Alert } from '../../src/components/Alert';
 import { ReminderDefaultsForm } from '../../src/components/ReminderDefaultsForm';
 import { JarSizeList } from '../../src/components/JarSizeList';
+import { AppearanceSetting } from '../../src/components/AppearanceSetting';
 import { Divider } from '../../src/components/primitives/Divider';
 import { StyledButton } from '../../src/components/StyledButton';
 import { InputField } from '../../src/components/primitives/InputField';
@@ -17,15 +18,17 @@ import { Text } from '../../src/components/primitives/Text';
 import { nameOrEmail } from '../../src/utils/displayName';
 import { messageForError } from '../../src/utils/errorMessages';
 import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from '../../src/utils/registrationValidation';
-import { colors } from '../../src/theme/theme';
+import { useColors } from '../../src/theme/scheme';
 import { layout } from '../../src/components/layout.styles';
 
 /**
  * Story_002: set or change the display name others see as author (DEC-005).
  * Story_015: the user's follow-up days per action type.
  * Story_018: the user's jar sizes.
+ * Story_024: Appearance (System / Light / Dark), remembered on this device.
  */
 export default function SettingsScreen() {
+  const colors = useColors();
   const { user, displayName, loadDisplayName, saveDisplayName } = useAuthStore();
   const { defaults, loadDefaults, saveDefaults } = useReminderStore();
   const { sizes, loadSizes, addSize, removeSize } = useJarSizeStore();
@@ -112,6 +115,8 @@ export default function SettingsScreen() {
             <ReminderDefaultsForm initialValues={defaults} onSubmit={saveDefaults} />
             <Divider />
             <JarSizeList sizes={sizes} onAdd={addSize} onRemove={removeSize} />
+            <Divider />
+            <AppearanceSetting />
           </Stack>
         )}
       </Screen>

@@ -6,7 +6,7 @@ import { InputField } from './primitives/InputField';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { ServiceError } from '../services/serviceError';
 import { messageForError } from '../utils/errorMessages';
 import { HONEY_TYPES, HONEY_TYPE_LABELS, validateHarvestForm } from '../utils/honeyHarvestValidation';
@@ -29,6 +29,7 @@ interface HoneyHarvestFormProps {
  * Story_019: a harvest in jars keeps its honey type and year, and kg can't go below the kg used.
  */
 export function HoneyHarvestForm({ initialValues, isEditing, submitLabel, onSubmit, kgUsed = 0 }: HoneyHarvestFormProps) {
+  const colors = useColors();
   const jarred = kgUsed > 0 ? { kgUsed, year: initialValues.harvestDate.slice(0, 4) } : undefined;
   const [form, setForm] = useState<HarvestForm>(initialValues);
   const [errors, setErrors] = useState<HarvestFormErrors>({});

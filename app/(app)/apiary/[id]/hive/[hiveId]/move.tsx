@@ -15,7 +15,7 @@ import { Text } from '../../../../../../src/components/primitives/Text';
 import { ServiceError } from '../../../../../../src/services/serviceError';
 import { canAddHives, moveTargets } from '../../../../../../src/utils/apiaryPermissions';
 import { messageForError } from '../../../../../../src/utils/errorMessages';
-import { colors } from '../../../../../../src/theme/theme';
+import { useColors } from '../../../../../../src/theme/scheme';
 
 /**
  * Story_016: move a hive to another apiary where the user is contributor+ (BR-MOVE-001). The log,
@@ -23,6 +23,7 @@ import { colors } from '../../../../../../src/theme/theme';
  * target already uses, shown as "Rename the hive first" (BR-MOVE-002, AC3).
  */
 export default function MoveHiveScreen() {
+  const colors = useColors();
   const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
   const { apiaries, hasLoaded, loadApiaries } = useApiaryStore();
   const hives = useHiveStore((state) => (id === undefined ? undefined : state.hivesByApiary[id]));

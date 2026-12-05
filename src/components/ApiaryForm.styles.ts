@@ -1,10 +1,13 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius } from '../theme/theme';
+import { radius } from '../theme/theme';
+import { themedStyles } from '../theme/scheme';
 
-export const styles = StyleSheet.create({
-  formError: {
-    padding: 12,
-    borderRadius: radius.md,
-    backgroundColor: colors.dangerBackground,
-  },
-});
+export const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    formError: {
+      padding: 12,
+      borderRadius: radius.md,
+      backgroundColor: colors.dangerBackground,
+    },
+  }),
+);

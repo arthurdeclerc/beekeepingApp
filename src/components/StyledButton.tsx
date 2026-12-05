@@ -1,8 +1,8 @@
 import { Pressable } from 'react-native';
 import { Spinner } from './primitives/Spinner';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
-import { styles } from './StyledButton.styles';
+import { useColors } from '../theme/scheme';
+import { useStyles } from './StyledButton.styles';
 
 interface StyledButtonProps {
   label: string;
@@ -22,6 +22,8 @@ export function StyledButton({
   disabled = false,
   testID,
 }: StyledButtonProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const textColor = variant === 'primary' ? colors.onPrimary : colors.text;
 
   return (

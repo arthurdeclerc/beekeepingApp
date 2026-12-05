@@ -1,8 +1,8 @@
 import { Pressable, ScrollView } from 'react-native';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { styles } from './ApiarySwitcher.styles';
-import { styles as chipStyles } from './ToggleChip.styles';
+import { useStyles as useChipStyles } from './ToggleChip.styles';
 import type { Apiary } from '../types/Apiary';
 
 interface ApiarySwitcherProps {
@@ -13,6 +13,8 @@ interface ApiarySwitcherProps {
 
 // Switch between apiaries with a single tap.
 export function ApiarySwitcher({ apiaries, activeId, onSelect }: ApiarySwitcherProps) {
+  const colors = useColors();
+  const chipStyles = useChipStyles();
   return (
     <ScrollView
       horizontal

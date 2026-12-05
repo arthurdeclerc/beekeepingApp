@@ -16,10 +16,11 @@ import { Skeleton } from '../../src/components/primitives/Skeleton';
 import { Row } from '../../src/components/primitives/Row';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
-import { colors } from '../../src/theme/theme';
+import { useColors } from '../../src/theme/scheme';
 import { layout } from '../../src/components/layout.styles';
 
 export default function ApiariesScreen() {
+  const colors = useColors();
   const { apiaries, hasLoaded, isLoading, error, loadApiaries } = useApiaryStore();
   const logout = useAuthStore((state) => state.logout);
   const { myInvitations, loadMine, accept, decline } = useInvitationStore();

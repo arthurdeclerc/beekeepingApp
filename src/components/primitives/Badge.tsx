@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Text } from './Text';
-import { styles, textColors } from './Badge.styles';
+import { useStyles } from './Badge.styles';
 
 interface BadgeProps {
   label: string;
@@ -8,8 +8,9 @@ interface BadgeProps {
 }
 
 export function Badge({ label, variant = 'default' }: BadgeProps) {
+  const { sheet, textColors } = useStyles();
   return (
-    <View style={[styles.base, styles[variant]]}>
+    <View style={[sheet.base, sheet[variant]]}>
       <Text size="sm" weight="medium" color={textColors[variant]}>{label}</Text>
     </View>
   );

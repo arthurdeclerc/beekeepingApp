@@ -16,7 +16,7 @@ import { StyledButton } from '../src/components/StyledButton';
 import { Screen } from '../src/components/primitives/Screen';
 import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
-import { colors } from '../src/theme/theme';
+import { useColors } from '../src/theme/scheme';
 import { layout } from '../src/components/layout.styles';
 
 /** Screen text per sign-up failure (Story_001, AF-ACCOUNT-001: never confirm that an email exists). */
@@ -42,6 +42,7 @@ function errorMessageFor(error: unknown): string {
 
 /** Story_001: create an account with email, password, display name and registration code. */
 export default function RegisterScreen() {
+  const colors = useColors();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

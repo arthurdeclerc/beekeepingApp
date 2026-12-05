@@ -13,7 +13,7 @@ import { Screen } from '../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../src/components/primitives/Stack';
 import { Text } from '../../../src/components/primitives/Text';
-import { colors } from '../../../src/theme/theme';
+import { useColors } from '../../../src/theme/scheme';
 import { messageForError } from '../../../src/utils/errorMessages';
 import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
 import { apiaryFilterOptions, filterByApiary, isMixed, stockByOwner } from '../../../src/utils/honeyInventory';
@@ -28,6 +28,7 @@ function sourceLabel(source: JarringSource): string {
 
 /** One jarring with its jars, lots and hives (AC4); "mixed" when it took honey from several apiaries. */
 function JarringCard({ jarring }: { jarring: Jarring }) {
+  const colors = useColors();
   return (
     <Card testID={`jarring-card-${jarring.id}`}>
       <Stack gap="sm">
@@ -56,6 +57,7 @@ function JarringCard({ jarring }: { jarring: Jarring }) {
  * decided by honey_inventory (BR-STOCK-002). "Jar honey" opens the Story_019 screen.
  */
 export default function HoneyScreen() {
+  const colors = useColors();
   const userId = useAuthStore((state) => state.user?.id);
   const { inventory, loadInventory } = useJarringStore();
   const [apiary, setApiary] = useState<string | undefined>(undefined);

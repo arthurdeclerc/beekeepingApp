@@ -13,7 +13,7 @@ import { Text } from '../../../../../../../../src/components/primitives/Text';
 import { ACTION_TYPE_LABELS } from '../../../../../../../../src/utils/hiveActionLabels';
 import { toActionForm } from '../../../../../../../../src/utils/hiveActionValidation';
 import { messageForError } from '../../../../../../../../src/utils/errorMessages';
-import { colors } from '../../../../../../../../src/theme/theme';
+import { useColors } from '../../../../../../../../src/theme/scheme';
 import type { HiveActionInput } from '../../../../../../../../src/types/HiveAction';
 import { layout } from '../../../../../../../../src/components/layout.styles';
 
@@ -22,6 +22,7 @@ import { layout } from '../../../../../../../../src/components/layout.styles';
  * (author with contributor rights, or owner/administrator); the database enforces it too.
  */
 export default function EditLogEntryScreen() {
+  const colors = useColors();
   const { hiveId, actionId } = useLocalSearchParams<{ id: string; hiveId: string; actionId: string }>();
   const log = useHiveActionStore((state) => (hiveId === undefined ? undefined : state.logByHive[hiveId]));
   const { loadLog, updateAction, deleteAction } = useHiveActionStore();

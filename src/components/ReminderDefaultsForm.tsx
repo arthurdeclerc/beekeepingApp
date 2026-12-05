@@ -4,7 +4,7 @@ import { StyledButton } from './StyledButton';
 import { InputField } from './primitives/InputField';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
 import { FOLLOW_UP_TYPES, validateFollowUpDays } from '../utils/reminderSuggestion';
 import type { FollowUpType, ReminderDefaults } from '../types/Reminder';
@@ -25,6 +25,7 @@ interface ReminderDefaultsFormProps {
  * (Story_014). Whole numbers 1-365 (validateFollowUpDays); one save for all three.
  */
 export function ReminderDefaultsForm({ initialValues, onSubmit }: ReminderDefaultsFormProps) {
+  const colors = useColors();
   const [texts, setTexts] = useState<Record<FollowUpType, string>>({
     varroa_treatment: String(initialValues.varroa_treatment),
     feeding: String(initialValues.feeding),

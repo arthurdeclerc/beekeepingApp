@@ -4,7 +4,7 @@ import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
-import { colors } from '../theme/theme';
+import { useColors } from '../theme/scheme';
 import { ROLE_LABELS } from '../utils/apiaryPermissions';
 import { messageForError } from '../utils/errorMessages';
 import type { MyInvitation } from '../types/Invitation';
@@ -17,6 +17,7 @@ interface InvitationCardProps {
 
 /** One invitation for the signed-in user with Accept / Decline (Story_004, CAP-003). */
 export function InvitationCard({ invitation, onAccept, onDecline }: InvitationCardProps) {
+  const colors = useColors();
   const [busy, setBusy] = useState<'accept' | 'decline' | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
 

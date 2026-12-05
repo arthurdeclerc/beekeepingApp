@@ -1,4 +1,5 @@
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
+import { useStyles } from './Divider.styles';
 
 interface DividerProps {
   orientation?: 'horizontal' | 'vertical';
@@ -6,6 +7,7 @@ interface DividerProps {
 }
 
 export function Divider({ orientation = 'horizontal', spacing = 'none' }: DividerProps) {
+  const styles = useStyles();
   return (
     <View
       style={[
@@ -16,13 +18,3 @@ export function Divider({ orientation = 'horizontal', spacing = 'none' }: Divide
     />
   );
 }
-
-const styles = StyleSheet.create({
-  base: {},
-  horizontal: { height: 1, width: '100%' },
-  vertical: { width: 1, height: '100%' },
-  spacing_none: {},
-  spacing_sm: {},
-  spacing_md: {},
-  spacing_lg: {},
-});

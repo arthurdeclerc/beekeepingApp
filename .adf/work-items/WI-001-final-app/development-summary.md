@@ -718,3 +718,50 @@ Decisions (Arthur, 2026-12-05): direction A "smoke and honey" (chosen from two m
 - Cypress (hosted DB): full suite 34/37 in one run: `batch.cy.ts` and `reminderSuggestion.cy.ts` looked for the hive form's Save button with `:visible`, and the taller fields and chips put it below the scroll edge. Switched to `cy.onScreen` (same element, same click, same assertions; as in Story_016) and reran both: 3/3, so **37/37**.
 - Not tested: Android (web only): fonts on the `.apk`, and whether the hexagon glyph sits centred on a real phone. Storybook stories not opened.
 - Deviation: the story lists shadow tokens; the design is flat on purpose, so there are none (`theme.ts` says so). Splash screen and app icon keep the old cream background (out of scope).
+
+## Story_024: Dark mode that follows the phone, with an override in Settings
+Branch: `story-024-dark-mode` (from `main` after PR #33). Date: 2026-12-05.
+
+Decisions (Arthur, 2026-12-05): OQ-029 the choice is remembered **per device** (AsyncStorage, no migration); `expo-system-ui` is added (see Deviations). No migration.
+
+### Design
+- **Dark set:** the same roles as the light set, on a smoke-green near-black ground (`#171D1A`) with slightly lighter surfaces (`#212824`), so cards still lift without shadows. Honey stays the same honey (`#F2B01E`, ink text on it), so the main action looks the same in both sets. Selection flips to light ink with dark text. Badges and success/danger use dark tinted grounds with light text.
+- **How a component gets its colours:** `themedStyles((colors) => StyleSheet.create({...}))` in the `*.styles.ts` builds the light and the dark sheet once, at import, and returns a `useStyles()` hook that picks the active one. Components that pass a colour as a prop use `useColors()`. Switching costs nothing; no sheet is made per render.
+- **Active scheme:** `resolveScheme(preference, systemScheme)` (pure, unit-tested): Light or Dark wins; System follows the phone, and anything other than `dark` counts as light.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Theme | `src/theme/theme.ts` | `colors` split into `lightColors` and `darkColors` (type `ColorPalette`, same role names). |
+| Scheme | `src/theme/scheme.ts` (new) | `useActiveScheme`, `useColors`, `themedStyles`. Reads the system setting with `useSyncExternalStore` on RN `Appearance` (see Notes). |
+| Choice | `src/types/Appearance.ts`, `src/utils/appearance.ts` (+ test), `src/services/appearanceStorage.ts`, `src/state/useAppearanceStore.ts` (all new) | `system` / `light` / `dark`; parsed from storage (unknown → System); stored under `hivemind.appearance`; reading never throws (falls back to System). |
+| Settings | `src/components/AppearanceSetting.tsx` (+ `.styles.ts`), `app/(app)/settings.tsx` | "Appearance" with three radio chips (`appearance-system/light/dark`); applies at once; a failed save shows an error, the switch itself still happens. |
+| Root | `app/_layout.tsx` | Loads the choice before the first screen (no flash in the wrong colours); status bar icons follow the set; `expo-system-ui` sets the root background. |
+| Styles | All `*.styles.ts` with colours (Alert, ApiaryForm, HiveForm, StyledButton, ToggleChip, Badge, Card, EmptyState, InputField, Screen, Skeleton, Text, QueenColorDot) | Converted to `themedStyles`. `Badge.styles.ts` returns the sheet and the text colours; `dotStyle` takes the palette. |
+| Components and screens | ~40 files in `src/components` and `app/**` | `colors.x` props now come from `useColors()`. Navigation header colours too. No texts, flows or `testID`s changed. |
+| Divider | `src/components/primitives/Divider.tsx` + `Divider.styles.ts` (new) | Had no colour, so it was invisible; now a hairline in `border`. |
+| Logo | `assets/logo-dark.png` (new), `src/components/Logo.tsx` | The logo's dark lettering was unreadable on the dark ground; a copy with light lettering is used in dark. |
+| Web | `app/+html.tsx` | Page background and browser theme colour follow `prefers-color-scheme` before the app loads. |
+| Dependency | `package.json` | `expo-system-ui ~4.0.9` (`npx expo install`). |
+| Tests | `src/utils/appearance.test.ts` (new), `src/utils/contrast.test.ts`, `cypress/e2e/appearance.cy.ts` (new) | Choice logic; the contrast rules now run for both sets; e2e for override, persistence and System. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 System + dark phone → dark; follows a switch without a restart | `appearance.cy.ts` "System is the default…" (emulated `prefers-color-scheme` dark, then light while the page stays open); `resolveScheme` unit tests | Passing (web) |
+| 2 dark phone + Light → light, also after a restart | `appearance.cy.ts` "Dark and Light override…" (reload with the system on dark) | Passing (web) |
+| 3 light phone + Dark → dark, also after a restart | `appearance.cy.ts` "Dark and Light override…" | Passing (web) |
+| 4 System again → follows the phone | `appearance.cy.ts` "System is the default…" (Light, then System on a dark system) | Passing (web) |
+| 5 dark: text ≥ 4.5:1, no light-only element | `contrast.test.ts` over the dark set (15 text pairs + field outline ≥ 3:1); visual pass in dark at 375 px over login, apiaries, apiary, members, hive, hive edit, batch, honey, jar honey, settings | Passing |
+
+### Verification
+- `npm test`: 174/174 (22 new: choice logic and the dark contrast set). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `appearance.cy.ts` 2/2; full suite **39/39** in one run.
+- Browser pane: with System, switching the emulated scheme dark ↔ light while on Settings repaints chips, fields and text without a reload.
+- Not tested: Android (web only): the status bar icons, `expo-system-ui` and the phone's own dark-mode switch need a manual check on the `.apk`.
+
+### Notes and deviations
+- **New dependency `expo-system-ui`** (Arthur, 2026-12-05), against the story's "no new dependency": without it Android ignores `userInterfaceStyle` in a build, and the root view behind the screens stays white.
+- **`useSyncExternalStore` instead of `useColorScheme`:** on web, react-native-web's `useColorScheme` keeps a copy per component and re-subscribes on every render; components that re-rendered during a switch missed it and kept the old colours (seen on chips and fields). Reading `Appearance.getColorScheme()` through `useSyncExternalStore` can't go stale.
+- **Cypress:** `Cypress.automation(...)` runs when it is called, not in the command queue, so the spec calls it inside `cy.then`; otherwise every emulation of a test happens at once, before the first visit.
+- Splash screen and app icon stay light (out of scope).

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Text } from './Text';
-import { colors } from '../../theme/theme';
-import { styles } from './EmptyState.styles';
+import { useColors } from '../../theme/scheme';
+import { useStyles } from './EmptyState.styles';
 
 interface EmptyStateProps {
   title: string;
@@ -11,6 +11,8 @@ interface EmptyStateProps {
 
 // Story_023: a dashed outline, like an empty frame waiting to be filled.
 export function EmptyState({ title, description, action }: EmptyStateProps) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.base}>
       <Text size="lg" weight="bold" align="center">{title}</Text>

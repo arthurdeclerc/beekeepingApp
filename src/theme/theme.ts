@@ -6,11 +6,12 @@
  * so the eye finds "what to tap" first. A chosen item (chip, switcher) is shown in ink, not honey, so
  * selection never looks like an action.
  *
- * Colours are named by role, not by hue, so Story_024 can add a dark set with the same names.
+ * Colours are named by role, not by hue; Story_024 adds a dark set with the same names (`darkColors`).
+ * Components get the active set from `useColors()` / `themedStyles()` in `src/theme/scheme.ts`.
  * This file is the only place for colour values (data colours such as queen marking colours excepted).
  * Contrast of every text pair is checked in `src/utils/contrast.test.ts`.
  */
-export const colors = {
+export const lightColors = {
   background: '#ECEEEA', // smoke
   surface: '#FFFFFF',
   surfacePressed: '#E2E5E0',
@@ -33,6 +34,37 @@ export const colors = {
   dangerBackground: '#FBE9E7',
   skeleton: '#DADFD8',
 } as const;
+
+/** The colour roles every palette fills in. */
+export type ColorPalette = Record<keyof typeof lightColors, string>;
+
+/**
+ * Story_024 (CR-002): "smoke at night". The same roles as the light set on a deep smoke-green ground
+ * (not black), so honey still reads as the only warm colour. Selection flips to light ink.
+ */
+export const darkColors: ColorPalette = {
+  background: '#171D1A',
+  surface: '#212824',
+  surfacePressed: '#2B332E',
+  text: '#E8ECE6',
+  textMuted: '#A2ACA5',
+  border: '#343D37',
+  borderStrong: '#7F8981',
+  borderFocus: '#E8ECE6',
+  primary: '#F2B01E',
+  primaryPressed: '#D99A0B',
+  onPrimary: '#1D2420',
+  selected: '#E8ECE6',
+  onSelected: '#171D1A',
+  neutralBackground: '#2F3832',
+  honeyBackground: '#3D3016',
+  onHoney: '#F5C75A',
+  successBackground: '#1F3322',
+  onSuccess: '#9FD4A3',
+  danger: '#F2867D',
+  dangerBackground: '#3A1F1D',
+  skeleton: '#2B332E',
+};
 
 /** Font family names as loaded by `useFonts` in `app/_layout.tsx` (files in `assets/fonts`). */
 export const fonts = {
