@@ -31,14 +31,17 @@ function JarringCard({ jarring }: { jarring: Jarring }) {
   const colors = useColors();
   return (
     <Card testID={`jarring-card-${jarring.id}`}>
-      <Stack gap="sm">
-        <Row justify="space-between">
-          <Text weight="bold">
-            {jarring.jarringDate} · {HONEY_TYPE_LABELS[jarring.honeyType]} {jarring.harvestYear}
-          </Text>
-          {isMixed(jarring) && <Badge label="mixed" variant="warning" />}
+      <Stack gap="sm" padding="md">
+        <Row gap="sm" justify="space-between">
+          <Row gap="sm">
+            <Text weight="bold">
+              {HONEY_TYPE_LABELS[jarring.honeyType]} {jarring.harvestYear}
+            </Text>
+            {isMixed(jarring) && <Badge label="mixed" variant="warning" />}
+          </Row>
+          <Text size="sm" color={colors.textMuted}>{jarring.jarringDate}</Text>
         </Row>
-        <Text>{jarring.lines.map((line) => `${line.count} × ${line.grams} g`).join(', ')}</Text>
+        <Text weight="medium">{jarring.lines.map((line) => `${line.count} × ${line.grams} g`).join(', ')}</Text>
         {jarring.sources.map((source) => (
           <Text key={source.lotNumber} size="sm" color={colors.textMuted}>
             {sourceLabel(source)}

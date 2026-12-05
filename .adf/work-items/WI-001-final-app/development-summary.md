@@ -740,6 +740,7 @@ Decisions (Arthur, 2026-12-05): OQ-029 the choice is remembered **per device** (
 | Styles | All `*.styles.ts` with colours (Alert, ApiaryForm, HiveForm, StyledButton, ToggleChip, Badge, Card, EmptyState, InputField, Screen, Skeleton, Text, QueenColorDot) | Converted to `themedStyles`. `Badge.styles.ts` returns the sheet and the text colours; `dotStyle` takes the palette. |
 | Components and screens | ~40 files in `src/components` and `app/**` | `colors.x` props now come from `useColors()`. Navigation header colours too. No texts, flows or `testID`s changed. |
 | Divider | `src/components/primitives/Divider.tsx` + `Divider.styles.ts` (new) | Had no colour, so it was invisible; now a hairline in `border`. |
+| Honey | `app/(app)/honey/index.tsx` | The jarring card had no inner padding (text against the edge, seen by Arthur). Now padded like every other card, with the honey type as title and the date small on the right, as on the harvest card. |
 | Logo | `assets/logo-dark.png` (new), `src/components/Logo.tsx` | The logo's dark lettering was unreadable on the dark ground; a copy with light lettering is used in dark. |
 | Web | `app/+html.tsx` | Page background and browser theme colour follow `prefers-color-scheme` before the app loads. |
 | Dependency | `package.json` | `expo-system-ui ~4.0.9` (`npx expo install`). |
