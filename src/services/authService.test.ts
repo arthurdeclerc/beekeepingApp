@@ -1,7 +1,15 @@
-import { signUpFailureReason } from './authService';
+import { parseStoredUser, signUpFailureReason, watchSession } from './authService';
+import { sessionStorage } from './secureStorage';
+import { supabase } from './supabaseClient';
 
-// The real client is not needed to test the error mapping.
-jest.mock('./supabaseClient', () => ({ supabase: {} }));
+// The real client is not needed: only the auth events are faked.
+jest.mock('./supabaseClient', () => ({
+  SESSION_STORAGE_KEY: 'sb-test-auth-token',
+  supabase: {
+    auth: { onAuthStateChange: jest.fn(), startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn() },
+  },
+}));
+jest.mock('./secureStorage', () => ({ sessionStorage: { getItem: jest.fn() } }));
 
 // Story_001: map Supabase sign-up errors to reasons the screen can explain (AF-ACCOUNT-001).
 describe('signUpFailureReason', () => {
@@ -32,3 +40,93 @@ describe('signUpFailureReason', () => {
     expect(signUpFailureReason({ message: 'something else' })).toBe('unknown');
   });
 });
+
+const storedSession = JSON.stringify({
+  access_token: 'expired-token',
+  refresh_token: 'refresh-token',
+  expires_at: 1,
+  user: { id: 'user-1', email: 'bee@example.com', user_metadata: { name: 'Bee' } },
+});
+
+// Story_027: the user of a session stored on the device.
+describe('parseStoredUser', () => {
+  it('reads the user of a stored session', () => {
+    expect(parseStoredUser(storedSession)).toEqual({
+      id: 'user-1',
+      email: 'bee@example.com',
+      name: 'Bee',
+      token: 'expired-token',
+    });
+  });
+
+  it('falls back to the email as name', () => {
+    const session = JSON.stringify({ refresh_token: 'r', user: { id: 'u', email: 'a@b.c' } });
+    expect(parseStoredUser(session)?.name).toBe('a@b.c');
+  });
+
+  it('returns undefined for nothing, damaged JSON, no refresh token or no user id', () => {
+    expect(parseStoredUser(null)).toBeUndefined();
+    expect(parseStoredUser('{not json')).toBeUndefined();
+    expect(parseStoredUser(JSON.stringify({ user: { id: 'u' } }))).toBeUndefined();
+    expect(parseStoredUser(JSON.stringify({ refresh_token: 'r', user: {} }))).toBeUndefined();
+    expect(parseStoredUser(JSON.stringify({ refresh_token: 'r' }))).toBeUndefined();
+  });
+});
+
+// Story_027: a start-up without network must not look like a logout.
+describe('watchSession', () => {
+  type AuthCallback = (event: string, session: unknown) => void;
+  let emit: AuthCallback = () => undefined;
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  beforeEach(() => {
+    jest.mocked(supabase.auth.onAuthStateChange).mockImplementation((callback) => {
+      // `as AuthCallback`: the test emits plain objects instead of full Supabase sessions.
+      emit = callback as AuthCallback;
+      return { data: { subscription: { id: 's', callback: () => undefined, unsubscribe: jest.fn() } } };
+    });
+  });
+
+  it('keeps the stored user when the start-up session is missing (refresh failed offline)', async () => {
+    jest.mocked(sessionStorage.getItem).mockResolvedValue(storedSession);
+    const onChange = jest.fn();
+    const stop = watchSession(onChange);
+    emit('INITIAL_SESSION', null);
+    await flush();
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }));
+    stop();
+  });
+
+  it('reports no user at start-up when nothing is stored', async () => {
+    jest.mocked(sessionStorage.getItem).mockResolvedValue(null);
+    const onChange = jest.fn();
+    const stop = watchSession(onChange);
+    emit('INITIAL_SESSION', null);
+    await flush();
+    expect(onChange).toHaveBeenCalledWith(undefined);
+    stop();
+  });
+
+  it('logs out on SIGNED_OUT, even with a session still stored', async () => {
+    jest.mocked(sessionStorage.getItem).mockResolvedValue(storedSession);
+    const onChange = jest.fn();
+    const stop = watchSession(onChange);
+    emit('SIGNED_OUT', null);
+    await flush();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(undefined);
+    stop();
+  });
+
+  it('lets a later event win over the stored-user lookup', async () => {
+    jest.mocked(sessionStorage.getItem).mockResolvedValue(storedSession);
+    const onChange = jest.fn();
+    const stop = watchSession(onChange);
+    emit('INITIAL_SESSION', null);
+    emit('SIGNED_OUT', null);
+    await flush();
+    expect(onChange.mock.calls).toEqual([[undefined]]);
+    stop();
+  });
+});
+

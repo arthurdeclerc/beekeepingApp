@@ -18,9 +18,14 @@ if (
   );
 }
 
+// Story_027: the key supabase-js uses by default, written out so authService can read the stored
+// session too. Must stay this value: another key would log every user out after an update.
+export const SESSION_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: sessionStorage,
+    storageKey: SESSION_STORAGE_KEY,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web',
