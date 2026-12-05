@@ -17,6 +17,7 @@ import { Screen } from '../src/components/primitives/Screen';
 import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
 import { colors } from '../src/theme/theme';
+import { layout } from '../src/components/layout.styles';
 
 /** Screen text per sign-up failure (Story_001, AF-ACCOUNT-001: never confirm that an email exists). */
 function errorMessageFor(error: unknown): string {
@@ -68,7 +69,7 @@ export default function RegisterScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      style={layout.fill}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Screen padding="lg">

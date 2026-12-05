@@ -13,6 +13,7 @@ import { Text } from '../../../../../../../../src/components/primitives/Text';
 import { colors } from '../../../../../../../../src/theme/theme';
 import { toHarvestForm } from '../../../../../../../../src/utils/honeyHarvestValidation';
 import type { HoneyHarvestInput } from '../../../../../../../../src/types/HoneyHarvest';
+import { layout } from '../../../../../../../../src/components/layout.styles';
 
 /**
  * Story_017: change a harvest's date, kg, honey type or lot number, or delete it (agreed
@@ -57,7 +58,7 @@ export default function EditHarvestScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: `Harvest ${harvest.lotNumber}` }} />
       <Screen padding="lg">
         <Stack gap="lg">

@@ -1,20 +1,19 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing } from '../theme/theme';
+import { spacing } from '../theme/theme';
 
-const SIZE = 56;
+// The hexagon is drawn by an icon glyph; the square hit area around it stays fully tappable.
+export const FAB_SIZE = 68;
 
 export const styles = StyleSheet.create({
   base: {
     position: 'absolute',
-    right: spacing.lg,
-    bottom: spacing.lg,
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
-    backgroundColor: colors.primary,
+    right: spacing.md,
+    bottom: spacing.md,
+    width: FAB_SIZE,
+    height: FAB_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0px 3px 6px rgba(43, 29, 0, 0.25)',
   },
-  pressed: { backgroundColor: colors.primaryPressed },
+  // The glyph points up; turned a quarter it lies flat like the cells in the logo.
+  shape: { position: 'absolute', transform: [{ rotate: '90deg' }] },
 });

@@ -49,7 +49,8 @@ export function InputField({
 
   return (
     <View style={styles.container}>
-      <Text size="sm" weight="medium">{label}</Text>
+      {/* Story_023: same size as the labels above chip groups, so every form label looks alike. */}
+      <Text weight="medium">{label}</Text>
       <View
         style={[
           styles.field,

@@ -2,7 +2,7 @@ import { Redirect, Stack } from 'expo-router';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Spinner } from '../../src/components/primitives/Spinner';
-import { colors } from '../../src/theme/theme';
+import { colors, fonts } from '../../src/theme/theme';
 
 // Opening a screen directly (page refresh, deep link) still puts the apiary list underneath it,
 // so the header always has a back button.
@@ -28,7 +28,8 @@ export default function AppLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '700' },
+        // Story_023: screen titles in the display face, flat on the background like the content.
+        headerTitleStyle: { fontFamily: fonts.display, fontSize: 20 },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}

@@ -21,6 +21,7 @@ import { todayIsoDate } from '../../../../../src/utils/hiveActionValidation';
 import { MAX_REMINDER_TITLE_LENGTH, validateReminderForm } from '../../../../../src/utils/reminderValidation';
 import type { ReminderFormErrors } from '../../../../../src/utils/reminderValidation';
 import type { ReminderInput } from '../../../../../src/types/Reminder';
+import { layout } from '../../../../../src/components/layout.styles';
 
 /**
  * Story_012: create a reminder (title + due date) on the whole apiary or one of its hives.
@@ -95,7 +96,7 @@ export default function NewReminderScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: isSuggestion ? 'Plan a follow-up' : 'New reminder' }} />
       <Screen padding="lg">
         <Stack gap="md">

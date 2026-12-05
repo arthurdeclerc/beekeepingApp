@@ -15,7 +15,7 @@ describe('Batch action', () => {
     ['Hive A', 'Hive B', 'Hive C'].forEach((name) => {
       cy.get('[data-testid="add-hive-button"]:visible').click();
       cy.get('[data-testid="hive-name-input"]:visible').type(name);
-      cy.get('[data-testid="hive-save-button"]:visible').click();
+      cy.onScreen('[data-testid="hive-save-button"]').click();
       cy.contains(':visible', name).should('be.visible');
     });
 

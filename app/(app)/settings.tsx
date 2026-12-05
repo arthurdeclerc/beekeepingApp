@@ -18,6 +18,7 @@ import { nameOrEmail } from '../../src/utils/displayName';
 import { messageForError } from '../../src/utils/errorMessages';
 import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from '../../src/utils/registrationValidation';
 import { colors } from '../../src/theme/theme';
+import { layout } from '../../src/components/layout.styles';
 
 /**
  * Story_002: set or change the display name others see as author (DEC-005).
@@ -67,7 +68,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'Settings' }} />
       <Screen padding="lg">
         {!hasLoaded ? (

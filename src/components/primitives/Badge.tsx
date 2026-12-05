@@ -1,5 +1,6 @@
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Text } from './Text';
+import { styles, textColors } from './Badge.styles';
 
 interface BadgeProps {
   label: string;
@@ -9,28 +10,7 @@ interface BadgeProps {
 export function Badge({ label, variant = 'default' }: BadgeProps) {
   return (
     <View style={[styles.base, styles[variant]]}>
-      <Text size="sm">{label}</Text>
+      <Text size="sm" weight="medium" color={textColors[variant]}>{label}</Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  default: {
-    backgroundColor: '#e5e7eb',
-  },
-  success: {
-    backgroundColor: '#d1fae5',
-  },
-  warning: {
-    backgroundColor: '#fef3c7',
-  },
-  error: {
-    backgroundColor: '#fee2e2',
-  },
-});

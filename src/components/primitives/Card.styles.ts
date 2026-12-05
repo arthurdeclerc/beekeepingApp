@@ -4,9 +4,9 @@ import { colors, radius } from '../../theme/theme';
 export const styles = StyleSheet.create({
   base: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
   },
-  pressed: { backgroundColor: colors.background },
+  pressed: { backgroundColor: colors.surfacePressed },
 });

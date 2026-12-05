@@ -117,6 +117,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Jar honey from one or more harvests (same honey type and year), with the kg left per harvest
 - [x] Honey inventory: jars per honey type, year and size, per owner, with a filter per apiary and the lots and hives of each jarring
 - [x] Move a hive to another apiary with its log, harvests and reminders, with a location history
+- [x] New look: smoke grey and honey, with Bricolage Grotesque titles and Atkinson Hyperlegible text (fonts under the SIL Open Font License, in `assets/fonts`)
 - [ ] Offline use: enter data without a connection and sync it later
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

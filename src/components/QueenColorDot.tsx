@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { colors } from '../theme/theme';
 import { queenColorForYear } from '../utils/queenColor';
+import { dotStyle } from './QueenColorDot.styles';
 
 interface QueenColorDotProps {
   year: number;
@@ -13,14 +13,7 @@ export function QueenColorDot({ year, size = 16 }: QueenColorDotProps) {
   return (
     <View
       accessibilityLabel={`${color.label} marking`}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: color.hex,
-        borderWidth: 1,
-        borderColor: colors.border,
-      }}
+      style={dotStyle(size, color.hex)}
     />
   );
 }

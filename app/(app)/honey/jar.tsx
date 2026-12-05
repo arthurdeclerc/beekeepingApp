@@ -20,6 +20,7 @@ import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
 import { canJarTogether, jarringTotals, validateJarringForm } from '../../../src/utils/jarringValidation';
 import type { JarringForm, JarringFormErrors } from '../../../src/utils/jarringValidation';
 import type { JarrableHarvest } from '../../../src/types/Jarring';
+import { layout } from '../../../src/components/layout.styles';
 
 const NO_ERRORS: JarringFormErrors = { kg: {}, count: {} };
 
@@ -104,7 +105,7 @@ export default function JarHoneyScreen() {
   const { jarGrams, usedGrams } = jarringTotals(form);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'Jar honey' }} />
       <Screen padding="lg">
         <Stack gap="md">

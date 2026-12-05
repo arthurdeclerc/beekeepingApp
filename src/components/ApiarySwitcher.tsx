@@ -2,6 +2,7 @@ import { Pressable, ScrollView } from 'react-native';
 import { Text } from './primitives/Text';
 import { colors } from '../theme/theme';
 import { styles } from './ApiarySwitcher.styles';
+import { styles as chipStyles } from './ToggleChip.styles';
 import type { Apiary } from '../types/Apiary';
 
 interface ApiarySwitcherProps {
@@ -25,13 +26,13 @@ export function ApiarySwitcher({ apiaries, activeId, onSelect }: ApiarySwitcherP
           <Pressable
             key={apiary.id}
             onPress={() => onSelect(apiary.id)}
-            style={[styles.chip, isActive && styles.chipActive]}
+            style={[chipStyles.chip, isActive && chipStyles.chipActive]}
             accessibilityRole="tab"
             // aria-selected: react-native-web 0.19 ignores accessibilityState (see ToggleChip).
             aria-selected={isActive}
             testID={`switch-apiary-${apiary.id}`}
           >
-            <Text weight={isActive ? 'bold' : 'medium'} color={isActive ? colors.onPrimary : colors.text}>
+            <Text weight={isActive ? 'bold' : 'medium'} color={isActive ? colors.onSelected : colors.text}>
               {apiary.name}
             </Text>
           </Pressable>

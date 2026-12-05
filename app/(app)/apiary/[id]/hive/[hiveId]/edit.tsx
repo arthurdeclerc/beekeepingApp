@@ -10,6 +10,7 @@ import { Screen } from '../../../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../../../src/components/primitives/Skeleton';
 import { canAddHives } from '../../../../../../src/utils/apiaryPermissions';
 import type { HiveInput } from '../../../../../../src/types/Hive';
+import { layout } from '../../../../../../src/components/layout.styles';
 
 export default function EditHiveScreen() {
   const { id, hiveId } = useLocalSearchParams<{ id: string; hiveId: string }>();
@@ -56,7 +57,7 @@ export default function EditHiveScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <RouterStack.Screen options={{ title: 'Edit hive' }} />
       <Screen padding="lg">
         <HiveForm
