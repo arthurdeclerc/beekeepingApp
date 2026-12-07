@@ -869,3 +869,37 @@ Branch: `story-022-remove-jars` (from `main` after PR #37). Date: 2026-12-07. So
 - A removal is always taken "now"; there is no removal date field (the story asks for who and when).
 - Stock rows that reach 0 jars still show "0 jars".
 - Undoing or editing a removal is Story_026; deleting a jarring with removals will be refused by Story_025.
+
+## Story_025: Edit or delete a jarring
+Branch: `story-025-edit-jarring` (from `main` after PR #38). Date: 2026-12-07. Source: user feedback round 1 (CR-003). Migration `024_edit_jarrings.sql`.
+
+Decision (Arthur, 2026-12-07, OQ-030): the harvests of a jarring stay; only the kg per harvest changes. To use other harvests, delete the jarring and jar again.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/024_edit_jarrings.sql` | `update_jarring` (date, kg per source, jar lines; a size left out is dropped) and `delete_jarring`. Both lock the jarring first (like `remove_jars`), then the harvests in id order (like `create_jarring`), so they wait for each other and can't deadlock. Same checks as jarring: kg ≤ kg left + what this jarring used, jar weight ≤ kg used, the owner's sizes (or a size the jarring already has). New: same harvests only (OQ-030), no size below its removed jars (`below_removed`), no delete while removals exist (`jarring_has_removals`). Roles: `can_edit_jarring` = the caller may jar every source harvest (as `create_jarring` asks). `honey_inventory` adds per source the harvest id and the kg left on it, and per jarring `can_edit`. |
+| Types / service | `src/types/Jarring.ts`, `src/services/jarringService.ts`, `serviceError.ts`, `src/utils/errorMessages.ts` | `harvestId`, `kgLeft`, `canEdit`; `updateJarring`, `deleteJarring`; reason `has_removals` with its own message. |
+| State | `src/state/useJarringStore.ts` | `updateJarring`, `deleteJarring`; both reload the inventory. |
+| Logic | `src/utils/jarringValidation.ts` | `validateJarringForm` now takes only what it checks of a harvest (`HarvestLimits`), so the edit form reuses it. `toJarringForm`, `validateJarringEdit` (kg limit = kg left + kg this jarring used; no size below its removed jars). |
+| UI | `app/(app)/honey/jarring/[jarringId].tsx` (new), `app/(app)/honey/index.tsx` | Edit screen in the style of the jar screen: date, kg per harvest (with the kg left), jars per size (owner's sizes plus the jarring's), the same totals line; delete with confirmation, or a text "undo those removals first" when jars were removed. "Edit jarring" on a card when `canEdit`. |
+| Tests | `jarringValidation.test.ts`, `jarringService.test.ts`, `honeyInventory.test.ts`, `serviceError.test.ts`, `cypress/e2e/editJarring.cy.ts` (new) | See below. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 30 → 28 × 500 g shows 28 in the stock | SQL; `validateJarringEdit`; `editJarring.cy.ts` | Passing |
+| 2 15 → 14 kg gives 1 kg back; more than left and too heavy jars rejected | SQL (kg left 3 → 4 after the edit; exactly 18 kg allowed, 18.01 `over_remaining`; `over_weight`); unit; Cypress (too heavy rejected; 4 kg left after the edit and a delete) | Passing |
+| 3 delete gives the kg back and removes the jars | SQL (2 kg back); Cypress (second jarring deleted: 1 card, 28 jars, 4 kg left) | Passing |
+| 4 delete with removals refused; size below removed refused | SQL (`jarring_has_removals`, `below_removed`); unit; Cypress (no delete button but the text; count 1 with 2 removed rejected) | Passing |
+| 5 read-only can't edit or delete | SQL (read-only member: update and delete `not_allowed`; contributor of the source apiary may edit); read-only members get no jarrings at all (Story_020) | Passing |
+
+### Verification
+- SQL (hosted, each in `begin; … rollback;`, as the demo owner and a second account): all rules above, plus another harvest swapped in → `invalid_jarring` (OQ-030). The helper functions (`can_edit_jarring`, `lock_jarring_for_edit`) can't be called by `anon` or `authenticated`; the two RPCs only by `authenticated`.
+- `npm test`: 217/217. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `editJarring.cy.ts` 1/1; full suite **42/42** in one run.
+- Not tested: an edit and a removal or jarring at the very same moment (the locks); Android.
+
+### Notes
+- The kg limit per harvest in the form uses the kg left when the Honey screen was loaded; when someone used the honey in between, the server refuses with the "jarred by someone else" message.
+- A mixed jarring that a user sees through one apiary but can't jar from all its harvests shows no "Edit jarring" (as for jarring itself); that user can still remove jars (Story_022).

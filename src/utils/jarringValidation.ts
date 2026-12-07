@@ -1,5 +1,9 @@
 import { isValidIsoDate, parseFeedAmount } from './hiveActionValidation';
-import type { JarrableHarvest, JarringInput } from '../types/Jarring';
+import { jarsLeft } from './honeyInventory';
+import type { JarrableHarvest, Jarring, JarringInput } from '../types/Jarring';
+
+/** What the form checks of a harvest: the jarring rules and its kg left (Story_019/025). */
+type HarvestLimits = Pick<JarrableHarvest, 'id' | 'ownerId' | 'honeyType' | 'harvestYear' | 'remainingKg'>;
 
 /** The jarring form; numbers stay text until they are validated. */
 export interface JarringForm {
@@ -24,7 +28,7 @@ export interface JarringFormErrors {
  * INV-HONEY-003 (Story_019): harvests can only be jarred together when they have the same owner,
  * honey type and harvest year. Apiaries may differ (AC5).
  */
-export function canJarTogether(a: JarrableHarvest, b: JarrableHarvest): boolean {
+export function canJarTogether(a: HarvestLimits, b: HarvestLimits): boolean {
   return a.ownerId === b.ownerId && a.honeyType === b.honeyType && a.harvestYear === b.harvestYear;
 }
 
@@ -64,7 +68,7 @@ export function jarringTotals(form: JarringForm): { jarGrams: number; usedGrams:
  */
 export function validateJarringForm(
   form: JarringForm,
-  harvests: JarrableHarvest[],
+  harvests: HarvestLimits[],
 ): { errors: JarringFormErrors; input: JarringInput | undefined } {
   const errors: JarringFormErrors = { kg: {}, count: {} };
   if (!isValidIsoDate(form.jarringDate)) errors.jarringDate = 'Enter a date as YYYY-MM-DD.';
@@ -82,7 +86,7 @@ export function validateJarringForm(
       errors.kg[harvest.id] = `Only ${harvest.remainingKg} kg left in this harvest.`;
     } else sources.push({ harvestId: harvest.id, kg });
   }
-  const known = chosen.filter((harvest): harvest is JarrableHarvest => harvest !== undefined);
+  const known = chosen.filter((harvest): harvest is HarvestLimits => harvest !== undefined);
   if (known.some((harvest) => !canJarTogether(harvest, known[0]))) {
     errors.form = 'Only harvests of the same owner, honey type and year can be jarred together.';
   }
@@ -106,4 +110,44 @@ export function validateJarringForm(
 
   const isValid = errors.jarringDate === undefined && errors.form === undefined && !hasFieldErrors;
   return { errors, input: isValid ? { jarringDate: form.jarringDate, sources, lines } : undefined };
+}
+
+/** Story_025: the edit form filled with a saved jarring: its date, kg per source and jars per size. */
+export function toJarringForm(jarring: Jarring): JarringForm {
+  return {
+    jarringDate: jarring.jarringDate,
+    kgTexts: Object.fromEntries(jarring.sources.map((source) => [source.harvestId, String(source.kgUsed)])),
+    countTexts: Object.fromEntries(jarring.lines.map((line) => [String(line.grams), String(line.count)])),
+  };
+}
+
+/**
+ * Checks the edit form of a saved jarring (Story_025) with the jarring rules of Story_019:
+ * - each source may use what is left on its harvest plus what this jarring already used;
+ * - a jar size can't go below the jars of that size already removed (Story_022, AC4);
+ * - the jars weigh at most the kg used (OQ-023).
+ * The harvests stay those of the jarring (OQ-030), so every source is in the form.
+ * update_jarring checks it all again under a lock.
+ */
+export function validateJarringEdit(
+  form: JarringForm,
+  jarring: Jarring,
+): { errors: JarringFormErrors; input: JarringInput | undefined } {
+  const limits: HarvestLimits[] = jarring.sources.map((source) => ({
+    id: source.harvestId,
+    ownerId: jarring.ownerId,
+    honeyType: jarring.honeyType,
+    harvestYear: jarring.harvestYear,
+    remainingKg: (kgToGrams(source.kgLeft) + kgToGrams(source.kgUsed)) / 1000,
+  }));
+  const result = validateJarringForm(form, limits);
+  for (const { grams, filled, left } of jarsLeft(jarring)) {
+    const removed = filled - left;
+    const count = parseCount(form.countTexts[String(grams)] ?? '');
+    if (removed > 0 && count !== undefined && count < removed) {
+      result.errors.count[String(grams)] = `${removed} jars of this size were removed already; undo those first.`;
+    }
+  }
+  const hasRemovedErrors = Object.keys(result.errors.count).length > 0;
+  return { errors: result.errors, input: hasRemovedErrors ? undefined : result.input };
 }

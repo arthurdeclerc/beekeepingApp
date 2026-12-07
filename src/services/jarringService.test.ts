@@ -55,12 +55,13 @@ const inventoryRow = {
   harvest_year: 2026,
   lines: [{ grams: 500, count: 30 }],
   sources: [
-    { lot_number: '2026-01', hive_name: 'Hive A', hive_deleted: false, apiary_id: 'a1', apiary_name: 'Garden', kg_used: 15 },
-    { lot_number: '2026-02', hive_name: 'Hive B', hive_deleted: true, apiary_id: null, apiary_name: 'Old field', kg_used: 2.5 },
+    { harvest_id: 'h1', lot_number: '2026-01', hive_name: 'Hive A', hive_deleted: false, apiary_id: 'a1', apiary_name: 'Garden', kg_used: 15, kg_left: 3 },
+    { harvest_id: 'h2', lot_number: '2026-02', hive_name: 'Hive B', hive_deleted: true, apiary_id: null, apiary_name: 'Old field', kg_used: 2.5, kg_left: 0 },
   ],
   removals: [
     { id: 'r1', grams: 500, count: 1, reason: 'sold', removed_by_name: 'Demo', removed_at: '2026-12-07T10:00:00+00:00' },
   ],
+  can_edit: true,
 };
 
 describe('parseJarring', () => {
@@ -74,10 +75,11 @@ describe('parseJarring', () => {
       harvestYear: 2026,
       lines: [{ grams: 500, count: 30 }],
       sources: [
-        { lotNumber: '2026-01', hiveName: 'Hive A', hiveDeleted: false, apiaryId: 'a1', apiaryName: 'Garden', kgUsed: 15 },
-        { lotNumber: '2026-02', hiveName: 'Hive B', hiveDeleted: true, apiaryId: undefined, apiaryName: 'Old field', kgUsed: 2.5 },
+        { harvestId: 'h1', lotNumber: '2026-01', hiveName: 'Hive A', hiveDeleted: false, apiaryId: 'a1', apiaryName: 'Garden', kgUsed: 15, kgLeft: 3 },
+        { harvestId: 'h2', lotNumber: '2026-02', hiveName: 'Hive B', hiveDeleted: true, apiaryId: undefined, apiaryName: 'Old field', kgUsed: 2.5, kgLeft: 0 },
       ],
       removals: [{ id: 'r1', grams: 500, count: 1, reason: 'sold', removedByName: 'Demo', removedAt: '2026-12-07T10:00:00+00:00' }],
+      canEdit: true,
     });
   });
 
@@ -89,6 +91,8 @@ describe('parseJarring', () => {
     ['removals that are not a list', { ...inventoryRow, removals: null }],
     ['a removal with an unknown reason', { ...inventoryRow, removals: [{ ...inventoryRow.removals[0], reason: 'lost' }] }],
     ['a removal without a name', { ...inventoryRow, removals: [{ ...inventoryRow.removals[0], removed_by_name: null }] }],
+    ['no can_edit', { ...inventoryRow, can_edit: null }],
+    ['a source without harvest id', { ...inventoryRow, sources: [{ ...inventoryRow.sources[0], harvest_id: null }] }],
   ])('rejects %s', (_label, value) => {
     expect(() => parseJarring(value)).toThrow(ServiceError);
   });

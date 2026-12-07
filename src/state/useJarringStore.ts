@@ -2,10 +2,12 @@ import { create } from 'zustand';
 import { ServiceError } from '../services/serviceError';
 import {
   createJarring as createJarringService,
+  deleteJarring as deleteJarringService,
   getHoneyInventory,
   getJarSizesOf,
   getJarrableHarvests,
   removeJars as removeJarsService,
+  updateJarring as updateJarringService,
 } from '../services/jarringService';
 import type { JarRemovalInput, JarrableHarvest, Jarring, JarringInput } from '../types/Jarring';
 
@@ -21,10 +23,12 @@ interface JarringState {
   loadSizesOf: (ownerId: string) => Promise<void>;
   createJarring: (input: JarringInput) => Promise<void>;
   removeJars: (input: JarRemovalInput) => Promise<void>;
+  updateJarring: (jarringId: string, input: JarringInput) => Promise<void>;
+  deleteJarring: (jarringId: string) => Promise<void>;
   reset: () => void;
 }
 
-/** Story_019/020/022: errors go to the caller (the honey screens show them). */
+/** Story_019/020/022/025: errors go to the caller (the honey screens show them). */
 export const useJarringStore = create<JarringState>((set, get) => ({
   harvests: undefined,
   sizesByOwner: {},
@@ -49,6 +53,15 @@ export const useJarringStore = create<JarringState>((set, get) => ({
       if (error instanceof ServiceError && error.reason === 'over_stock') await get().loadInventory().catch(() => undefined);
       throw error;
     }
+    await get().loadInventory();
+  },
+  // Story_025: reload so the stock and the kg left on the harvests follow the change.
+  updateJarring: async (jarringId, input) => {
+    await updateJarringService(jarringId, input);
+    await get().loadInventory();
+  },
+  deleteJarring: async (jarringId) => {
+    await deleteJarringService(jarringId);
     await get().loadInventory();
   },
   reset: () => set({ harvests: undefined, sizesByOwner: {}, inventory: undefined }),

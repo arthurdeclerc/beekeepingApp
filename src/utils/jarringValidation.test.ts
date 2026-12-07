@@ -1,5 +1,5 @@
-import { canJarTogether, jarringTotals, validateJarringForm } from './jarringValidation';
-import type { JarrableHarvest } from '../types/Jarring';
+import { canJarTogether, jarringTotals, toJarringForm, validateJarringEdit, validateJarringForm } from './jarringValidation';
+import type { JarrableHarvest, Jarring } from '../types/Jarring';
 
 // Story_019: the jarring form (INV-HONEY-003/004, OQ-023).
 const harvest = (id: string, changes: Partial<JarrableHarvest> = {}): JarrableHarvest => ({
@@ -100,5 +100,56 @@ describe('validateJarringForm', () => {
     expect(validateJarringForm({ ...form, kgTexts: { gone: '1' } }, harvests).errors.form).toBe(
       'A chosen harvest is no longer available. Choose again.',
     );
+  });
+});
+
+// Story_025: editing lot 2026-01 (18 kg): this jarring used 15 kg for 30 x 500 g, 3 kg are left,
+// and 2 jars of 500 g were removed.
+const saved: Jarring = {
+  id: 'j1',
+  ownerId: 'o1',
+  ownerName: 'Demo',
+  jarringDate: '2026-08-01',
+  honeyType: 'summer',
+  harvestYear: 2026,
+  lines: [{ grams: 500, count: 30 }],
+  sources: [
+    { harvestId: 'h1', lotNumber: '2026-01', hiveName: 'Hive 1', hiveDeleted: false, apiaryId: 'a1', apiaryName: 'Garden', kgUsed: 15, kgLeft: 3 },
+  ],
+  removals: [{ id: 'r1', grams: 500, count: 2, reason: 'sold', removedByName: 'Demo', removedAt: '2026-12-07T10:00:00Z' }],
+  canEdit: true,
+};
+
+describe('toJarringForm', () => {
+  it('fills the form with the date, kg per harvest and jars per size', () => {
+    expect(toJarringForm(saved)).toEqual({ jarringDate: '2026-08-01', kgTexts: { h1: '15' }, countTexts: { '500': '30' } });
+  });
+});
+
+describe('validateJarringEdit', () => {
+  const edit = (kg: string, count500: string, extra: Record<string, string> = {}) =>
+    validateJarringEdit({ jarringDate: '2026-08-02', kgTexts: { h1: kg }, countTexts: { '500': count500, ...extra } }, saved);
+
+  it('accepts 28 jars from 14 kg (AC1, AC2)', () => {
+    expect(edit('14', '28').input).toEqual({
+      jarringDate: '2026-08-02',
+      sources: [{ harvestId: 'h1', kg: 14 }],
+      lines: [{ grams: 500, count: 28 }],
+    });
+  });
+
+  it('allows the kg left plus what this jarring used, not more (AC2)', () => {
+    expect(edit('18', '30').input).toBeDefined();
+    expect(edit('18.01', '30').errors.kg.h1).toBe('Only 18 kg left in this harvest.');
+  });
+
+  it('rejects jars weighing more than the kg used (AC2)', () => {
+    expect(edit('14', '30').errors.form).toBe('The jars hold 15 kg, more than the 14 kg of honey used.');
+  });
+
+  it('rejects fewer jars of a size than were removed, also when the size is emptied (AC4)', () => {
+    expect(edit('15', '1').errors.count['500']).toBe('2 jars of this size were removed already; undo those first.');
+    expect(edit('15', '', { '250': '4' }).input).toBeUndefined();
+    expect(edit('15', '2').input).toBeDefined();
   });
 });
