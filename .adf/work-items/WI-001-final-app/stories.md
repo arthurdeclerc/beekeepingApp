@@ -573,8 +573,7 @@ Generated 2026-11-28 by `story-writer`.
 - **Traceability:** CR-003, CAP-011, INV-HONEY-004, OQ-023.
 - **Demo:** fix a jarring entered as 30 instead of 28 jars; delete a test jarring.
 - **Value:** a typo no longer leaves the stock wrong.
-- **Open question (decide before implementation):**
-  - OQ-030: can the source harvests of a jarring change when editing? Recommendation: no, only the kg per source; to use other harvests, delete the jarring and jar again. Alternative: add and remove sources in the edit screen.
+- **Decision (Arthur, 2026-12-07, OQ-030):** the source harvests of a jarring don't change when editing; only the kg per source. To use other harvests, delete the jarring and jar again.
 
 ### Story_026: Edit or undo a jar removal
 - **Epic:** F | **Context:** Change Request (CR-003) | **Layers:** DB, Service, State, UI, Test | **Dependencies:** Story_022
@@ -731,7 +730,7 @@ Generated 2026-11-28 by `story-writer`.
 - Story_021: the notification time of day (see the story).
 - Story_023: all resolved (OQ-026, OQ-027, OQ-028).
 - Story_024: all resolved (OQ-029 per device).
-- Story_025: OQ-030 whether a jarring's source harvests can change when editing (see the story).
+- Story_025: all resolved (OQ-030: the harvests stay, only the kg per source changes).
 - No other open product questions. All analysis OQs are resolved.
 
 ## Reviewability notes

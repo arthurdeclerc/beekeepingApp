@@ -21,6 +21,8 @@ export function messageForError(error: unknown): string {
         return 'Some of this honey was just jarred by someone else. Check the kg left and try again.';
       case 'over_stock':
         return 'This jarring has fewer jars of that size left. Check the jars left and try again.';
+      case 'has_removals':
+        return 'Jars of this jarring were removed. Undo those removals first.';
       case 'unknown':
         break;
     }

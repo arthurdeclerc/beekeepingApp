@@ -108,8 +108,12 @@ function parseSource(value: unknown): JarringSource {
     apiary_id: apiaryId,
     apiary_name: apiaryName,
     kg_used: kgUsed,
+    harvest_id: harvestId,
+    kg_left: kgLeft,
   } = value;
   if (
+    typeof harvestId !== 'string' ||
+    typeof kgLeft !== 'number' ||
     typeof lotNumber !== 'string' ||
     typeof hiveName !== 'string' ||
     typeof hiveDeleted !== 'boolean' ||
@@ -119,7 +123,7 @@ function parseSource(value: unknown): JarringSource {
   ) {
     throw new ServiceError('unknown');
   }
-  return { lotNumber, hiveName, hiveDeleted, apiaryId: apiaryId ?? undefined, apiaryName, kgUsed };
+  return { harvestId, lotNumber, hiveName, hiveDeleted, apiaryId: apiaryId ?? undefined, apiaryName, kgUsed, kgLeft };
 }
 
 /** One removal of a jarring (Story_022); throws ServiceError('unknown') for a wrong shape. */
@@ -156,6 +160,7 @@ export function parseJarring(row: unknown): Jarring {
     lines,
     sources,
     removals,
+    can_edit: canEdit,
   } = row;
   const type = HONEY_TYPES.find((candidate) => candidate === honeyType);
   if (
@@ -167,7 +172,8 @@ export function parseJarring(row: unknown): Jarring {
     typeof harvestYear !== 'number' ||
     !Array.isArray(lines) ||
     !Array.isArray(sources) ||
-    !Array.isArray(removals)
+    !Array.isArray(removals) ||
+    typeof canEdit !== 'boolean'
   ) {
     throw new ServiceError('unknown');
   }
@@ -181,6 +187,7 @@ export function parseJarring(row: unknown): Jarring {
     lines: lines.map(parseLine),
     sources: sources.map(parseSource),
     removals: removals.map(parseRemoval),
+    canEdit,
   };
 }
 
@@ -207,5 +214,30 @@ export async function removeJars(input: JarRemovalInput): Promise<void> {
     p_count: input.count,
     p_reason: input.reason,
   });
+  if (error !== null) throw toServiceError(error);
+}
+
+/**
+ * Saves a changed jarring (Story_025): date, kg per source (same harvests, OQ-030) and jar lines;
+ * a size left out is dropped. One transaction with the same locks as create_jarring. Errors:
+ * 'over_remaining' when the honey was used by someone else first; 'forbidden' without rights;
+ * 'invalid' for too heavy jars, fewer jars than removed or another harvest (the form checks these).
+ */
+export async function updateJarring(jarringId: string, input: JarringInput): Promise<void> {
+  const { error } = await supabase.rpc('update_jarring', {
+    p_jarring: jarringId,
+    p_jarring_date: input.jarringDate,
+    p_sources: input.sources.map((source) => ({ harvest_id: source.harvestId, kg: source.kg })),
+    p_lines: input.lines,
+  });
+  if (error !== null) throw toServiceError(error);
+}
+
+/**
+ * Deletes a jarring (Story_025): its kg go back to the harvests, its jars leave the stock.
+ * Errors: 'has_removals' while jars of it were removed (undo them first); 'forbidden' without rights.
+ */
+export async function deleteJarring(jarringId: string): Promise<void> {
+  const { error } = await supabase.rpc('delete_jarring', { p_jarring: jarringId });
   if (error !== null) throw toServiceError(error);
 }

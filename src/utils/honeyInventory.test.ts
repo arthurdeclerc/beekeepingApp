@@ -3,12 +3,14 @@ import type { JarRemoval, Jarring, JarringSource } from '../types/Jarring';
 
 // Story_020: totals, filter and the mixed label.
 const source = (lotNumber: string, apiaryId: string | undefined, apiaryName: string): JarringSource => ({
+  harvestId: `h-${lotNumber}`,
   lotNumber,
   hiveName: 'Hive 1',
   hiveDeleted: false,
   apiaryId,
   apiaryName,
   kgUsed: 1,
+  kgLeft: 0,
 });
 
 const jarring = (id: string, changes: Partial<Jarring>): Jarring => ({
@@ -21,6 +23,7 @@ const jarring = (id: string, changes: Partial<Jarring>): Jarring => ({
   lines: [],
   sources: [source('2026-01', 'garden', 'Garden')],
   removals: [],
+  canEdit: true,
   ...changes,
 });
 

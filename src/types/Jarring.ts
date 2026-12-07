@@ -29,6 +29,8 @@ export interface JarringInput {
 
 /** One harvest a jarring took honey from, with the names at harvest time (Story_020, AC4). */
 export interface JarringSource {
+  // Story_025: the harvest, so the edit screen can send the kg per source.
+  harvestId: string;
   lotNumber: string;
   hiveName: string;
   // True when the hive was deleted later (BR-STOCK-003).
@@ -37,6 +39,8 @@ export interface JarringSource {
   apiaryId: string | undefined;
   apiaryName: string;
   kgUsed: number;
+  // Story_025: kg still left on the harvest after all its jarrings (INV-HONEY-004).
+  kgLeft: number;
 }
 
 // Story_022: why jars left the stock.
@@ -76,4 +80,6 @@ export interface Jarring {
   sources: JarringSource[];
   // Story_022: newest first.
   removals: JarRemoval[];
+  // Story_025: the user may jar every source harvest, so may edit or delete it (BR-STOCK-001).
+  canEdit: boolean;
 }

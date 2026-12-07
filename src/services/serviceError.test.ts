@@ -36,4 +36,10 @@ describe('toServiceError', () => {
     expect(toServiceError(pgError('P0001', 'over_stock')).reason).toBe('over_stock');
     expect(toServiceError(pgError('P0001', 'unknown_jar_size')).reason).toBe('invalid');
   });
+
+  // Story_025: delete_jarring refuses while jars were removed.
+  it('recognises jarring_has_removals', () => {
+    expect(toServiceError(pgError('P0001', 'jarring_has_removals')).reason).toBe('has_removals');
+    expect(toServiceError(pgError('P0001', 'below_removed')).reason).toBe('invalid');
+  });
 });

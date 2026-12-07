@@ -38,6 +38,7 @@ function lineLabel({ grams, filled, left }: { grams: number; filled: number; lef
  * several apiaries. Story_022: the jars left per size, its removals (reason, who, when) and
  * "Remove jars" while jars are left. Every jarring here may be changed by the user: honey_inventory
  * only returns jarrings of which they are owner or contributor+ (BR-STOCK-001), never to read-only.
+ * Story_025: "Edit jarring" when the user may jar all of its harvests (canEdit).
  */
 function JarringCard({ jarring, onRemove }: { jarring: Jarring; onRemove: (input: JarRemovalInput) => Promise<void> }) {
   const colors = useColors();
@@ -68,6 +69,14 @@ function JarringCard({ jarring, onRemove }: { jarring: Jarring; onRemove: (input
             {removal.removedByName} on {removal.removedAt.slice(0, 10)}
           </Text>
         ))}
+        {jarring.canEdit && !isRemoving && (
+          <StyledButton
+            label="Edit jarring"
+            variant="secondary"
+            onPress={() => router.push(`/honey/jarring/${jarring.id}`)}
+            testID={`edit-jarring-${jarring.id}`}
+          />
+        )}
         {isRemoving ? (
           <JarRemovalForm jarring={jarring} onRemove={onRemove} onClose={() => setIsRemoving(false)} />
         ) : (
