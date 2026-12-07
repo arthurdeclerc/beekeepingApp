@@ -39,6 +39,29 @@ export interface JarringSource {
   kgUsed: number;
 }
 
+// Story_022: why jars left the stock.
+export type RemovalReason = 'sold' | 'gift' | 'own_use' | 'broken';
+
+/** Jars taken out of one jarring (Story_022, ADR005 stock_removals). */
+export interface JarRemoval {
+  id: string;
+  grams: number;
+  count: number;
+  reason: RemovalReason;
+  // Display name, email, or 'Former member' once that account is gone (DEC-005).
+  removedByName: string;
+  // ISO timestamp.
+  removedAt: string;
+}
+
+/** What remove_jars saves (Story_022). */
+export interface JarRemovalInput {
+  jarringId: string;
+  grams: number;
+  count: number;
+  reason: RemovalReason;
+}
+
 /** A saved jarring as the honey inventory shows it (ENT-007, Story_020). */
 export interface Jarring {
   id: string;
@@ -51,4 +74,6 @@ export interface Jarring {
   harvestYear: number;
   lines: { grams: number; count: number }[];
   sources: JarringSource[];
+  // Story_022: newest first.
+  removals: JarRemoval[];
 }

@@ -10,10 +10,10 @@ Nothing stores a running "stock" number. The stock is always derived from the re
   - `jarrings`: owner_id, date, honey_type, harvest_year.
   - `jarring_sources`: jarring_id, harvest_id, kg_used.
   - `jarring_lines`: jarring_id, grams, count.
-  - `stock_removals`: owner_id, grams, honey_type, harvest_year, count, reason, removed_by, removed_at.
+  - `stock_removals`: jarring_id, grams, count, reason, removed_by, removed_at (Story_022, migration 023; owner, type and year come from the jarring).
 - **Views:**
   - Remaining kg per harvest = `harvest.kg - sum(kg_used)`.
-  - Stock per (owner, type, year, grams) = `sum(lines.count) - sum(removals.count)`.
+  - Stock per (owner, type, year, grams) = `sum(lines.count) - sum(removals.count)`; per jarring and size the same, which INV-STOCK-001 checks.
 - **RPCs:**
   - `create_jarring(...)` checks INV-HONEY-003/004 inside one transaction, with a row lock on the source harvests.
   - `remove_jars(...)` checks INV-STOCK-001.

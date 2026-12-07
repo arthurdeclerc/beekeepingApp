@@ -3,6 +3,7 @@ import { Stack as RouterStack, router } from 'expo-router';
 import { useAuthStore } from '../../../src/state/useAuthStore';
 import { useJarringStore } from '../../../src/state/useJarringStore';
 import { Alert } from '../../../src/components/Alert';
+import { JarRemovalForm } from '../../../src/components/JarRemovalForm';
 import { StyledButton } from '../../../src/components/StyledButton';
 import { ToggleChip } from '../../../src/components/ToggleChip';
 import { Badge } from '../../../src/components/primitives/Badge';
@@ -16,8 +17,9 @@ import { Text } from '../../../src/components/primitives/Text';
 import { useColors } from '../../../src/theme/scheme';
 import { messageForError } from '../../../src/utils/errorMessages';
 import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
-import { apiaryFilterOptions, filterByApiary, isMixed, stockByOwner } from '../../../src/utils/honeyInventory';
-import type { Jarring, JarringSource } from '../../../src/types/Jarring';
+import { apiaryFilterOptions, filterByApiary, isMixed, jarsLeft, stockByOwner } from '../../../src/utils/honeyInventory';
+import { REMOVAL_REASON_LABELS } from '../../../src/utils/jarRemovalValidation';
+import type { JarRemovalInput, Jarring, JarringSource } from '../../../src/types/Jarring';
 
 /** "Lot 2026-01 · Hive A · Garden · 15 kg", with "(deleted)" after a deleted hive or apiary. */
 function sourceLabel(source: JarringSource): string {
@@ -26,9 +28,22 @@ function sourceLabel(source: JarringSource): string {
   return `Lot ${source.lotNumber} · ${hive} · ${apiary} · ${source.kgUsed} kg`;
 }
 
-/** One jarring with its jars, lots and hives (AC4); "mixed" when it took honey from several apiaries. */
-function JarringCard({ jarring }: { jarring: Jarring }) {
+/** "30 × 500 g", or "29 of 30 × 500 g left" once jars of that size were removed (Story_022). */
+function lineLabel({ grams, filled, left }: { grams: number; filled: number; left: number }): string {
+  return left === filled ? `${filled} × ${grams} g` : `${left} of ${filled} × ${grams} g left`;
+}
+
+/**
+ * One jarring with its jars, lots and hives (Story_020 AC4); "mixed" when it took honey from
+ * several apiaries. Story_022: the jars left per size, its removals (reason, who, when) and
+ * "Remove jars" while jars are left. Every jarring here may be changed by the user: honey_inventory
+ * only returns jarrings of which they are owner or contributor+ (BR-STOCK-001), never to read-only.
+ */
+function JarringCard({ jarring, onRemove }: { jarring: Jarring; onRemove: (input: JarRemovalInput) => Promise<void> }) {
   const colors = useColors();
+  const [isRemoving, setIsRemoving] = useState(false);
+  const left = jarsLeft(jarring);
+  const hasJarsLeft = left.some((line) => line.left > 0);
   return (
     <Card testID={`jarring-card-${jarring.id}`}>
       <Stack gap="sm" padding="md">
@@ -41,12 +56,30 @@ function JarringCard({ jarring }: { jarring: Jarring }) {
           </Row>
           <Text size="sm" color={colors.textMuted}>{jarring.jarringDate}</Text>
         </Row>
-        <Text weight="medium">{jarring.lines.map((line) => `${line.count} × ${line.grams} g`).join(', ')}</Text>
+        <Text weight="medium" testID={`jars-left-${jarring.id}`}>{left.map(lineLabel).join(', ')}</Text>
         {jarring.sources.map((source) => (
           <Text key={source.lotNumber} size="sm" color={colors.textMuted}>
             {sourceLabel(source)}
           </Text>
         ))}
+        {jarring.removals.map((removal) => (
+          <Text key={removal.id} size="sm" color={colors.textMuted} testID={`removal-${removal.id}`}>
+            {removal.count} × {removal.grams} g {REMOVAL_REASON_LABELS[removal.reason].toLowerCase()} · by{' '}
+            {removal.removedByName} on {removal.removedAt.slice(0, 10)}
+          </Text>
+        ))}
+        {isRemoving ? (
+          <JarRemovalForm jarring={jarring} onRemove={onRemove} onClose={() => setIsRemoving(false)} />
+        ) : (
+          hasJarsLeft && (
+            <StyledButton
+              label="Remove jars"
+              variant="secondary"
+              onPress={() => setIsRemoving(true)}
+              testID={`remove-jars-${jarring.id}`}
+            />
+          )
+        )}
       </Stack>
     </Card>
   );
@@ -56,13 +89,14 @@ function JarringCard({ jarring }: { jarring: Jarring }) {
  * Story_020: the honey inventory (CAP-014). Stock per owner by honey type, year and jar size
  * (agreed 2026-12-04: a heading per owner when it isn't only the user's own honey), a filter per
  * source apiary that applies to the totals and the jarrings (agreed 2026-12-04; mixed jarrings
- * count whole, OQ-024), and the jarrings with their lots and hives. What the user may see is
+ * count whole, OQ-024), and the jarrings with their lots and hives. Story_022: the totals count the
+ * jars left, and jars can be removed per jarring. What the user may see is
  * decided by honey_inventory (BR-STOCK-002). "Jar honey" opens the Story_019 screen.
  */
 export default function HoneyScreen() {
   const colors = useColors();
   const userId = useAuthStore((state) => state.user?.id);
-  const { inventory, loadInventory } = useJarringStore();
+  const { inventory, loadInventory, removeJars } = useJarringStore();
   const [apiary, setApiary] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -141,7 +175,7 @@ export default function HoneyScreen() {
             ))}
             <Text size="lg" weight="bold">Jarrings</Text>
             {shown.map((jarring) => (
-              <JarringCard key={jarring.id} jarring={jarring} />
+              <JarringCard key={jarring.id} jarring={jarring} onRemove={removeJars} />
             ))}
           </>
         )}

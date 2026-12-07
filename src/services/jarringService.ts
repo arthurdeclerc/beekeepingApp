@@ -1,7 +1,8 @@
 import { supabase } from './supabaseClient';
 import { ServiceError, toServiceError } from './serviceError';
 import { HONEY_TYPES } from '../utils/honeyHarvestValidation';
-import type { JarrableHarvest, Jarring, JarringInput, JarringSource } from '../types/Jarring';
+import { REMOVAL_REASONS } from '../utils/jarRemovalValidation';
+import type { JarRemoval, JarRemovalInput, JarrableHarvest, Jarring, JarringInput, JarringSource } from '../types/Jarring';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -121,9 +122,27 @@ function parseSource(value: unknown): JarringSource {
   return { lotNumber, hiveName, hiveDeleted, apiaryId: apiaryId ?? undefined, apiaryName, kgUsed };
 }
 
+/** One removal of a jarring (Story_022); throws ServiceError('unknown') for a wrong shape. */
+function parseRemoval(value: unknown): JarRemoval {
+  if (!isRecord(value)) throw new ServiceError('unknown');
+  const { id, grams, count, reason, removed_by_name: removedByName, removed_at: removedAt } = value;
+  const knownReason = REMOVAL_REASONS.find((candidate) => candidate === reason);
+  if (
+    typeof id !== 'string' ||
+    typeof grams !== 'number' ||
+    typeof count !== 'number' ||
+    knownReason === undefined ||
+    typeof removedByName !== 'string' ||
+    typeof removedAt !== 'string'
+  ) {
+    throw new ServiceError('unknown');
+  }
+  return { id, grams, count, reason: knownReason, removedByName, removedAt };
+}
+
 /**
- * Checks one row from `honey_inventory` and turns it into a Jarring (Story_020): lines and
- * sources arrive as JSON arrays. Throws ServiceError('unknown') for a wrong shape.
+ * Checks one row from `honey_inventory` and turns it into a Jarring (Story_020): lines, sources
+ * and removals (Story_022) arrive as JSON arrays. Throws ServiceError('unknown') for a wrong shape.
  */
 export function parseJarring(row: unknown): Jarring {
   if (!isRecord(row)) throw new ServiceError('unknown');
@@ -136,6 +155,7 @@ export function parseJarring(row: unknown): Jarring {
     harvest_year: harvestYear,
     lines,
     sources,
+    removals,
   } = row;
   const type = HONEY_TYPES.find((candidate) => candidate === honeyType);
   if (
@@ -146,7 +166,8 @@ export function parseJarring(row: unknown): Jarring {
     type === undefined ||
     typeof harvestYear !== 'number' ||
     !Array.isArray(lines) ||
-    !Array.isArray(sources)
+    !Array.isArray(sources) ||
+    !Array.isArray(removals)
   ) {
     throw new ServiceError('unknown');
   }
@@ -159,6 +180,7 @@ export function parseJarring(row: unknown): Jarring {
     harvestYear,
     lines: lines.map(parseLine),
     sources: sources.map(parseSource),
+    removals: removals.map(parseRemoval),
   };
 }
 
@@ -171,4 +193,19 @@ export async function getHoneyInventory(): Promise<Jarring[]> {
   if (error !== null) throw toServiceError(error);
   if (!Array.isArray(data)) throw new ServiceError('unknown');
   return data.map(parseJarring);
+}
+
+/**
+ * Takes jars of one size out of one jarring (Story_022) in a database transaction that locks the
+ * jarring. Errors: 'over_stock' when fewer jars are left (someone removed them first); 'forbidden'
+ * without rights (read-only); 'invalid' for an unknown size or count (the form checks these first).
+ */
+export async function removeJars(input: JarRemovalInput): Promise<void> {
+  const { error } = await supabase.rpc('remove_jars', {
+    p_jarring: input.jarringId,
+    p_grams: input.grams,
+    p_count: input.count,
+    p_reason: input.reason,
+  });
+  if (error !== null) throw toServiceError(error);
 }

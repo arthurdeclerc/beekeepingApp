@@ -30,4 +30,10 @@ describe('toServiceError', () => {
     expect(toServiceError(pgError('P0001', 'over_weight')).reason).toBe('invalid');
     expect(toServiceError(pgError('42501', 'not_allowed')).reason).toBe('forbidden');
   });
+
+  // Story_022: remove_jars lost the race for a jarring's jars.
+  it('recognises over_stock and keeps other removal rules as invalid', () => {
+    expect(toServiceError(pgError('P0001', 'over_stock')).reason).toBe('over_stock');
+    expect(toServiceError(pgError('P0001', 'unknown_jar_size')).reason).toBe('invalid');
+  });
 });
