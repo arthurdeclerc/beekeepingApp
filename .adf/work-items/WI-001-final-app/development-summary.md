@@ -835,3 +835,37 @@ Checked and fine: supabase-js keeps the session on network errors during a refre
 - While offline at start-up, data screens show their usual connection error; they load again by pulling down or opening a screen once the network is back. No automatic reload was added.
 - `shortcut:` in `secureStorage.ts`: if the app stops right after the pointer switch, the old chunks stay behind (a few KB, unused).
 
+
+## Story_022: Remove jars from a jarring (sold, given away, ...)
+Branch: `story-022-remove-jars` (from `main` after PR #37). Date: 2026-12-07. Source: user feedback round 1 (CR-003). Migration `023_jar_removals.sql`.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/023_jar_removals.sql` | `stock_removals` (ADR005) with `jarring_id`, `grams`, `count`, `reason` (enum sold/gift/own_use/broken), `removed_by`, `removed_at`. `remove_jars` RPC: locks the jarring row, checks the role, the size and INV-STOCK-001 per jarring and size. `can_manage_jarring` (owner, or contributor+ of a source apiary) now decides both who sees a jarring in `honey_inventory` and who may remove jars, so the two can't drift apart. `honey_inventory` also returns each jarring's removals (who: display name, email, or "Former member"). |
+| Types | `src/types/Jarring.ts` | `RemovalReason`, `JarRemoval`, `JarRemovalInput`; `Jarring.removals`. |
+| Service | `src/services/jarringService.ts`, `serviceError.ts`, `src/utils/errorMessages.ts` | `parseRemoval` (in `parseJarring`), `removeJars`; new reason `over_stock` with its own message (someone took the jars first). |
+| State | `src/state/useJarringStore.ts` | `removeJars`: reloads the inventory afterwards, and also after `over_stock` so the form shows what is really left. |
+| Logic | `src/utils/honeyInventory.ts`, `src/utils/jarRemovalValidation.ts` (new) | `jarsLeft` (lines minus removals per size); `stockByOwner` counts the jars left (replaces the `shortcut:`). Form validation, reasons and labels. |
+| UI | `src/components/JarRemovalForm.tsx` (new), `app/(app)/honey/index.tsx` | Per jarring: "29 of 30 × 500 g left", its removals ("1 × 500 g sold · by … on …") and "Remove jars" while jars are left. The form: a size chip per size with jars left (pre-chosen when there is one), count (starts at 1), reason chips. |
+| Tests | `jarRemovalValidation.test.ts` (new), `honeyInventory.test.ts`, `jarringService.test.ts`, `serviceError.test.ts`, `cypress/e2e/removeJars.cy.ts` (new) | See below. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 remove 1 of 30 as sold: 29 in the jarring and the totals | SQL (rolled back); `honeyInventory.test.ts` (`jarsLeft`, `stockByOwner` with removals); `removeJars.cy.ts` | Passing |
+| 2 more than left in that jarring rejected, also when another jarring of the same type/year/size has jars | SQL: second jarring with 6 × 500 g, removing from the empty one → `over_stock`; `jarRemovalValidation.test.ts`; `removeJars.cy.ts` (30 of 29) | Passing |
+| 3 the removal is listed with reason, who and when | SQL (`honey_inventory.removals`); `jarringService.test.ts`; `removeJars.cy.ts` | Passing |
+| 4 read-only: no button, RPC refuses | SQL: read-only member and non-member → `not_allowed`, read-only sees 0 jarrings; contributor may. No button: read-only members get no jarrings at all (`honeyInventory.cy.ts`, Story_020) | Passing |
+
+### Verification
+- SQL (hosted, each in `begin; … rollback;`, as the demo owner and as a second account): happy path 1 + 29 (exactly to 0); `over_stock`; `unknown_jar_size` (250 g on a 500 g jarring); `invalid_removal` (count 0); roles as above; a contributor can't read `stock_removals` directly (0 rows), only through `honey_inventory`.
+- `npm test`: 209/209 (26 suites). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `removeJars.cy.ts` 1/1; full suite **41/41** in one run.
+- Advisors: only the known ones (`remove_jars` is one of our own security-definer RPCs; it checks the role itself).
+- Not tested: two removals at the very same moment (the row lock on the jarring, as in `create_jarring`, ADR005, is not exercised by a concurrent test); Android.
+
+### Notes
+- A removal is always taken "now"; there is no removal date field (the story asks for who and when).
+- Stock rows that reach 0 jars still show "0 jars".
+- Undoing or editing a removal is Story_026; deleting a jarring with removals will be refused by Story_025.

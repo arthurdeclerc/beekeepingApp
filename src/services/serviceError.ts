@@ -11,6 +11,8 @@ export type ServiceErrorReason =
   | 'already_invited'
   // Story_019: raised by create_jarring when another jarring used the honey first (INV-HONEY-004).
   | 'over_remaining'
+  // Story_022: raised by remove_jars when the jarring has fewer jars of that size left (INV-STOCK-001).
+  | 'over_stock'
   | 'unknown';
 
 export class ServiceError extends Error {
@@ -35,6 +37,7 @@ export function toServiceError(error: PostgrestError): ServiceError {
     if (error.message === 'already_invited') return new ServiceError('already_invited');
     if (error.message === 'invitation_not_found') return new ServiceError('not_found');
     if (error.message === 'over_remaining') return new ServiceError('over_remaining');
+    if (error.message === 'over_stock') return new ServiceError('over_stock');
     return new ServiceError('invalid');
   }
   if (/fetch|network/i.test(error.message)) return new ServiceError('network');

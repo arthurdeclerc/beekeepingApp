@@ -118,6 +118,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Settings: your own jar sizes (starts with 250, 450, 500 and 1000 g)
 - [x] Jar honey from one or more harvests (same honey type and year), with the kg left per harvest
 - [x] Honey inventory: jars per honey type, year and size, per owner, with a filter per apiary and the lots and hives of each jarring
+- [x] Remove jars from a jarring (sold, gift, own use, broken), with who and when, and the jars left per jarring
 - [x] Move a hive to another apiary with its log, harvests and reminders, with a location history
 - [x] New look: smoke grey and honey, with Bricolage Grotesque titles and Atkinson Hyperlegible text (fonts under the SIL Open Font License, in `assets/fonts`)
 - [x] Dark mode: follows the phone (or browser), with System / Light / Dark in Settings, remembered on the device
@@ -171,6 +172,7 @@ To create your own account, use **Create account** on the login screen with regi
    20. `020_jarrings.sql` (jarring honey into jars, with the kg checks)
    21. `021_honey_inventory.sql` (the honey inventory per role)
    22. `022_hive_moves.sql` (move a hive to another apiary, location history)
+   23. `023_jar_removals.sql` (remove jars from a jarring, the jars left in the inventory)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8

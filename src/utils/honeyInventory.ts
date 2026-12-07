@@ -52,17 +52,29 @@ export function filterByApiary(jarrings: Jarring[], key: string | undefined): Ja
 }
 
 /**
- * Story_020, AC1 (ADR005): adds up the jar lines per owner, then per honey type, harvest year and
- * jar size. The signed-in user's own stock comes first, other owners by name. Rows: newest year
- * first, then the honey type order of DEC-004, then the smallest jar first.
- * shortcut: removals don't exist yet; Story_022 subtracts them here.
+ * Story_022 (ADR005, INV-STOCK-001): the jars of a jarring still in stock per size: each jar line
+ * minus the removals of that size. `filled` is the line's original count. Sizes stay in line order.
+ */
+export function jarsLeft(jarring: Jarring): { grams: number; filled: number; left: number }[] {
+  return jarring.lines.map((line) => ({
+    grams: line.grams,
+    filled: line.count,
+    left: line.count - jarring.removals.filter((removal) => removal.grams === line.grams).reduce((sum, removal) => sum + removal.count, 0),
+  }));
+}
+
+/**
+ * Story_020, AC1 (ADR005): adds up the jars left (Story_022: lines minus removals) per owner, then
+ * per honey type, harvest year and jar size. The signed-in user's own stock comes first, other
+ * owners by name. Rows: newest year first, then the honey type order of DEC-004, then the
+ * smallest jar first.
  */
 export function stockByOwner(jarrings: Jarring[], myId: string | undefined): OwnerStock[] {
   const owners = new Map<string, { ownerName: string; counts: Map<string, StockRow> }>();
   for (const jarring of jarrings) {
     const owner = owners.get(jarring.ownerId) ?? { ownerName: jarring.ownerName, counts: new Map() };
     owners.set(jarring.ownerId, owner);
-    for (const line of jarring.lines) {
+    for (const line of jarsLeft(jarring)) {
       const key = `${jarring.honeyType}|${jarring.harvestYear}|${line.grams}`;
       const row = owner.counts.get(key) ?? {
         honeyType: jarring.honeyType,
@@ -70,7 +82,7 @@ export function stockByOwner(jarrings: Jarring[], myId: string | undefined): Own
         grams: line.grams,
         count: 0,
       };
-      row.count += line.count;
+      row.count += line.left;
       owner.counts.set(key, row);
     }
   }

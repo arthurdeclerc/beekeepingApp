@@ -58,6 +58,9 @@ const inventoryRow = {
     { lot_number: '2026-01', hive_name: 'Hive A', hive_deleted: false, apiary_id: 'a1', apiary_name: 'Garden', kg_used: 15 },
     { lot_number: '2026-02', hive_name: 'Hive B', hive_deleted: true, apiary_id: null, apiary_name: 'Old field', kg_used: 2.5 },
   ],
+  removals: [
+    { id: 'r1', grams: 500, count: 1, reason: 'sold', removed_by_name: 'Demo', removed_at: '2026-12-07T10:00:00+00:00' },
+  ],
 };
 
 describe('parseJarring', () => {
@@ -74,6 +77,7 @@ describe('parseJarring', () => {
         { lotNumber: '2026-01', hiveName: 'Hive A', hiveDeleted: false, apiaryId: 'a1', apiaryName: 'Garden', kgUsed: 15 },
         { lotNumber: '2026-02', hiveName: 'Hive B', hiveDeleted: true, apiaryId: undefined, apiaryName: 'Old field', kgUsed: 2.5 },
       ],
+      removals: [{ id: 'r1', grams: 500, count: 1, reason: 'sold', removedByName: 'Demo', removedAt: '2026-12-07T10:00:00+00:00' }],
     });
   });
 
@@ -82,6 +86,9 @@ describe('parseJarring', () => {
     ['a line without count', { ...inventoryRow, lines: [{ grams: 500 }] }],
     ['a source with kg as text', { ...inventoryRow, sources: [{ ...inventoryRow.sources[0], kg_used: '15' }] }],
     ['an unknown honey type', { ...inventoryRow, honey_type: 'acacia' }],
+    ['removals that are not a list', { ...inventoryRow, removals: null }],
+    ['a removal with an unknown reason', { ...inventoryRow, removals: [{ ...inventoryRow.removals[0], reason: 'lost' }] }],
+    ['a removal without a name', { ...inventoryRow, removals: [{ ...inventoryRow.removals[0], removed_by_name: null }] }],
   ])('rejects %s', (_label, value) => {
     expect(() => parseJarring(value)).toThrow(ServiceError);
   });

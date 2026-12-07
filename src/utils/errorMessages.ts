@@ -19,6 +19,8 @@ export function messageForError(error: unknown): string {
         return 'This email already has a pending invitation for this apiary.';
       case 'over_remaining':
         return 'Some of this honey was just jarred by someone else. Check the kg left and try again.';
+      case 'over_stock':
+        return 'This jarring has fewer jars of that size left. Check the jars left and try again.';
       case 'unknown':
         break;
     }
