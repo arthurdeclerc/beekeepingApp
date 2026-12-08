@@ -66,16 +66,20 @@ export async function getApiaryReminders(apiaryId: string): Promise<Reminder[]> 
 }
 
 /**
- * Creates a reminder on one hive, or on the apiary when no hive is given (Story_012).
- * The database sets the creator and rejects read-only members ('forbidden') and invalid
- * titles ('invalid').
+ * Creates a reminder on one hive, or on the apiary when no hive is given (Story_012), and returns
+ * its id (Story_021: the notification is kept under it). The database sets the creator and rejects
+ * read-only members ('forbidden') and invalid titles ('invalid').
  */
-export async function addReminder(apiaryId: string, input: ReminderInput): Promise<void> {
+export async function addReminder(apiaryId: string, input: ReminderInput): Promise<string> {
   const target = input.hiveId === undefined ? { apiary_id: apiaryId } : { hive_id: input.hiveId };
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('reminders')
-    .insert({ ...target, title: input.title.trim(), due_date: input.dueDate });
+    .insert({ ...target, title: input.title.trim(), due_date: input.dueDate })
+    .select('id')
+    .single();
   if (error !== null) throw toServiceError(error);
+  if (typeof data?.id !== 'string') throw new ServiceError('unknown');
+  return data.id;
 }
 
 /**

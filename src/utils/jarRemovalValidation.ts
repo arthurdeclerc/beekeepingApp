@@ -1,4 +1,5 @@
-import type { JarRemovalInput, RemovalReason } from '../types/Jarring';
+import { jarsLeft } from './honeyInventory';
+import type { JarRemoval, JarRemovalInput, Jarring, RemovalReason } from '../types/Jarring';
 
 // Story_022: the fixed reasons, in the order the form shows them.
 export const REMOVAL_REASONS: readonly RemovalReason[] = ['sold', 'gift', 'own_use', 'broken'];
@@ -51,4 +52,16 @@ export function validateJarRemovalForm(
     return { errors, input: undefined };
   }
   return { errors, input: { jarringId, grams: size.grams, count, reason: form.reason } };
+}
+
+/**
+ * The jar sizes the remove-jars form offers, with the most jars it may take of each:
+ * - a new removal (Story_022): every size that still has jars left;
+ * - a changed removal (Story_026): only its own size, with the jars left plus its own count
+ *   (INV-STOCK-001), so it can grow into what is left or shrink.
+ */
+export function removalLimits(jarring: Jarring, removal: JarRemoval | undefined): { grams: number; left: number }[] {
+  const sizes = jarsLeft(jarring);
+  if (removal === undefined) return sizes.filter((size) => size.left > 0);
+  return sizes.filter((size) => size.grams === removal.grams).map((size) => ({ ...size, left: size.left + removal.count }));
 }

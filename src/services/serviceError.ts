@@ -41,6 +41,7 @@ export function toServiceError(error: PostgrestError): ServiceError {
     if (error.message === 'over_remaining') return new ServiceError('over_remaining');
     if (error.message === 'over_stock') return new ServiceError('over_stock');
     if (error.message === 'jarring_has_removals') return new ServiceError('has_removals');
+    if (error.message === 'removal_not_found') return new ServiceError('not_found');
     return new ServiceError('invalid');
   }
   if (/fetch|network/i.test(error.message)) return new ServiceError('network');

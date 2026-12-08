@@ -517,7 +517,9 @@ Generated 2026-11-28 by `story-writer`.
 - **Traceability:** CAP-008, BR-REMIND-001, INT-REMIND-001, OQ-011.
 - **Demo:** set a reminder for in 1 minute (test hook) and see the notification.
 - **Value:** reminders reach you.
-- **Open question for implementation:** the time of day of the notification is not specified in the analysis. The user must decide this before implementation (e.g. 08:00).
+- **Decisions (Arthur, 2026-12-08):**
+  - the time of day is chosen in Settings, per device (like Appearance), 08:00 by default; changing it moves the notifications already scheduled;
+  - a reminder whose notification moment has already passed when it is created (due today after that time, or overdue) gets no notification.
 
 ## Epic F: Honey (continued)
 
@@ -727,7 +729,7 @@ Generated 2026-11-28 by `story-writer`.
 ---
 
 ## Open questions
-- Story_021: the notification time of day (see the story).
+- Story_021: all resolved (time per device in Settings, 08:00 by default; no notification once that moment has passed).
 - Story_023: all resolved (OQ-026, OQ-027, OQ-028).
 - Story_024: all resolved (OQ-029 per device).
 - Story_025: all resolved (OQ-030: the harvests stay, only the kg per source changes).

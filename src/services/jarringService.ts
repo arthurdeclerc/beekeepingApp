@@ -2,7 +2,15 @@ import { supabase } from './supabaseClient';
 import { ServiceError, toServiceError } from './serviceError';
 import { HONEY_TYPES } from '../utils/honeyHarvestValidation';
 import { REMOVAL_REASONS } from '../utils/jarRemovalValidation';
-import type { JarRemoval, JarRemovalInput, JarrableHarvest, Jarring, JarringInput, JarringSource } from '../types/Jarring';
+import type {
+  JarRemoval,
+  JarRemovalInput,
+  JarrableHarvest,
+  Jarring,
+  JarringInput,
+  JarringSource,
+  RemovalReason,
+} from '../types/Jarring';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -239,5 +247,21 @@ export async function updateJarring(jarringId: string, input: JarringInput): Pro
  */
 export async function deleteJarring(jarringId: string): Promise<void> {
   const { error } = await supabase.rpc('delete_jarring', { p_jarring: jarringId });
+  if (error !== null) throw toServiceError(error);
+}
+
+/**
+ * Changes the count and reason of a removal (Story_026); its jar size stays. Locks the jarring
+ * like remove_jars. Errors: 'over_stock' when fewer jars are left than the new count needs;
+ * 'forbidden' without rights; 'not_found' when the removal was undone meanwhile.
+ */
+export async function updateJarRemoval(removalId: string, count: number, reason: RemovalReason): Promise<void> {
+  const { error } = await supabase.rpc('update_jar_removal', { p_removal: removalId, p_count: count, p_reason: reason });
+  if (error !== null) throw toServiceError(error);
+}
+
+/** Undoes a removal (Story_026): its jars are back in the stock. Errors: 'forbidden', 'not_found'. */
+export async function deleteJarRemoval(removalId: string): Promise<void> {
+  const { error } = await supabase.rpc('delete_jar_removal', { p_removal: removalId });
   if (error !== null) throw toServiceError(error);
 }

@@ -42,4 +42,9 @@ describe('toServiceError', () => {
     expect(toServiceError(pgError('P0001', 'jarring_has_removals')).reason).toBe('has_removals');
     expect(toServiceError(pgError('P0001', 'below_removed')).reason).toBe('invalid');
   });
+
+  // Story_026: the removal was undone by someone else.
+  it('maps removal_not_found to not_found', () => {
+    expect(toServiceError(pgError('P0001', 'removal_not_found')).reason).toBe('not_found');
+  });
 });

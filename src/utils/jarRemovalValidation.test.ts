@@ -1,4 +1,4 @@
-import { REMOVAL_REASONS, REMOVAL_REASON_LABELS, validateJarRemovalForm } from './jarRemovalValidation';
+import { REMOVAL_REASONS, REMOVAL_REASON_LABELS, removalLimits, validateJarRemovalForm } from './jarRemovalValidation';
 
 // Story_022: the remove-jars form of a jarring with 29 × 500 g and 0 × 250 g left.
 const left = [
@@ -39,5 +39,39 @@ describe('validateJarRemovalForm', () => {
 
   it('has a label for every reason', () => {
     expect(REMOVAL_REASONS.map((reason) => REMOVAL_REASON_LABELS[reason])).toEqual(['Sold', 'Gift', 'Own use', 'Broken']);
+  });
+});
+
+// Story_026: the limits of a new and a changed removal (30 x 500 g and 10 x 250 g; 3 + 2 of 500 g
+// and all 250 g removed).
+describe('removalLimits', () => {
+  const removal = (id: string, grams: number, count: number) => ({
+    id,
+    grams,
+    count,
+    reason: 'sold' as const,
+    removedByName: 'Demo',
+    removedAt: '2026-12-08T10:00:00Z',
+  });
+  const jarring = {
+    id: 'j1',
+    ownerId: 'o1',
+    ownerName: 'Demo',
+    jarringDate: '2026-08-01',
+    honeyType: 'summer' as const,
+    harvestYear: 2026,
+    lines: [{ grams: 250, count: 10 }, { grams: 500, count: 30 }],
+    sources: [],
+    removals: [removal('r1', 500, 3), removal('r2', 500, 2), removal('r3', 250, 10)],
+    canEdit: true,
+  };
+
+  it('offers the sizes with jars left for a new removal', () => {
+    expect(removalLimits(jarring, undefined)).toEqual([{ grams: 500, filled: 30, left: 25 }]);
+  });
+
+  it('offers only its own size with the jars left plus its own count when changing it (AC2)', () => {
+    expect(removalLimits(jarring, jarring.removals[0])).toEqual([{ grams: 500, filled: 30, left: 28 }]);
+    expect(removalLimits(jarring, jarring.removals[2])).toEqual([{ grams: 250, filled: 10, left: 10 }]);
   });
 });

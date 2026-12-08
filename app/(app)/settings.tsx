@@ -8,6 +8,7 @@ import { Alert } from '../../src/components/Alert';
 import { ReminderDefaultsForm } from '../../src/components/ReminderDefaultsForm';
 import { JarSizeList } from '../../src/components/JarSizeList';
 import { AppearanceSetting } from '../../src/components/AppearanceSetting';
+import { NotificationTimeSetting } from '../../src/components/NotificationTimeSetting';
 import { Divider } from '../../src/components/primitives/Divider';
 import { StyledButton } from '../../src/components/StyledButton';
 import { InputField } from '../../src/components/primitives/InputField';
@@ -26,6 +27,7 @@ import { layout } from '../../src/components/layout.styles';
  * Story_015: the user's follow-up days per action type.
  * Story_018: the user's jar sizes.
  * Story_024: Appearance (System / Light / Dark), remembered on this device.
+ * Story_021: the time of reminder notifications, on this device.
  */
 export default function SettingsScreen() {
   const colors = useColors();
@@ -113,6 +115,8 @@ export default function SettingsScreen() {
             />
             <Divider />
             <ReminderDefaultsForm initialValues={defaults} onSubmit={saveDefaults} />
+            <Divider />
+            <NotificationTimeSetting />
             <Divider />
             <JarSizeList sizes={sizes} onAdd={addSize} onRemove={removeSize} />
             <Divider />

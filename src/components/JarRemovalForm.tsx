@@ -8,14 +8,15 @@ import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
-import { jarsLeft } from '../utils/honeyInventory';
-import { REMOVAL_REASONS, REMOVAL_REASON_LABELS, validateJarRemovalForm } from '../utils/jarRemovalValidation';
+import { REMOVAL_REASONS, REMOVAL_REASON_LABELS, removalLimits, validateJarRemovalForm } from '../utils/jarRemovalValidation';
 import type { JarRemovalForm as Form, JarRemovalFormErrors } from '../utils/jarRemovalValidation';
-import type { JarRemovalInput, Jarring } from '../types/Jarring';
+import type { JarRemoval, JarRemovalInput, Jarring } from '../types/Jarring';
 
 interface JarRemovalFormProps {
   jarring: Jarring;
-  onRemove: (input: JarRemovalInput) => Promise<void>;
+  // Story_026: the removal to change; undefined for a new removal.
+  removal?: JarRemoval;
+  onSave: (input: JarRemovalInput) => Promise<void>;
   onClose: () => void;
 }
 
@@ -23,14 +24,15 @@ interface JarRemovalFormProps {
  * Story_022: takes jars out of one jarring. Only sizes with jars left can be chosen; with one such
  * size it is chosen already. The count starts at 1 ("one at a time"). A server error (e.g. someone
  * removed the last jars first) stays in the form; the inventory is reloaded by the store.
+ * Story_026: with a removal it changes that removal's count and reason; its size stays.
  */
-export function JarRemovalForm({ jarring, onRemove, onClose }: JarRemovalFormProps) {
+export function JarRemovalForm({ jarring, removal, onSave, onClose }: JarRemovalFormProps) {
   const colors = useColors();
-  const sizes = jarsLeft(jarring).filter((line) => line.left > 0);
+  const sizes = removalLimits(jarring, removal);
   const [form, setForm] = useState<Form>({
     grams: sizes.length === 1 ? sizes[0].grams : undefined,
-    countText: '1',
-    reason: undefined,
+    countText: String(removal?.count ?? 1),
+    reason: removal?.reason,
   });
   const [errors, setErrors] = useState<JarRemovalFormErrors>({});
   const [formError, setFormError] = useState<string | undefined>(undefined);
@@ -43,7 +45,7 @@ export function JarRemovalForm({ jarring, onRemove, onClose }: JarRemovalFormPro
     if (result.input === undefined) return;
     setIsSaving(true);
     try {
-      await onRemove(result.input);
+      await onSave(result.input);
       onClose();
     } catch (error) {
       setFormError(messageForError(error));
@@ -52,21 +54,23 @@ export function JarRemovalForm({ jarring, onRemove, onClose }: JarRemovalFormPro
   };
 
   return (
-    <Stack gap="sm" testID={`removal-form-${jarring.id}`}>
-      <Text weight="bold">Jar size</Text>
-      <Row gap="sm" wrap>
-        {sizes.map((size) => (
-          <ToggleChip
-            key={size.grams}
-            label={`${size.grams} g · ${size.left} left`}
-            isActive={form.grams === size.grams}
-            disabled={isSaving}
-            onPress={() => setForm((current) => ({ ...current, grams: size.grams }))}
-            role="radio"
-            testID={`removal-size-${size.grams}`}
-          />
-        ))}
-      </Row>
+    <Stack gap="sm" testID={`removal-form-${removal?.id ?? jarring.id}`}>
+      <Text weight="bold">{removal === undefined ? 'Jar size' : `${removal.grams} g jars`}</Text>
+      {removal === undefined && (
+        <Row gap="sm" wrap>
+          {sizes.map((size) => (
+            <ToggleChip
+              key={size.grams}
+              label={`${size.grams} g · ${size.left} left`}
+              isActive={form.grams === size.grams}
+              disabled={isSaving}
+              onPress={() => setForm((current) => ({ ...current, grams: size.grams }))}
+              role="radio"
+              testID={`removal-size-${size.grams}`}
+            />
+          ))}
+        </Row>
+      )}
       {errors.grams !== undefined && <Text size="sm" color={colors.danger}>{errors.grams}</Text>}
       <InputField
         label="Number of jars"
@@ -98,7 +102,12 @@ export function JarRemovalForm({ jarring, onRemove, onClose }: JarRemovalFormPro
           <Text size="sm" color={colors.danger}>{formError}</Text>
         </Alert>
       )}
-      <StyledButton label="Remove jars" onPress={() => void handleRemove()} isLoading={isSaving} testID="confirm-remove-jars" />
+      <StyledButton
+        label={removal === undefined ? 'Remove jars' : 'Save changes'}
+        onPress={() => void handleRemove()}
+        isLoading={isSaving}
+        testID="confirm-remove-jars"
+      />
       <StyledButton label="Cancel" variant="secondary" onPress={onClose} disabled={isSaving} testID="cancel-remove-jars" />
     </Stack>
   );
