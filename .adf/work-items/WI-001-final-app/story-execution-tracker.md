@@ -29,7 +29,7 @@
 | 25 | Story_022 | Remove jars from a jarring (sold, given away, ...) | F Honey | Done |
 | 26 | Story_025 | Edit or delete a jarring | F Honey | Done |
 | 27 | Story_026 | Edit or undo a jar removal | F Honey | Done |
-| 28 | Story_021 | Get a phone notification when a reminder is due | D Reminders | ToDo |
+| 28 | Story_021 | Get a phone notification when a reminder is due | D Reminders | Done |
 
 Order rationale:
 - Account and name first: every other story shows authors.

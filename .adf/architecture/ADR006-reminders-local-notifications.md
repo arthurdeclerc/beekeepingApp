@@ -12,6 +12,8 @@
   - The app keeps a map reminderId → notificationId in AsyncStorage, so it can cancel the notification when the reminder is done, deleted or its date changes.
   - Web: no notification, list only.
   - Permission denied: list only (INT-REMIND-001).
+  - Time of day (Arthur, 2026-12-08, Story_021): set in Settings per device (AsyncStorage), 08:00 by default; a changed time moves the scheduled notifications. A moment that has already passed gets no notification.
+  - The map also keeps title, text and due date, so the notifications can be moved to a new time.
 
 ## Alternatives
 - Remote push to all members (Expo push + server): out of scope (OQ-011).

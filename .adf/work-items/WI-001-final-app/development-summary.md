@@ -933,3 +933,40 @@ Branch: `story-026-edit-removal` (from `main` after PR #39). Date: 2026-12-08. S
 
 ### Notes
 - A removal keeps its "removed at" time and "by" when changed; the list shows who first removed the jars.
+
+## Story_021: Get a phone notification when a reminder is due
+Branch: `story-021-reminder-notifications`. Date: 2026-12-08. Nice-to-have. No migration. New dependency `expo-notifications` (~0.29.14, SDK 52, installed with `npx expo install`), as ADR006 foresaw.
+
+Decisions (Arthur, 2026-12-08): the time of day is set in Settings, per device, 08:00 by default; a reminder whose notification moment has already passed when it is created gets no notification.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Logic | `src/utils/reminderNotification.ts` (new) | Default 08:00, parsing the stored time, validating the Settings field (HH:MM), the notification moment (due date at that time, local time zone) and "only a moment still to come". |
+| Native | `src/services/reminderNotifications.ts` (new) | The only place that calls `expo-notifications`. Schedules a date notification on the `reminders` Android channel (created once per run, with a handler so it also shows while the app is open); asks permission once and does nothing when it is denied (INT-REMIND-001) or on web. Keeps the map reminderId → notification (id, title, text, due date) in AsyncStorage (ADR006); a damaged map counts as empty. Cancels one, cancels all (logout), and moves all to a new time. |
+| Service | `src/services/reminderService.ts` | `addReminder` returns the new reminder's id (insert … `select('id')`; the existing read policy allows it). |
+| State | `src/state/useReminderStore.ts`, `src/state/useAuthStore.ts` | After a reminder is saved: schedule (title = reminder title, text = hive name or "Whole apiary" · due today). After done or delete: cancel. Notification errors never fail the reminder action. `notificationTime` with load/save. Logout cancels all notifications on the phone. |
+| UI | `src/components/NotificationTimeSetting.tsx` (new), `app/(app)/settings.tsx` | "Reminder notifications" in Settings: a time field (HH:MM) and Save. On web a line says notifications come on the phone app only. |
+| Tests | `reminderNotification.test.ts`, `reminderNotifications.test.ts` (new), `cypress/e2e/settings.cy.ts` | See below. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 a reminder due today at the configured time notifies on the creating Android device | `notificationDate` / `shouldNotify` unit tests; scheduling code | Unit passing; **device test still to do** (needs the `.apk`) |
+| 2 completed or deleted before the due date: no notification | `completeReminder` / `deleteReminder` cancel via the stored map; map parser unit tests | Unit passing; device test still to do |
+| 3 permission denied: the app works without notifications | `hasPermission` returns false, nothing is scheduled, errors are swallowed; reminder specs pass unchanged | Passing (web); device test still to do |
+| 4 other members' devices get nothing | Notifications are only scheduled locally, by the device that saved the reminder (ADR006) | By design |
+
+### Verification
+- `npm test`: 244/244 (24 new). `tsc` app + Cypress: OK.
+- Cypress (hosted DB, web): `settings.cy.ts` 3/3 (the first run hit a Supabase request of more than 10 s in the `beforeEach`; the rerun passed), `reminders.cy.ts` 3/3, `reminderSuggestion.cy.ts` 2/2; full suite **43/43** in one run.
+- **Not tested: Android.** As the story says, this needs a manual test with the `.apk` on a real phone:
+  1. Settings → set the time to a few minutes from now → Save.
+  2. Create a reminder due today → allow notifications when asked → the notification comes at that time, also with the app closed.
+  3. Create another one due today, mark it done → no notification.
+  4. Deny the permission (Android settings) → creating reminders still works.
+
+### Notes
+- `shortcut:` in `useReminderStore.ts`: a reminder done or deleted on another device (or by another member) still notifies on the creating phone, because that phone only cancels what it did itself. Upgrade: on loading an apiary's reminders, cancel the notifications of the ones that are done or gone.
+- Logout cancels all scheduled notifications on the phone (privacy: the next person on the phone must not get them). Logging in again does not bring them back.
+- Android may deliver the notification a few minutes late when the phone is idle (inexact alarm); no exact-alarm permission was added.

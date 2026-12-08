@@ -114,6 +114,7 @@ To create your own account, use **Create account** on the login screen with regi
 - [x] Reminders on a hive or a whole apiary, overdue ones first
 - [x] Follow-up reminder suggested after a varroa treatment (14 days), feeding (7) or inspection (9)
 - [x] Settings: your own follow-up days per action type
+- [x] Phone notification on a reminder's due date, on the phone that created it, at a time you set in Settings (08:00 by default)
 - [x] Honey harvest per hive (kg, honey type) with an automatic lot number per owner
 - [x] Settings: your own jar sizes (starts with 250, 450, 500 and 1000 g)
 - [x] Jar honey from one or more harvests (same honey type and year), with the kg left per harvest
