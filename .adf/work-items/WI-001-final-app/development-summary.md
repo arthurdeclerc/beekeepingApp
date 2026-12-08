@@ -903,3 +903,33 @@ Decision (Arthur, 2026-12-07, OQ-030): the harvests of a jarring stay; only the 
 ### Notes
 - The kg limit per harvest in the form uses the kg left when the Honey screen was loaded; when someone used the honey in between, the server refuses with the "jarred by someone else" message.
 - A mixed jarring that a user sees through one apiary but can't jar from all its harvests shows no "Edit jarring" (as for jarring itself); that user can still remove jars (Story_022).
+
+## Story_026: Edit or undo a jar removal
+Branch: `story-026-edit-removal` (from `main` after PR #39). Date: 2026-12-08. Source: user feedback round 1 (CR-003). Migration `025_edit_jar_removals.sql`.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `supabase/migrations/025_edit_jar_removals.sql` | `update_jar_removal` (count, reason; the size stays) and `delete_jar_removal` (undo). Both lock the removal's jarring like `remove_jars` (helper `lock_removal_jarring`, not callable by users) and use the same roles (`can_manage_jarring`). INV-STOCK-001: a new count ≤ the jars of that size minus the jarring's other removals of it. |
+| Service | `src/services/jarringService.ts`, `serviceError.ts` | `updateJarRemoval`, `deleteJarRemoval`; `removal_not_found` maps to `not_found` ("This item no longer exists"). |
+| State | `src/state/useJarringStore.ts` | `updateJarRemoval`, `deleteJarRemoval`. The reload-after-change (and the reload on `over_stock`) of `removeJars` is now one local `changeStock`, used by all three. |
+| Logic | `src/utils/jarRemovalValidation.ts` | `removalLimits`: a new removal gets the sizes with jars left; a changed removal only its own size, with the jars left plus its own count. The form validation is reused unchanged. |
+| UI | `src/components/JarRemovalForm.tsx`, `app/(app)/honey/index.tsx` | The remove form takes an optional removal: then it shows its size as text (no chips), starts with its count and reason, and saves the change. On the card each removal gets "Change", which opens that form with "Undo removal" (confirmation). One form is open per card at a time. |
+| Tests | `jarRemovalValidation.test.ts`, `serviceError.test.ts`, `cypress/e2e/editRemoval.cy.ts` (new) | See below. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 undo a removal of 1 sold: back from 29 to 30, also in the totals | SQL; `editRemoval.cy.ts` (after an edit to 3: undo → 30 jars, no removal left) | Passing |
+| 2 1 → 3 jars leaves 27; above what is left rejected | SQL (with another removal of 2: 28 allowed, 29 `over_stock`; count 0 `invalid_removal`); `removalLimits` unit; Cypress (31 rejected, 3 → 27 jars) | Passing |
+| 3 reason sold → gift shows the new reason | SQL; Cypress ("3 × 500 g gift") | Passing |
+| 4 read-only can't edit or undo | SQL (read-only member: both `not_allowed`; contributor may do both); read-only members see no jarrings (Story_020) | Passing |
+
+### Verification
+- SQL (hosted, each in `begin; … rollback;`, as the demo owner and a second account): the cases above.
+- `npm test`: 220/220. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `editRemoval.cy.ts` 1/1 (it deletes its jarring at the end); full suite **43/43** in one run.
+- Not tested: concurrent changes (the jarring lock); Android.
+
+### Notes
+- A removal keeps its "removed at" time and "by" when changed; the list shows who first removed the jars.
