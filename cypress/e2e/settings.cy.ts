@@ -30,4 +30,10 @@ describe('Settings', () => {
     cy.get('[data-testid="save-display-name-button"]').click();
     cy.get('[data-testid="settings-saved"]').scrollIntoView().should('be.visible');
   });
+
+  // Story_021: notifications only exist in the phone app; the web build says so instead of a time field.
+  it('explains that reminder notifications are for the phone app', () => {
+    cy.get('[data-testid="notification-time-web"]').scrollIntoView().should('be.visible');
+    cy.get('[data-testid="notification-time-input"]').should('not.exist');
+  });
 });

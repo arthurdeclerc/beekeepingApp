@@ -14,6 +14,7 @@ import {
   signUp as signUpService,
   watchSession,
 } from '../services/authService';
+import { cancelAllReminderNotifications } from '../services/reminderNotifications';
 import { getMyDisplayName, updateMyDisplayName } from '../services/profileService';
 import { nameOrEmail } from '../utils/displayName';
 import type { Credentials, RegistrationInput } from '../types/Auth';
@@ -79,6 +80,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   logout: async () => {
     await logoutService();
+    // Story_021: the next person on this phone must not get this user's reminder notifications.
+    await cancelAllReminderNotifications().catch(() => undefined);
     useApiaryStore.getState().reset();
     useHiveStore.getState().reset();
     useHiveActionStore.getState().reset();
