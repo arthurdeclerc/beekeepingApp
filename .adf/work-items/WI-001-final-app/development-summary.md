@@ -1180,3 +1180,24 @@ Existing lot numbers were checked before adding the constraint: one harvest (`20
 - Cypress (hosted DB): full suite **52/52** in one run.
 - Security advisors: only the known ones.
 - Not tested: Android.
+
+## Story_034: A failed connection does not count as a wrong password
+Branch: `story-034-login-connection` (stacked on Story_038, PR #50). Date: 2026-12-22. Change request CR-006. No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Screen | `app/login.tsx` | After a connection error the typed password stays and the attempt is not counted. Every other error works as before. |
+| Tests | `cypress/e2e/login.cy.ts` | See below. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 after five connection errors the user can try again at once | Cypress: five blocked requests, then a successful login | Passing |
+| 2 the password stays and the message says it is the connection | Cypress: checked after each of the five | Passing |
+| 3 five wrong passwords lock the form, the password is cleared each time | Cypress with a faked server answer | Passing; the 30 seconds themselves are not waited for (unchanged code) |
+
+### Verification
+- `npm test`: 284/284. `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `login.cy.ts` 7/7 (2 new); full suite **54/54** in one run.
+- Not tested: Android; a real bad connection.

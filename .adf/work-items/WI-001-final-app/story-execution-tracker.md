@@ -39,7 +39,7 @@
 | 35 | Story_036 | No more notifications for an apiary I left or deleted | D Reminders | Done |
 | 36 | Story_037 | Choose again when a harvest was used up while I was jarring | F Honey | Done |
 | 37 | Story_038 | Every accepted lot number leaves room for the next harvest | F Honey | Done |
-| 38 | Story_034 | A failed connection does not count as a wrong password | A Account & Profile | ToDo |
+| 38 | Story_034 | A failed connection does not count as a wrong password | A Account & Profile | Done |
 | 39 | Story_040 | See the right date for something done just after midnight | C Hive log | ToDo |
 | 40 | Story_039 | Read correct texts on the honey screens | F Honey | ToDo |
 
