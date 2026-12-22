@@ -754,7 +754,7 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** install the file on a phone and log in.
 - **Value:** without this there is nothing to hand in; Android has never been tested.
 - **Out of scope:** Google Play, iOS, and the upload to Toledo. Arthur uploads the file himself: only one attempt is allowed.
-- **Open questions:** OQ-031 (package name).
+- **Decision (Arthur, 2026-12-22):** the package name is `be.arthurdeclerc.hivemind` (OQ-031).
 
 ### Story_030: Open or refresh any page of the web app
 - **Epic:** H | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** UI, Test | **Dependencies:** none
@@ -998,7 +998,7 @@ Generated 2026-11-28 by `story-writer`.
 - Story_023: all resolved (OQ-026, OQ-027, OQ-028).
 - Story_024: all resolved (OQ-029 per device).
 - Story_025: all resolved (OQ-030: the harvests stay, only the kg per source changes).
-- Story_029: OQ-031, which Android package name? It is fixed once people have the app. Proposal: `be.arthurdeclerc.hivemind`.
+- Story_029: resolved (OQ-031: `be.arthurdeclerc.hivemind`).
 - Story_033: OQ-032, should logging out end only the session on that device? Proposal: yes, in line with CR-004. If not, Story_033 is dropped.
 - No other open product questions. All analysis OQs are resolved.
 
