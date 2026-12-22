@@ -24,11 +24,11 @@ export interface HarvestForm {
 export type HarvestFormErrors = Partial<Record<'harvestDate' | 'kg' | 'lotNumber', string>>;
 
 /**
- * Story_017, INV-HONEY-001: YYYY-NN (two or more digits) where YYYY is the harvest year.
- * Same rule as the database check (migration 018).
+ * Story_017, INV-HONEY-001: YYYY-NN (two to five digits) where YYYY is the harvest year.
+ * Same rule as the database check (migration 026, Story_038).
  */
 export function isValidLotNumber(lotNumber: string, harvestDate: string): boolean {
-  return /^\d{4}-\d{2,}$/.test(lotNumber) && lotNumber.slice(0, 4) === harvestDate.slice(0, 4);
+  return /^\d{4}-\d{2,5}$/.test(lotNumber) && lotNumber.slice(0, 4) === harvestDate.slice(0, 4);
 }
 
 /** A saved harvest that is (partly) in jars (Story_019): kg used and the harvest year it keeps. */
@@ -61,7 +61,7 @@ export function validateHarvestForm(
   }
   const lotNumber = form.lotNumber.trim();
   if (isEditing && !isValidLotNumber(lotNumber, form.harvestDate)) {
-    errors.lotNumber = `Use YYYY-NN with the harvest year, e.g. ${form.harvestDate.slice(0, 4)}-01.`;
+    errors.lotNumber = `Use YYYY-NN with the harvest year and 2 to 5 digits, e.g. ${form.harvestDate.slice(0, 4)}-01.`;
   }
   if (kg === undefined || Object.keys(errors).length > 0) return { errors, input: undefined };
   return {
