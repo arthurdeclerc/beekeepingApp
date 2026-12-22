@@ -30,6 +30,18 @@
 | 26 | Story_025 | Edit or delete a jarring | F Honey | Done |
 | 27 | Story_026 | Edit or undo a jar removal | F Honey | Done |
 | 28 | Story_021 | Get a phone notification when a reminder is due | D Reminders | Done |
+| 29 | Story_030 | Open or refresh any page of the web app | H Release and reliability | ToDo |
+| 30 | Story_029 | Install HiveMind on an Android phone | H Release and reliability | ToDo |
+| 31 | Story_031 | See what went wrong when a page cannot load, and try again | H Release and reliability | ToDo |
+| 32 | Story_032 | Log out completely, also without network | A Account & Profile | ToDo |
+| 33 | Story_033 | Log out on this device only | A Account & Profile | ToDo |
+| 34 | Story_035 | Get the reminder notification while the app is open | D Reminders | ToDo |
+| 35 | Story_036 | No more notifications for an apiary I left or deleted | D Reminders | ToDo |
+| 36 | Story_037 | Choose again when a harvest was used up while I was jarring | F Honey | ToDo |
+| 37 | Story_038 | Every accepted lot number leaves room for the next harvest | F Honey | ToDo |
+| 38 | Story_034 | A failed connection does not count as a wrong password | A Account & Profile | ToDo |
+| 39 | Story_040 | See the right date for something done just after midnight | C Hive log | ToDo |
+| 40 | Story_039 | Read correct texts on the honey screens | F Honey | ToDo |
 
 Order rationale:
 - Account and name first: every other story shows authors.
@@ -40,3 +52,8 @@ Order rationale:
 - Dark mode (CR-002) follows the restyle: it adds a dark set to the colour roles Story_023 defines.
 - User feedback round 1 (CR-003..005, 2026-12-05) comes before the remaining nice-to-have: the role explanation first (small), then staying logged in (affects every phone user), then the honey corrections in dependency order (022 → 025 → 026).
 - Nice-to-have last.
+- App review (CR-006, 2026-12-22):
+  - first what stops others from using the app: the 404s on the live site (small), then the Android build, early enough to fix what the phone shows;
+  - then loading errors and logout, then the notifications (these need the `.apk`), then honey, then the small ones;
+  - 029 to 031 matter most for the deadline. Whatever is not done by then can be left out without breaking anything;
+  - after the last story, build the `.apk` again and repeat the checklist of Story_029 before the upload. Toledo shows two dates (2026-12-31 on "Deadlines", 2027-01-03 on the assignment) and allows one attempt.
