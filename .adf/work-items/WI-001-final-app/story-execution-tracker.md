@@ -31,7 +31,7 @@
 | 27 | Story_026 | Edit or undo a jar removal | F Honey | Done |
 | 28 | Story_021 | Get a phone notification when a reminder is due | D Reminders | Done |
 | 29 | Story_030 | Open or refresh any page of the web app | H Release and reliability | Done |
-| 30 | Story_029 | Install HiveMind on an Android phone | H Release and reliability | ToDo |
+| 30 | Story_029 | Install HiveMind on an Android phone | H Release and reliability | Doing |
 | 31 | Story_031 | See what went wrong when a page cannot load, and try again | H Release and reliability | ToDo |
 | 32 | Story_032 | Log out completely, also without network | A Account & Profile | ToDo |
 | 33 | Story_033 | Log out on this device only | A Account & Profile | ToDo |

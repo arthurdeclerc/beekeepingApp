@@ -993,3 +993,25 @@ Branch: `story-030-open-any-page` (on top of `stories-app-review`, PR #42). Date
 - `npm test`: 266/266 (19 new). `tsc` app: OK. `expo export` lists one HTML file per route; the rewrites match those names.
 - Vercel preview (2026-12-22): all 22 routes return 200 with their own page; `/details/x`, `/nope` and `/apiary/x/nope` return 404; `/sw.js` and `/manifest.json` still work. Logged out, `/register` opens and a hive page leads to the login screen.
 - Cypress not run: it uses the dev server, which does not read `vercel.json`, and only unused code was removed.
+
+## Story_029: Install HiveMind on an Android phone (configuration only)
+Branch: `story-029-android-app`. Date: 2026-12-22. Change request CR-006. **In progress:** Arthur asked not to build the `.apk` yet (2026-12-22). No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Native | `app.json` | `android.package` `be.arthurdeclerc.hivemind` (OQ-031), which an Android build needs. Slug and scheme are `hivemind` instead of the starter values; nothing in the code uses them. |
+| Docs | `README.md` | How to build the `.apk`, and why the build needs the Supabase settings. |
+
+`eas.json` is unchanged: the `preview` profile (internal distribution) already gives an `.apk`.
+
+### Verification
+- `npx expo config --type introspect`: name HiveMind, the new package name, portrait.
+- `npx expo export --platform android`: the JavaScript bundles for Android and contains the Supabase URL.
+- `expo-notifications` declares the Android 13 notification permission itself, so no extra configuration is needed for it.
+- `npx expo-doctor`: 17/18, same as before (the `storybook` script name). `npm test`: 266/266. `tsc`: OK.
+- Not checked: the native build itself, and anything on a phone.
+
+### Still to do (all acceptance criteria)
+1. Link the EAS project (`eas init`) and build the `.apk`.
+2. On a real phone: AC1 to AC5 of the story, in light and dark mode, including the manual checks of Story_021 and Story_027.

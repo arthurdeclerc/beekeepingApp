@@ -193,6 +193,17 @@ To create your own account, use **Create account** on the login screen with regi
 - `npx expo start --tunnel` runs it on a phone with Expo Go (the tunnel is needed on Eduroam).
 - `npx expo export -p web` builds the web app (with the service worker) into `dist/`.
 
+### Android app (`.apk`)
+
+Built in the cloud by [EAS](https://docs.expo.dev/build/setup/), with a free Expo account:
+
+1. `npx eas-cli@latest login`
+2. `npx eas-cli@latest init` (only the first time: links the project and adds its `projectId` to `app.json`; commit that)
+3. `npx eas-cli@latest build --platform android --profile preview` gives a link to the `.apk`.
+
+EAS skips files in `.gitignore`, so the build does not get your `.env`. Either add the two `EXPO_PUBLIC_…` variables
+to the EAS project, or keep an `.easignore` that does not list `.env`. Without them the app cannot reach Supabase.
+
 ## Tests
 
 Unit tests (Jest, `jest-expo`):
