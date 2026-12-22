@@ -1099,3 +1099,30 @@ Branch: `story-033-logout-this-device`. Date: 2026-12-22. Change request CR-006.
 
 ### Notes
 - There is no "log out everywhere" button (out of scope), so a lost phone stays logged in.
+
+## Story_036: No more notifications for an apiary I left or deleted
+Branch: `story-036-cancel-apiary-notifications`. Date: 2026-12-22. Change request CR-006. No migration, no new dependency. Done before Story_035, which needs the `.apk` to confirm its problem first.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| State | `src/state/useApiaryStore.ts` | Deleting and leaving first read the apiary's reminders (its own and those of its hives) and afterwards cancel their notifications on this device. |
+| Tests | `useApiaryStore.test.ts` | See below. |
+
+The stored notifications don't know their apiary, and a hive reminder moves with its hive. Asking the server right before the removal is therefore correct after a move, and also works for notifications planned before this change.
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 no notifications after leaving | Unit: apiary and hive reminder cancelled | Passing; on a phone: open |
+| 2 the same after deleting | Unit | Passing; on a phone: open |
+| 3 other apiaries still notify | Unit: the other notification stays planned | Passing; on a phone: open |
+
+### Verification
+- `npm test`: 280/280 (4 new, also: a failed delete keeps the notifications). `tsc`: OK.
+- Cypress (hosted DB): full suite **52/52** in one run. It covers deleting and leaving, not the notifications: the web app has none.
+- Not tested: Android, including the story's manual test (plan reminders in two apiaries, delete one).
+
+### Notes
+- If only reading the reminders fails, the apiary is still removed but its notifications stay planned (`shortcut:` comment in the store).
+- Known limit (ADR006): being removed by the owner, or a reminder completed on another device, does not cancel the notification here.

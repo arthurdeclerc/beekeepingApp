@@ -6,6 +6,8 @@ import {
   updateApiary as updateApiaryService,
 } from '../services/apiaryService';
 import { leaveApiary as leaveApiaryService } from '../services/memberService';
+import { cancelReminderNotification } from '../services/reminderNotifications';
+import { getApiaryReminders } from '../services/reminderService';
 import { messageForError } from '../utils/errorMessages';
 import type { Apiary, ApiaryInput } from '../types/Apiary';
 
@@ -32,6 +34,20 @@ const initialState = {
   isLoading: false,
   error: undefined,
 };
+
+/**
+ * Story_036: runs `remove` (delete or leave the apiary) and then cancels the notifications this device
+ * planned for the apiary and its hives. The reminders are read from the server and before `remove`:
+ * afterwards they can't be read any more, and a hive reminder may have moved here with its hive.
+ * A notification problem never fails the removal, and a failed removal keeps the notifications.
+ */
+async function removeWithNotifications(apiaryId: string, remove: (id: string) => Promise<void>): Promise<void> {
+  // shortcut: if only this read fails, the notifications stay planned; keep the apiary id per
+  // notification if that turns out to happen.
+  const reminders = await getApiaryReminders(apiaryId).catch(() => []);
+  await remove(apiaryId);
+  for (const { id } of reminders) await cancelReminderNotification(id).catch(() => undefined);
+}
 
 export const useApiaryStore = create<ApiaryState>((set) => ({
   ...initialState,
@@ -60,12 +76,12 @@ export const useApiaryStore = create<ApiaryState>((set) => ({
     return updated;
   },
   deleteApiary: async (id) => {
-    await deleteApiaryService(id);
+    await removeWithNotifications(id, deleteApiaryService);
     set((state) => ({ apiaries: state.apiaries.filter((apiary) => apiary.id !== id) }));
   },
   // Story_007: leave a shared apiary; it disappears from the list right away.
   leaveApiary: async (id) => {
-    await leaveApiaryService(id);
+    await removeWithNotifications(id, leaveApiaryService);
     set((state) => ({ apiaries: state.apiaries.filter((apiary) => apiary.id !== id) }));
   },
   // Called on logout so the next user never sees someone else's data.
