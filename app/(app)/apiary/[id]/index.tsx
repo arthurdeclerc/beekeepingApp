@@ -7,7 +7,9 @@ import { Alert } from '../../../../src/components/Alert';
 import { ConfirmAction } from '../../../../src/components/ConfirmAction';
 import { ApiarySwitcher } from '../../../../src/components/ApiarySwitcher';
 import { HiveCard } from '../../../../src/components/HiveCard';
+import { LoadError } from '../../../../src/components/LoadError';
 import { ReminderList } from '../../../../src/components/ReminderList';
+import { ApiaryLoadingScreen } from '../../../../src/components/ApiaryLoadingScreen';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { Badge } from '../../../../src/components/primitives/Badge';
 import { EmptyState } from '../../../../src/components/primitives/EmptyState';
@@ -73,17 +75,7 @@ export default function ApiaryDetailScreen() {
     }
   };
 
-  if (!hasLoaded) {
-    return (
-      <Screen padding="lg">
-        <Stack gap="md">
-          <Skeleton height={32} width="60%" />
-          <Skeleton height={20} width="40%" />
-          <Skeleton height={80} borderRadius={12} />
-        </Stack>
-      </Screen>
-    );
-  }
+  if (!hasLoaded) return <ApiaryLoadingScreen />;
 
   if (apiary === undefined) {
     return (
@@ -127,7 +119,7 @@ export default function ApiaryDetailScreen() {
           <Text size="lg" weight="bold">Reminders</Text>
           {reminders === undefined && remindersError === undefined && <Skeleton height={76} borderRadius={12} />}
           {reminders === undefined && remindersError !== undefined && (
-            <Text size="sm" color={colors.danger}>{remindersError}</Text>
+            <LoadError message={remindersError} onRetry={() => void loadReminders(apiary.id)} testID="reminders-error" />
           )}
           {reminders?.length === 0 && (
             <EmptyState title="No reminders" description="Planned work for this apiary and its hives shows up here." />
@@ -154,7 +146,7 @@ export default function ApiaryDetailScreen() {
           <Text size="lg" weight="bold">Hives</Text>
           {hives === undefined && hivesError === undefined && <Skeleton height={76} borderRadius={12} />}
           {hives === undefined && hivesError !== undefined && (
-            <Text size="sm" color={colors.danger}>{hivesError}</Text>
+            <LoadError message={hivesError} onRetry={() => void loadHives(apiary.id)} testID="hives-error" />
           )}
           {hives?.length === 0 && (
             <EmptyState title="No hives yet" description="Hives you add to this apiary will show up here." />

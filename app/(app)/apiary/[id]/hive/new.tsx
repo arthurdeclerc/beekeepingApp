@@ -4,10 +4,10 @@ import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router'
 import { useApiaryStore } from '../../../../../src/state/useApiaryStore';
 import { useHiveStore } from '../../../../../src/state/useHiveStore';
 import { HiveForm } from '../../../../../src/components/HiveForm';
+import { ApiaryLoadingScreen } from '../../../../../src/components/ApiaryLoadingScreen';
 import { StyledButton } from '../../../../../src/components/StyledButton';
 import { EmptyState } from '../../../../../src/components/primitives/EmptyState';
 import { Screen } from '../../../../../src/components/primitives/Screen';
-import { Skeleton } from '../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../src/components/primitives/Text';
 import { useColors } from '../../../../../src/theme/scheme';
@@ -33,13 +33,7 @@ export default function NewHiveScreen() {
     router.back();
   };
 
-  if (!hasLoaded) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
-  }
+  if (!hasLoaded) return <ApiaryLoadingScreen />;
 
   if (apiary === undefined || !canAddHives(apiary.role)) {
     return (

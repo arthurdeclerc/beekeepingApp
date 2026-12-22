@@ -5,12 +5,12 @@ import { useApiaryStore } from '../../../../src/state/useApiaryStore';
 import { useHiveActionStore } from '../../../../src/state/useHiveActionStore';
 import { useHiveStore } from '../../../../src/state/useHiveStore';
 import { HiveActionForm } from '../../../../src/components/HiveActionForm';
+import { ApiaryLoadingScreen } from '../../../../src/components/ApiaryLoadingScreen';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { ToggleChip } from '../../../../src/components/ToggleChip';
 import { EmptyState } from '../../../../src/components/primitives/EmptyState';
 import { Row } from '../../../../src/components/primitives/Row';
 import { Screen } from '../../../../src/components/primitives/Screen';
-import { Skeleton } from '../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../src/components/primitives/Stack';
 import { Text } from '../../../../src/components/primitives/Text';
 import { canLogActions } from '../../../../src/utils/apiaryPermissions';
@@ -55,15 +55,17 @@ export default function BatchActionScreen() {
 
   const apiary = apiaries.find((candidate) => candidate.id === id);
 
-  if (!hasLoaded || hives === undefined || selectedIds === undefined) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
+  if (!hasLoaded || (apiary !== undefined && (hives === undefined || selectedIds === undefined))) {
+    return <ApiaryLoadingScreen hivesOf={id} />;
   }
 
-  if (apiary === undefined || !canLogActions(apiary.role) || hives.length === 0) {
+  if (
+    apiary === undefined ||
+    hives === undefined ||
+    selectedIds === undefined ||
+    !canLogActions(apiary.role) ||
+    hives.length === 0
+  ) {
     return (
       <Screen padding="lg">
         <EmptyState

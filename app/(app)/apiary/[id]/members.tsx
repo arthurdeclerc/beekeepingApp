@@ -6,6 +6,7 @@ import { useMemberStore } from '../../../../src/state/useMemberStore';
 import { Alert } from '../../../../src/components/Alert';
 import { ConfirmAction } from '../../../../src/components/ConfirmAction';
 import { OwnerInvitationList } from '../../../../src/components/OwnerInvitationList';
+import { ApiaryLoadingScreen } from '../../../../src/components/ApiaryLoadingScreen';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { ToggleChip } from '../../../../src/components/ToggleChip';
 import { Badge } from '../../../../src/components/primitives/Badge';
@@ -55,13 +56,7 @@ export default function MembersScreen() {
 
   const apiary = apiaries.find((candidate) => candidate.id === id);
 
-  if (!hasLoaded) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
-  }
+  if (!hasLoaded) return <ApiaryLoadingScreen />;
 
   if (apiary === undefined || !canInvite(apiary.role)) {
     return (
