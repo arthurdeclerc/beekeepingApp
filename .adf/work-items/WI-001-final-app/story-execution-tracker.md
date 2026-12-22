@@ -37,7 +37,7 @@
 | 33 | Story_033 | Log out on this device only | A Account & Profile | Done |
 | 34 | Story_035 | Get the reminder notification while the app is open | D Reminders | ToDo |
 | 35 | Story_036 | No more notifications for an apiary I left or deleted | D Reminders | Done |
-| 36 | Story_037 | Choose again when a harvest was used up while I was jarring | F Honey | ToDo |
+| 36 | Story_037 | Choose again when a harvest was used up while I was jarring | F Honey | Done |
 | 37 | Story_038 | Every accepted lot number leaves room for the next harvest | F Honey | ToDo |
 | 38 | Story_034 | A failed connection does not count as a wrong password | A Account & Profile | ToDo |
 | 39 | Story_040 | See the right date for something done just after midnight | C Hive log | ToDo |

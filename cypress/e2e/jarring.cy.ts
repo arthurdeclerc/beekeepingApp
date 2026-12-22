@@ -30,6 +30,28 @@ function openJarring() {
   cy.get('[data-testid="jarring-date-input"]').should('be.visible');
 }
 
+/** What the jar screen loaded: the harvests, and the request to repeat as "someone else". */
+interface LoadedHarvests {
+  request: { url: string; headers: Record<string, string | string[]> };
+  response?: { body: { id: string; lot_number: string }[] };
+}
+
+/** Story_037: jars `kg` of a harvest outside the open screen, as another beekeeper would. */
+function useUpElsewhere({ request, response }: LoadedHarvests, lotNumber: string, kg: number) {
+  const harvest = response?.body.find((row) => row.lot_number === lotNumber);
+  cy.request({
+    method: 'POST',
+    url: request.url.replace('jarrable_harvests', 'create_jarring'),
+    headers: { apikey: request.headers['apikey'], authorization: request.headers['authorization'] },
+    body: {
+      p_jarring_date: '2026-08-01',
+      p_sources: [{ harvest_id: harvest?.id, kg }],
+      p_lines: [{ grams: 250, count: 1 }],
+    },
+    log: false,
+  });
+}
+
 describe('Jar honey', () => {
   it('jars from one and from two harvests, checks kg, weight and mixing, and locks the harvest', function () {
     // `as string | undefined`: Cypress.env() returns any.
@@ -100,6 +122,35 @@ describe('Jar honey', () => {
     cy.get('[data-testid="harvest-kg-input"]').clear().type('16');
     cy.get('[data-testid="save-harvest-button"]').scrollIntoView().click();
     cy.contains('17 kg of this harvest is already in jars. Enter at least that.').scrollIntoView().should('be.visible');
+
+    // Story_037: lot 2026-03 is used up by someone else while it is picked together with 2026-01
+    cy.intercept('POST', '**/rest/v1/rpc/jarrable_harvests*').as('harvests');
+    openJarring();
+    cy.wait('@harvests').then((loaded) => {
+      cy.get('[data-testid="jarring-harvest-2026-01"]').click();
+      cy.get('[data-testid="jarring-kg-2026-01"]').type('1');
+      cy.get('[data-testid="jarring-harvest-2026-03"]').scrollIntoView().click();
+      cy.get('[data-testid="jarring-kg-2026-03"]').type('2');
+      cy.get('[data-testid="jarring-count-250"]').scrollIntoView().type('4');
+      useUpElsewhere(loaded, '2026-03', 2);
+      cy.get('[data-testid="save-jarring-button"]').scrollIntoView().click();
+      // AC1 + AC2: it says so, drops that harvest and keeps the rest; saving again works
+      cy.get('[data-testid="jarring-error"]').should('contain', 'A chosen harvest is no longer available.');
+      cy.get('[data-testid="jarring-harvest-2026-03"]').should('not.exist');
+      cy.get('[data-testid="jarring-kg-2026-01"]').should('have.value', '1');
+      cy.get('[data-testid="jarring-count-250"]').should('have.value', '4');
+      cy.get('[data-testid="save-jarring-button"]').scrollIntoView().click();
+      cy.get('[data-testid="jarring-saved"]').should('contain', 'Saved: 4 jars.');
+
+      // The last harvest with honey left is used up: the message still shows above the empty list
+      cy.get('[data-testid="jarring-harvest-2026-02"]').scrollIntoView().click();
+      cy.get('[data-testid="jarring-kg-2026-02"]').type('4');
+      cy.get('[data-testid="jarring-count-250"]').scrollIntoView().type('16');
+      useUpElsewhere(loaded, '2026-02', 4);
+      cy.get('[data-testid="save-jarring-button"]').scrollIntoView().click();
+      cy.get('[data-testid="jarring-error"]').should('contain', 'A chosen harvest is no longer available.');
+      cy.contains(':visible', 'No honey to jar').should('exist');
+    });
   });
 });
 

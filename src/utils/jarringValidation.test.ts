@@ -1,4 +1,11 @@
-import { canJarTogether, jarringTotals, toJarringForm, validateJarringEdit, validateJarringForm } from './jarringValidation';
+import {
+  canJarTogether,
+  dropGoneHarvests,
+  jarringTotals,
+  toJarringForm,
+  validateJarringEdit,
+  validateJarringForm,
+} from './jarringValidation';
 import type { JarrableHarvest, Jarring } from '../types/Jarring';
 
 // Story_019: the jarring form (INV-HONEY-003/004, OQ-023).
@@ -45,6 +52,26 @@ describe('jarringTotals', () => {
 
   it('has no float errors for 2-decimal kg', () => {
     expect(jarringTotals({ jarringDate: '', kgTexts: { a: '0.29', b: '0.58' }, countTexts: {} }).usedGrams).toBe(870);
+  });
+});
+
+// Story_037: someone else used up a chosen harvest.
+describe('dropGoneHarvests', () => {
+  const form = { jarringDate: '2026-08-01', kgTexts: { '01': '10', gone: '5' }, countTexts: { '500': '20' } };
+
+  it('drops only the harvest that is gone and keeps the other kg and the jars (AC2)', () => {
+    expect(dropGoneHarvests(form, harvests)).toEqual({ ...form, kgTexts: { '01': '10' } });
+  });
+
+  it('drops the jars too when no harvest is left, so the form asks for one (AC3)', () => {
+    const left = dropGoneHarvests({ ...form, kgTexts: { gone: '5' } }, harvests);
+    expect(left).toEqual({ ...form, kgTexts: {}, countTexts: {} });
+    expect(validateJarringForm(left, harvests).errors.form).toBe('Choose at least one harvest.');
+  });
+
+  it('returns the same form when every harvest is still there', () => {
+    const complete = { ...form, kgTexts: { '01': '10' } };
+    expect(dropGoneHarvests(complete, harvests)).toBe(complete);
   });
 });
 

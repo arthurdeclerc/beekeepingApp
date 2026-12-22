@@ -17,7 +17,13 @@ import { useColors } from '../../../src/theme/scheme';
 import { messageForError } from '../../../src/utils/errorMessages';
 import { todayIsoDate } from '../../../src/utils/hiveActionValidation';
 import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
-import { canJarTogether, jarringTotals, validateJarringForm } from '../../../src/utils/jarringValidation';
+import {
+  canJarTogether,
+  dropGoneHarvests,
+  HARVEST_GONE,
+  jarringTotals,
+  validateJarringForm,
+} from '../../../src/utils/jarringValidation';
 import type { JarringForm, JarringFormErrors } from '../../../src/utils/jarringValidation';
 import type { JarrableHarvest } from '../../../src/types/Jarring';
 import { layout } from '../../../src/components/layout.styles';
@@ -67,8 +73,19 @@ export default function JarHoneyScreen() {
     });
   };
 
+  // Story_037: un-chooses harvests that are no longer in the loaded list; they are not shown any more,
+  // so the user can't do it. Returns whether there were any.
+  const dropGone = (): boolean => {
+    const kept = dropGoneHarvests(form, useJarringStore.getState().harvests ?? []);
+    if (kept === form) return false;
+    setForm(kept);
+    setErrors({ ...NO_ERRORS, form: HARVEST_GONE });
+    return true;
+  };
+
   const handleSave = async () => {
     setSavedJars(undefined);
+    if (dropGone()) return;
     const result = validateJarringForm(form, harvests ?? []);
     setErrors(result.errors);
     const { input } = result;
@@ -79,9 +96,9 @@ export default function JarHoneyScreen() {
       setSavedJars(input.lines.reduce((sum, line) => sum + line.count, 0));
       setForm((current) => ({ ...current, kgTexts: {}, countTexts: {} }));
     } catch (error) {
-      setErrors({ ...NO_ERRORS, form: messageForError(error) });
-      // Someone else used this honey first: show the new remaining kg.
-      if (error instanceof ServiceError && error.reason === 'over_remaining') await loadHarvests().catch(() => undefined);
+      // Someone else used or deleted this honey first, or the access is gone: show what is left now.
+      if (!(error instanceof ServiceError && error.reason === 'network')) await loadHarvests().catch(() => undefined);
+      if (!dropGone()) setErrors({ ...NO_ERRORS, form: messageForError(error) });
     } finally {
       setIsSaving(false);
     }
@@ -104,6 +121,11 @@ export default function JarHoneyScreen() {
 
   const visible = first === undefined ? harvests : harvests.filter((harvest) => canJarTogether(harvest, first));
   const { jarGrams, usedGrams } = jarringTotals(form);
+  const formError = errors.form !== undefined && (
+    <Alert testID="jarring-error">
+      <Text size="sm" color={colors.danger}>{errors.form}</Text>
+    </Alert>
+  );
 
   return (
     <KeyboardAvoidingView style={layout.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -114,7 +136,10 @@ export default function JarHoneyScreen() {
             <Text weight="bold" testID="jarring-saved">Saved: {savedJars} jars.</Text>
           )}
           {harvests.length === 0 ? (
-            <EmptyState title="No honey to jar" description="Harvests with honey left show up here." />
+            <>
+              {formError}
+              <EmptyState title="No honey to jar" description="Harvests with honey left show up here." />
+            </>
           ) : (
             <>
               <InputField
@@ -199,11 +224,7 @@ export default function JarHoneyScreen() {
                   </Text>
                 </Stack>
               )}
-              {errors.form !== undefined && (
-                <Alert testID="jarring-error">
-                  <Text size="sm" color={colors.danger}>{errors.form}</Text>
-                </Alert>
-              )}
+              {formError}
               {loadError !== undefined && (
                 <Alert testID="jarring-load-error">
                   <Text size="sm" color={colors.danger}>{loadError}</Text>
