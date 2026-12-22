@@ -10,7 +10,7 @@ Generated 2026-11-28 by `story-writer`.
 **Delivery contexts:**
 - **MVP**: must be in the final `.apk` (deadline 2027-01-03).
 - **Nice-to-have**: built if time allows.
-- **Change Request**: added after the first backlog was written (CR-001: restyle the whole app; CR-002: dark mode; Arthur 2026-12-04). CR-003 to CR-005: user feedback round 1 (2026-12-05, see `user-feedback.md`).
+- **Change Request**: added after the first backlog was written (CR-001: restyle the whole app; CR-002: dark mode; Arthur 2026-12-04). CR-003 to CR-005: user feedback round 1 (2026-12-05, see `user-feedback.md`). CR-006: problems found in the app review of 2026-12-22 (code, database, hosted site and Cypress; Story_029 to Story_040).
 
 **Layer tags** (from architecture): `DB` (migration: table, RLS, RPC), `Service`, `State`, `UI`, `Native` (device APIs), `Test`.
 
@@ -726,6 +726,271 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** pick "Read-only" and read that this person can only view.
 - **Value:** fewer wrong roles, fewer questions to the owner.
 
+## Epic H: Release and reliability
+- **Purpose:** the app can be installed and opened everywhere it is handed in, and is honest when something fails to load.
+- **Scope:** the installable Android app, the hosted web app, and loading failures on every screen. No new features and no offline mode (OQ-014).
+- **Sources:** app review 2026-12-22 (CR-006); analysis §1.7 (final `.apk`), §4 (network errors); NFR-PLAT-001; architecture §1 and R3.
+
+### Story_029: Install HiveMind on an Android phone
+- **Epic:** H | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** Native, Test | **Dependencies:** none
+- **Description:** As a beekeeper, I want to install HiveMind on my Android phone, so that I can use it at the hive without a browser.
+- **Deliverables:**
+  - An `.apk` from the EAS `preview` profile. Now missing: `android.package` in `app.json` and the link to an EAS project (`projectId`). The slug and scheme are still the starter values (`ucll-mobile-starter`, `ucllstarter`).
+  - The checks that could only be done on a phone so far, written down in `development-summary.md`: Story_021 (notifications) and Story_027 (staying logged in).
+- **Business rules:**
+  - The final deliverable is an Android `.apk` (analysis §1.7).
+  - The package name cannot change later without the phone seeing it as a different app.
+- **Acceptance criteria:**
+  1. The `.apk` installs on a real Android phone and shows the name HiveMind and its own icon.
+  2. The demo account can log in and sees "Garden", so the build has the Supabase settings.
+  3. Creating an apiary, a hive and a log entry works, and they are still there after closing and reopening the app.
+  4. The Android back button goes to the previous screen.
+  5. The manual scenarios of Story_021 and Story_027 are run and their result is noted. A failure becomes a fix in the related story below or a new one.
+- **Test scenarios:**
+  - Manual on a real phone: the five criteria above, in light and dark mode.
+  - `npx expo-doctor` shows no new problems.
+- **Regression:** No (manual checklist, repeated for the final build)
+- **Traceability:** CR-006, analysis §1.7, NFR-PLAT-001, architecture R3, Story_021, Story_027.
+- **Demo:** install the file on a phone and log in.
+- **Value:** without this there is nothing to hand in; Android has never been tested.
+- **Out of scope:** Google Play, iOS, and the upload to Toledo. Arthur uploads the file himself: only one attempt is allowed.
+- **Open questions:** OQ-031 (package name).
+
+### Story_030: Open or refresh any page of the web app
+- **Epic:** H | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** UI, Test | **Dependencies:** none
+- **Description:** As a user of the web app, I want to refresh a page or open it from a link, so that I get that page and not a 404.
+- **Deliverables:**
+  - Every route of the app opens directly on the hosted site. `vercel.json` now covers only four apiary and hive routes.
+  - The leftover starter page `/details/[id]` is removed, with the starter code nothing uses (`itemService.ts`, `ItemCard.tsx`, `types/Item.ts`).
+- **Acceptance criteria:**
+  1. Opening each of these directly on the hosted site returns the page: `/login`, `/register`, `/settings`, `/honey/jar`, `/honey/jarring/<id>`, and below an apiary: members, invite, batch, new reminder, hive detail, move, new and edit log entry, new and edit harvest.
+  2. The pages that work today (`/`, `/honey`, `/apiary/<id>`, and the new and edit pages) still work.
+  3. Refreshing while logged in keeps the user on the same page.
+  4. A URL that is no page of the app still gives a not-found page.
+- **Test scenarios:**
+  - On the Vercel preview of the PR: request every route and check the status code.
+  - Unit: every route file in `app/` is reachable through a static page or a rewrite, so a new screen cannot be forgotten.
+  - Cypress: the full suite still passes. It runs on the dev server, which does not use `vercel.json`, so it cannot catch this problem itself.
+- **Regression:** Yes (unit)
+- **Traceability:** CR-006, NFR-PLAT-001 (web PWA).
+- **Demo:** refresh the login page on the live site.
+- **Value:** the lecturer and other testers do not run into a 404.
+
+### Story_031: See what went wrong when a page cannot load, and try again
+- **Epic:** H | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** State, UI, Test | **Dependencies:** none
+- **Description:** As a beekeeper with a bad connection, I want to see that loading failed and try again, so that I do not wait forever or think my data is gone.
+- **Deliverables:**
+  - An error message with a "Try again" button, as the home screen already has, on every screen that needs apiaries, hives, log entries or harvests that did not load: apiary detail, hive detail, hive edit, move, batch, new reminder, log edit, harvest edit.
+  - A readable title in the header while loading and after a failure.
+- **Business rules:**
+  - "Not found" is only shown when the data was loaded and the item is not in it.
+  - A network error never looks like deleted data (analysis §4, network category).
+- **Acceptance criteria:**
+  1. When the hives cannot be loaded, the hive detail and hive edit screens show the error and "Try again" instead of a loading block that never ends.
+  2. When the apiaries cannot be loaded, the apiary and hive screens show the error, not "Apiary not found" or "Hive not found".
+  3. "Try again" shows the page once the connection is back.
+  4. An apiary that really does not exist, or that the user cannot access, still shows "not found".
+  5. The header never shows a file path such as `apiary/[id]/index`.
+- **Test scenarios:**
+  - Cypress with a blocked request: hives fail, apiaries fail, then retry with the network back.
+  - Cypress: an unknown apiary id gives "not found".
+  - Supabase retries a failed request by itself first, so wait for the message rather than a fixed time.
+- **Regression:** Yes
+- **Traceability:** CR-006, analysis §4, NFR-USAB-001.
+- **Demo:** turn the network off, open a hive, turn it on and tap "Try again".
+- **Value:** honest feedback at the hive, where the connection is often bad.
+- **Out of scope:** Offline use and showing older data (OQ-014).
+
+## Epic A: Account & Profile (continued)
+
+### Story_032: Log out completely, also without network
+- **Epic:** A | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** Service, State, Test | **Dependencies:** Story_021, Story_027
+- **Description:** As a beekeeper who shares a phone, I want logging out to always work completely, so that the next person gets nothing of mine.
+- **Deliverables:**
+  - Logging out always finishes its local clean-up: session, loaded data, display name and planned notifications. Now a network error stops it halfway: the login screen appears, but the notifications stay planned.
+  - The same clean-up when the session ends in another way (revoked by the server).
+- **Business rules:**
+  - The next person on this phone must not get the previous user's reminders (Story_021).
+  - A network error alone never logs the user out (Story_027); only the user's own tap or the server does.
+- **Acceptance criteria:**
+  1. Without network, tapping log out leads to the login screen and does not raise an error.
+  2. After that, no notification of the previous user appears on the phone.
+  3. The same holds when the access token had already expired.
+  4. After reopening the app, the user is still logged out.
+  5. The next user never sees the previous user's display name.
+- **Test scenarios:**
+  - Unit: logout with a failing server call still clears the stores and cancels the notifications.
+  - Cypress: log out with the logout request blocked, then reload and expect the login screen.
+  - Manual on the `.apk`: plan a reminder, log out in airplane mode, wait for the notification time.
+- **Regression:** Yes
+- **Traceability:** CR-006, Story_021 (logout rule), Story_027 AC3, NFR-SEC-001.
+- **Demo:** log out in airplane mode without an error.
+- **Value:** privacy on a shared phone.
+
+### Story_033: Log out on this device only
+- **Epic:** A | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** Service, Test | **Dependencies:** Story_032
+- **Description:** As a beekeeper with a phone and a computer, I want logging out on one to leave the other logged in, so that I do not have to log in again at the hive.
+- **Deliverables:**
+  - Logging out ends only the session of the device it is done on. Now it ends the user's sessions on every device.
+- **Business rules:**
+  - Logout still removes the tokens from the device it is done on (Story_027).
+- **Acceptance criteria:**
+  1. A user logged in on two devices who logs out on one stays logged in on the other, also after that one renews its token.
+  2. The device that logged out needs the password again.
+- **Test scenarios:**
+  - Cypress: the logout request asks to end this session only.
+  - Manual: log in on the phone and the web, log out on the web, use the phone more than an hour later.
+- **Regression:** Yes
+- **Traceability:** CR-006, CR-004, Story_027.
+- **Demo:** log out on the web while the phone stays logged in.
+- **Value:** logging out on a computer no longer logs out the phone at the hive.
+- **Out of scope:** A "log out everywhere" button.
+- **Open questions:** OQ-032: confirm this behaviour before starting.
+
+### Story_034: A failed connection does not count as a wrong password
+- **Epic:** A | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** UI, Test | **Dependencies:** none
+- **Description:** As a beekeeper with a bad connection, I want a failed login caused by the network to be treated as such, so that I am not locked out and do not have to type my password again.
+- **Deliverables:**
+  - The login screen treats wrong credentials and connection errors differently.
+- **Business rules:**
+  - Five wrong passwords still lock the form for 30 seconds.
+- **Acceptance criteria:**
+  1. After five connection errors, the user can try again at once.
+  2. After a connection error the typed password is still there, and the message says it is the connection.
+  3. After five wrong passwords the form is locked for 30 seconds, and the password is cleared each time, as now.
+- **Test scenarios:**
+  - Cypress: blocked login request five times, then a successful login.
+  - Cypress: the existing wrong-credentials test still passes.
+- **Regression:** Yes
+- **Traceability:** CR-006, analysis §4, NFR-USAB-001.
+- **Demo:** tap "Log in" without network, then again with network.
+- **Value:** no needless typing or waiting with gloves on.
+
+## Epic D: Reminders (continued)
+
+### Story_035: Get the reminder notification while the app is open
+- **Epic:** D | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** Native, Test | **Dependencies:** Story_021, Story_029
+- **Description:** As a beekeeper, I want a due reminder to show up while I am using the app, so that I do not miss it.
+- **Deliverables:**
+  - Notifications also show in the open app after a restart. Now this is only switched on once a reminder is planned in the same app run.
+  - On Android 13 and later, the permission question appears when the first reminder is created. Check the order: Android needs the notification channel first.
+- **Business rules:**
+  - BR-REMIND-001 (only on the creating device), INT-REMIND-001 (permission denied means list only).
+  - The web app still never touches the notification module.
+- **Acceptance criteria:**
+  1. After closing and reopening the app, a reminder planned earlier shows its notification while the app is open.
+  2. On a fresh install on Android 13 or later, creating the first reminder asks for permission, and that reminder notifies.
+  3. With the permission denied the app works as before.
+- **Test scenarios:**
+  - Manual on the `.apk`: the three criteria. First confirm the problem on the phone; it was found by reading the code.
+  - Unit: the existing notification tests still pass.
+- **Regression:** No (manual)
+- **Traceability:** CR-006, CAP-008, BR-REMIND-001, INT-REMIND-001, ADR006.
+- **Demo:** restart the app, wait for the time, see the notification.
+- **Value:** reminders reach you, also while you work in the app.
+
+### Story_036: No more notifications for an apiary I left or deleted
+- **Epic:** D | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** Native, State, Test | **Dependencies:** Story_021
+- **Description:** As a beekeeper, I want no reminders for an apiary I no longer have, so that I am not sent to work that is not mine.
+- **Deliverables:**
+  - Leaving or deleting an apiary on this phone cancels the notifications this phone planned for that apiary and its hives.
+- **Business rules:**
+  - Notifications of other apiaries stay planned.
+- **Acceptance criteria:**
+  1. After leaving an apiary, its reminders no longer notify on this phone.
+  2. The same after deleting an apiary.
+  3. Reminders of other apiaries still notify.
+- **Test scenarios:**
+  - Unit: only the notifications of the given apiary are cancelled, including those on its hives.
+  - Manual on the `.apk`: plan reminders in two apiaries, delete one.
+- **Regression:** Yes (unit)
+- **Traceability:** CR-006, CAP-004, CAP-008, analysis §5.5, ADR006.
+- **Demo:** delete an apiary with a reminder and see that nothing appears.
+- **Value:** no confusing reminders.
+- **Out of scope:** Being removed by the owner, or a reminder completed on another device: this phone does not know that at that moment (known limit of ADR006).
+
+## Epic F: Honey (continued)
+
+### Story_037: Choose again when a harvest was used up while I was jarring
+- **Epic:** F | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** UI, Test | **Dependencies:** Story_019
+- **Description:** As a beekeeper, I want to continue jarring when someone else just used up a harvest I had picked, so that I do not have to start over.
+- **Deliverables:**
+  - A picked harvest that is no longer available is dropped from the selection after the list reloads. Now it stays selected but is no longer shown, so it cannot be unticked and saving keeps failing.
+- **Business rules:**
+  - INV-HONEY-003 and INV-HONEY-004 stay enforced by the database.
+- **Acceptance criteria:**
+  1. When a picked harvest is used up by someone else, saving shows the message that it is no longer available, and the harvest is no longer selected.
+  2. The other picked harvests and the jar counts are kept, and saving again works when they are valid.
+  3. When no harvest is left in the selection, the form asks to pick one.
+- **Test scenarios:**
+  - Unit: dropping unavailable harvests from the form keeps the rest.
+  - Cypress: change the list of available harvests between opening the form and saving. First confirm the problem; it was found by reading the code.
+- **Regression:** Yes
+- **Traceability:** CR-006, CAP-011, INV-HONEY-004.
+- **Demo:** use up a harvest in a second browser, then save in the first.
+- **Value:** two people can jar at the same time.
+
+### Story_038: Every accepted lot number leaves room for the next harvest
+- **Epic:** F | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** DB, UI, Test | **Dependencies:** Story_017
+- **Description:** As an owner, I want one odd lot number never to block new harvests, so that everyone can keep recording honey.
+- **Deliverables:**
+  - A migration that limits the part after the year to the length the app already allows (at most 5 digits), with the same limit in the form check.
+  - The automatic numbering keeps working up to that limit.
+- **Business rules:**
+  - INV-HONEY-001: `YEAR-NN`, unique per owner, generated in sequence, editable.
+  - The rule is enforced in the database (ADR001), because the app field can be bypassed.
+- **Acceptance criteria:**
+  1. Changing a lot number to `2026-99999999999` is refused by the database.
+  2. After the highest allowed number was used by hand, a new harvest is still saved or gives a readable message, and other years are not affected.
+  3. Normal numbers such as `2026-01` and `2026-120` still work, and existing harvests are unchanged.
+- **Test scenarios:**
+  - SQL in a rolled-back transaction: the refused value, the highest value followed by a new harvest, and the normal sequence.
+  - Unit: the form accepts 5 digits and refuses 6.
+  - Check the existing lot numbers before adding the constraint.
+- **Regression:** Yes
+- **Traceability:** CR-006, INV-HONEY-001, ADR001, Story_017.
+- **Demo:** save a harvest after a high lot number.
+- **Value:** one mistake or a malicious member cannot stop the honey records for a year.
+
+### Story_039: Read correct texts on the honey screens
+- **Epic:** F | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** UI, Test | **Dependencies:** Story_019, Story_020
+- **Description:** As a beekeeper, I want the honey screens to say the right thing, so that I know what I have and what I can do.
+- **Deliverables:**
+  - "1 jar" instead of "1 jars", in the inventory and in the "only … left" message.
+  - When an owner has no jar sizes, the text depends on who reads it: the owner can add them in Settings, a member has to ask the owner.
+- **Business rules:**
+  - Only the owner manages the jar sizes (CAP-013).
+- **Acceptance criteria:**
+  1. A stock of one shows "1 jar"; other counts show "jars".
+  2. An owner without jar sizes reads that they can add them in Settings.
+  3. A contributor in an apiary of such an owner reads that the owner has to add them.
+- **Test scenarios:**
+  - Unit: the count text for 0, 1 and 2.
+  - Cypress: the inventory spec checks "1 jar".
+- **Regression:** Yes
+- **Traceability:** CR-006, CAP-011, CAP-013, CAP-014.
+- **Demo:** show an inventory line with one jar.
+- **Value:** no advice that cannot be followed.
+
+## Epic C: Hive log (continued)
+
+### Story_040: See the right date for something done just after midnight
+- **Epic:** C | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** UI, Test | **Dependencies:** none
+- **Description:** As a beekeeper, I want to see the date on my own clock, so that the history is right.
+- **Deliverables:**
+  - The date of a completed reminder, a hive move and a jar removal is shown in the time zone of the device. Now it is the UTC date, which is a day early between midnight and 1 or 2 a.m. in Belgium.
+- **Business rules:**
+  - Dates the user picks (action date, due date, harvest date) are calendar dates and do not change.
+- **Acceptance criteria:**
+  1. Something done at 00:30 Belgian time shows that day's date, in summer and in winter.
+  2. Dates picked by the user are shown as before.
+- **Test scenarios:**
+  - Unit: a time just after midnight in the Brussels time zone, in summer and winter time.
+- **Regression:** Yes (unit)
+- **Traceability:** CR-006, BR-REMIND-002, CAP-005, CAP-012.
+- **Demo:** the unit test; by hand only after midnight.
+- **Value:** a history that can be trusted.
+
 ---
 
 ## Open questions
@@ -733,8 +998,11 @@ Generated 2026-11-28 by `story-writer`.
 - Story_023: all resolved (OQ-026, OQ-027, OQ-028).
 - Story_024: all resolved (OQ-029 per device).
 - Story_025: all resolved (OQ-030: the harvests stay, only the kg per source changes).
+- Story_029: OQ-031, which Android package name? It is fixed once people have the app. Proposal: `be.arthurdeclerc.hivemind`.
+- Story_033: OQ-032, should logging out end only the session on that device? Proposal: yes, in line with CR-004. If not, Story_033 is dropped.
 - No other open product questions. All analysis OQs are resolved.
 
 ## Reviewability notes
+- Story_031 touches eight screens with the same small change. If the diff is too heavy, split into 031a (apiaries and hives) and 031b (log entries and harvests).
 - Story_019 (jarring) is the largest story. It is kept as one because the kg checks and the multi-source selection form one behavior. If the review is too heavy, split into 019a (single harvest) and 019b (multi-source).
 - Story_023 (restyle) touches every screen. To keep the review focused, the theme and the shared components change first, so most screens change through them. If the diff is still too heavy, split into 023a (theme and shared components) and 023b (screen-specific fixes).
