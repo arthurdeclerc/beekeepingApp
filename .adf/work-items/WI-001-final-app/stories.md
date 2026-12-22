@@ -845,7 +845,7 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** log out on the web while the phone stays logged in.
 - **Value:** logging out on a computer no longer logs out the phone at the hive.
 - **Out of scope:** A "log out everywhere" button.
-- **Open questions:** OQ-032: confirm this behaviour before starting.
+- **Open questions:** none. OQ-032 confirmed by Arthur on 2026-12-22.
 
 ### Story_034: A failed connection does not count as a wrong password
 - **Epic:** A | **Context:** Change Request (CR-006, app review 2026-12-22) | **Layers:** UI, Test | **Dependencies:** none
@@ -999,7 +999,7 @@ Generated 2026-11-28 by `story-writer`.
 - Story_024: all resolved (OQ-029 per device).
 - Story_025: all resolved (OQ-030: the harvests stay, only the kg per source changes).
 - Story_029: resolved (OQ-031: `be.arthurdeclerc.hivemind`).
-- Story_033: OQ-032, should logging out end only the session on that device? Proposal: yes, in line with CR-004. If not, Story_033 is dropped.
+- Story_033: OQ-032, should logging out end only the session on that device? **Confirmed by Arthur on 2026-12-22: yes**, in line with CR-004.
 - No other open product questions. All analysis OQs are resolved.
 
 ## Reviewability notes

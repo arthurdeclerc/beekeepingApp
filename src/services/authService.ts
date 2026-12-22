@@ -129,7 +129,8 @@ export function isStoredSessionExpired(raw: string | null): boolean {
 
 /**
  * Ends the session on the server and removes it from this device. Story_032: the device part always
- * happens, also when the server can't be reached.
+ * happens, also when the server can't be reached. Story_033: only this device's session ends
+ * (scope `local`); by default supabase-js ends the user's sessions on every device.
  *
  * The app renews the token while it is open, so an expired one means there is no network. The server
  * is then skipped: supabase-js would first try to renew it for up to 30 seconds and then keep the
@@ -137,7 +138,7 @@ export function isStoredSessionExpired(raw: string | null): boolean {
  */
 export async function logout(): Promise<void> {
   if (!isStoredSessionExpired(await sessionStorage.getItem(SESSION_STORAGE_KEY))) {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (error === null) return;
   }
   await sessionStorage.removeItem(SESSION_STORAGE_KEY);
