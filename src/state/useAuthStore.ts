@@ -36,6 +36,24 @@ interface AuthState {
   saveDisplayName: (displayName: string) => Promise<void>;
 }
 
+/**
+ * Story_032: removes everything of the user from this device's memory and schedule. Runs whenever the
+ * session ends, by the user or by the server: the next person on this phone must not see this user's
+ * data or get their reminder notifications (Story_021).
+ */
+async function clearUserData(): Promise<void> {
+  useApiaryStore.getState().reset();
+  useHiveStore.getState().reset();
+  useHiveActionStore.getState().reset();
+  useInvitationStore.getState().reset();
+  useMemberStore.getState().reset();
+  useReminderStore.getState().reset();
+  useHoneyHarvestStore.getState().reset();
+  useJarSizeStore.getState().reset();
+  useJarringStore.getState().reset();
+  await cancelAllReminderNotifications().catch(() => undefined);
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   isAuthenticated: false,
@@ -45,15 +63,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   initialize: () =>
     watchSession((user) => {
       if (user === undefined) {
-        useApiaryStore.getState().reset();
-        useHiveStore.getState().reset();
-        useHiveActionStore.getState().reset();
-        useInvitationStore.getState().reset();
-        useMemberStore.getState().reset();
-        useReminderStore.getState().reset();
-        useHoneyHarvestStore.getState().reset();
-        useJarSizeStore.getState().reset();
-        useJarringStore.getState().reset();
+        void clearUserData();
+        set({ displayName: '' });
       }
       set({ user, isAuthenticated: user !== undefined, isInitialized: true });
     }),
@@ -79,19 +90,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
   logout: async () => {
-    await logoutService();
-    // Story_021: the next person on this phone must not get this user's reminder notifications.
-    await cancelAllReminderNotifications().catch(() => undefined);
-    useApiaryStore.getState().reset();
-    useHiveStore.getState().reset();
-    useHiveActionStore.getState().reset();
-    useInvitationStore.getState().reset();
-    useMemberStore.getState().reset();
-    useReminderStore.getState().reset();
-    useHoneyHarvestStore.getState().reset();
-    useJarSizeStore.getState().reset();
-    useJarringStore.getState().reset();
-    set({ user: undefined, isAuthenticated: false, displayName: '' });
+    try {
+      await logoutService();
+    } finally {
+      await clearUserData();
+      set({ user: undefined, isAuthenticated: false, displayName: '' });
+    }
   },
   // Story_002: read the signed-in user's display name; errors reach the caller.
   loadDisplayName: async () => {

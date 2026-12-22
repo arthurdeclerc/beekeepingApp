@@ -116,9 +116,31 @@ export async function signUp({
   return toUser(data.session);
 }
 
+/** Whether the access token in a stored session (JSON written by supabase-js) has expired. Story_032. */
+export function isStoredSessionExpired(raw: string | null): boolean {
+  if (raw === null) return false;
+  try {
+    const session: unknown = JSON.parse(raw);
+    return isRecord(session) && typeof session.expires_at === 'number' && session.expires_at * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Ends the session on the server and removes it from this device. Story_032: the device part always
+ * happens, also when the server can't be reached.
+ *
+ * The app renews the token while it is open, so an expired one means there is no network. The server
+ * is then skipped: supabase-js would first try to renew it for up to 30 seconds and then keep the
+ * session stored, so the user would still be logged in.
+ */
 export async function logout(): Promise<void> {
-  const { error } = await supabase.auth.signOut();
-  if (error !== null) throw new AuthFailure('unknown');
+  if (!isStoredSessionExpired(await sessionStorage.getItem(SESSION_STORAGE_KEY))) {
+    const { error } = await supabase.auth.signOut();
+    if (error === null) return;
+  }
+  await sessionStorage.removeItem(SESSION_STORAGE_KEY);
 }
 
 /**
