@@ -1048,3 +1048,30 @@ Wider than the story's list: apiary edit, members, invite and new hive share the
 ### Notes
 - supabase-js retries a failed request a few times first, so the error shows after several seconds.
 - Not changed: on the hive page, reminders and the location history that fail to load are left out without a message.
+
+## Story_032: Log out completely, also without network
+Branch: `story-032-complete-logout`. Date: 2026-12-22. Change request CR-006. No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Service | `src/services/authService.ts` | `logout` always removes the session from the device and no longer fails on a server or network error. With an expired token the server is skipped: supabase-js would first try to renew the token and then keep the session stored. |
+| State | `src/state/useAuthStore.ts` | One `clearUserData` (all stores and the planned notifications) for both ways a session ends: the user's logout and the server ending it. Before, the second one left the notifications and the display name. |
+| Tests | `authService.test.ts`, `useAuthStore.test.ts` (new), `cypress/e2e/session.cy.ts` | See below. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 logout without network reaches the login screen, no error | Unit; Cypress with the logout request blocked | Passing |
+| 2 no notification of the previous user afterwards | Unit: the cancel call is made on every way out. On a phone: not tested | Partly: manual test on the `.apk` open |
+| 3 the same with an expired token | Unit; Cypress with the token renewal blocked | Passing |
+| 4 still logged out after reopening | Cypress, both cases | Passing (web) |
+| 5 no display name of the previous user | Unit | Passing |
+
+### Verification
+- `npm test`: 276/276 (8 new). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `session.cy.ts` 3/3 (2 new); full suite **51/51** in one run.
+- Not tested: Android, including the story's manual test (plan a reminder, log out in airplane mode, wait for the time). Do it with the `.apk` of Story_029.
+
+### Notes
+- After a logout that did not reach the server, the session stays valid there, but its tokens are gone from the device.

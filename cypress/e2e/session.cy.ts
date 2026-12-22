@@ -15,14 +15,19 @@ function expireStoredToken() {
   });
 }
 
+/** Logs in through the form, without the cached cy.login session. */
+function logIn() {
+  // `as string`: Cypress.env() returns any; the test user is required to run these tests.
+  cy.visitApp('/login');
+  cy.get('[data-testid="email-input"]').type(Cypress.env('TEST_EMAIL') as string);
+  cy.get('[data-testid="password-input"]').type(Cypress.env('TEST_PASSWORD') as string);
+  cy.get('[data-testid="login-button"]').click();
+  cy.get('[data-testid="new-apiary-button"]').should('exist');
+}
+
 describe('Session', () => {
   it('stays logged in when the expired token cannot be renewed, and renews it later (AC1-AC3)', () => {
-    // `as string`: Cypress.env() returns any; the test user is required to run these tests.
-    cy.visitApp('/login');
-    cy.get('[data-testid="email-input"]').type(Cypress.env('TEST_EMAIL') as string);
-    cy.get('[data-testid="password-input"]').type(Cypress.env('TEST_PASSWORD') as string);
-    cy.get('[data-testid="login-button"]').click();
-    cy.get('[data-testid="new-apiary-button"]').should('exist');
+    logIn();
 
     // AC2: start without network for the token refresh: still logged in, no login screen
     expireStoredToken();
@@ -43,6 +48,31 @@ describe('Session', () => {
     cy.get('[data-testid="logout-button"]').click();
     cy.url().should('include', '/login');
     cy.visit('/');
+    cy.url().should('include', '/login');
+  });
+
+  // Story_032. An error in the app fails the test by itself.
+  it('logs out without network, and stays logged out after a reload', () => {
+    logIn();
+    cy.intercept('POST', '**/auth/v1/logout*', { forceNetworkError: true }).as('logoutOffline');
+    cy.get('[data-testid="logout-button"]').click();
+    cy.wait('@logoutOffline');
+    cy.url().should('include', '/login');
+    cy.visitApp('/');
+    cy.url().should('include', '/login');
+  });
+
+  it('logs out without network when the token has expired', () => {
+    logIn();
+    expireStoredToken();
+    cy.intercept('POST', REFRESH_URL, { forceNetworkError: true }).as('refreshOffline');
+    cy.visitApp('/');
+    cy.wait('@refreshOffline');
+    cy.get('[data-testid="logout-button"]').click();
+    cy.url().should('include', '/login');
+    // With the network back, the old session must not return.
+    cy.intercept('POST', REFRESH_URL, (request) => request.continue());
+    cy.visitApp('/');
     cy.url().should('include', '/login');
   });
 });

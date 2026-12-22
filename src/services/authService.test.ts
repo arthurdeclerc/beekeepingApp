@@ -1,4 +1,5 @@
-import { parseStoredUser, signUpFailureReason, watchSession } from './authService';
+import { isStoredSessionExpired, logout, parseStoredUser, signUpFailureReason, watchSession } from './authService';
+import { AuthRetryableFetchError } from '@supabase/supabase-js';
 import { sessionStorage } from './secureStorage';
 import { supabase } from './supabaseClient';
 
@@ -6,10 +7,10 @@ import { supabase } from './supabaseClient';
 jest.mock('./supabaseClient', () => ({
   SESSION_STORAGE_KEY: 'sb-test-auth-token',
   supabase: {
-    auth: { onAuthStateChange: jest.fn(), startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn() },
+    auth: { onAuthStateChange: jest.fn(), startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn(), signOut: jest.fn() },
   },
 }));
-jest.mock('./secureStorage', () => ({ sessionStorage: { getItem: jest.fn() } }));
+jest.mock('./secureStorage', () => ({ sessionStorage: { getItem: jest.fn(), removeItem: jest.fn() } }));
 
 // Story_001: map Supabase sign-up errors to reasons the screen can explain (AF-ACCOUNT-001).
 describe('signUpFailureReason', () => {
@@ -130,3 +131,36 @@ describe('watchSession', () => {
   });
 });
 
+// Story_032: logging out always removes the session from the device.
+describe('logout', () => {
+  const validSession = JSON.stringify({ refresh_token: 'r', expires_at: Date.now() / 1000 + 3600 });
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('leaves the removal to supabase-js when the server accepts the logout', async () => {
+    jest.mocked(sessionStorage.getItem).mockResolvedValue(validSession);
+    jest.mocked(supabase.auth.signOut).mockResolvedValue({ error: null });
+    await logout();
+    expect(sessionStorage.removeItem).not.toHaveBeenCalled();
+  });
+
+  it('removes the session and does not fail when the server cannot be reached', async () => {
+    jest.mocked(sessionStorage.getItem).mockResolvedValue(validSession);
+    jest.mocked(supabase.auth.signOut).mockResolvedValue({ error: new AuthRetryableFetchError('offline', 0) });
+    await expect(logout()).resolves.toBeUndefined();
+    expect(sessionStorage.removeItem).toHaveBeenCalledWith('sb-test-auth-token');
+  });
+
+  it('removes an expired session without waiting for the server', async () => {
+    jest.mocked(sessionStorage.getItem).mockResolvedValue(storedSession);
+    await logout();
+    expect(supabase.auth.signOut).not.toHaveBeenCalled();
+    expect(sessionStorage.removeItem).toHaveBeenCalledWith('sb-test-auth-token');
+  });
+
+  it('counts nothing or a damaged value as not expired', () => {
+    expect(isStoredSessionExpired(null)).toBe(false);
+    expect(isStoredSessionExpired('{not json')).toBe(false);
+    expect(isStoredSessionExpired('{}')).toBe(false);
+  });
+});
