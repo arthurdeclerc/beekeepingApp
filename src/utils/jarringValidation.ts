@@ -32,6 +32,20 @@ export function canJarTogether(a: HarvestLimits, b: HarvestLimits): boolean {
   return a.ownerId === b.ownerId && a.honeyType === b.honeyType && a.harvestYear === b.harvestYear;
 }
 
+export const HARVEST_GONE = 'A chosen harvest is no longer available. Choose again.';
+
+/**
+ * Story_037: the form without the chosen harvests that are not in `harvests` any more (used up,
+ * deleted, or no access). The other kg and the jar counts stay; without any harvest left the counts
+ * go too, as when the user unticks the last one. Returns the same form when nothing was dropped.
+ */
+export function dropGoneHarvests(form: JarringForm, harvests: Pick<JarrableHarvest, 'id'>[]): JarringForm {
+  const chosen = Object.entries(form.kgTexts);
+  const kept = chosen.filter(([id]) => harvests.some((harvest) => harvest.id === id));
+  if (kept.length === chosen.length) return form;
+  return { ...form, kgTexts: Object.fromEntries(kept), countTexts: kept.length === 0 ? {} : form.countTexts };
+}
+
 /** kg as whole grams, so 2-decimal kg and gram jar sizes compare without float errors. */
 function kgToGrams(kg: number): number {
   return Math.round(kg * 100) * 10;
@@ -77,7 +91,7 @@ export function validateJarringForm(
   const sources: JarringInput['sources'] = [];
   for (const harvest of chosen) {
     if (harvest === undefined) {
-      errors.form = 'A chosen harvest is no longer available. Choose again.';
+      errors.form = HARVEST_GONE;
       continue;
     }
     const kg = parseFeedAmount(form.kgTexts[harvest.id]);

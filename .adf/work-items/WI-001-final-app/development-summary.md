@@ -1126,3 +1126,30 @@ The stored notifications don't know their apiary, and a hive reminder moves with
 ### Notes
 - If only reading the reminders fails, the apiary is still removed but its notifications stay planned (`shortcut:` comment in the store).
 - Known limit (ADR006): being removed by the owner, or a reminder completed on another device, does not cancel the notification here.
+
+## Story_037: Choose again when a harvest was used up while I was jarring
+Branch: `story-037-harvest-used-up`. Date: 2026-12-22. Change request CR-006. No migration, no new dependency.
+
+The problem was confirmed first with the new Cypress scenario on the old code: the used-up harvest was no longer shown but still counted ("1 kg of 3 kg used"), and saving kept failing.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Logic | `src/utils/jarringValidation.ts` | `dropGoneHarvests`: the form without the chosen harvests that are no longer in the list. The other kg and the jars stay; without any harvest left the jars go too, as when unticking the last one. |
+| Screen | `app/(app)/honey/jar.tsx` | Drops them before saving and after a refused save. The list now also reloads when a harvest was deleted or the access is gone, not only when the honey was used. The message also shows when no honey is left at all; before, only "No honey to jar" was shown. |
+| Tests | `jarringValidation.test.ts`, `cypress/e2e/jarring.cy.ts` | See below. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 the message, and the harvest is no longer selected | Cypress | Passing |
+| 2 the other harvests and the jars stay, saving again works | Unit; Cypress | Passing |
+| 3 without a harvest the form asks to pick one | Unit | Passing |
+
+### Verification
+- `npm test`: 283/283 (3 new). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `jarring.cy.ts` 1/1 (extended: the honey is used up by a second request while the form is open); full suite **52/52** in one run.
+- Not tested: Android; a deleted harvest or lost access (same code path).
+
+### Notes
+- When someone used only a part of the harvest, it stays selected and the message asks to check the kg left, as before.
