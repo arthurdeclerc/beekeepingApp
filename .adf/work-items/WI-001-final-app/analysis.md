@@ -136,7 +136,7 @@ RegistrationCode (single, server-side)
 #### ENT-005 `HoneyHarvest` (= `HiveAction` of type `HONEY_HARVEST`)
 - **Attributes:** `hive`, `apiary` (at harvest time), `harvestDate`, `kg`, `honeyType` (`HoneyType`: `SPRING`, `SUMMER`, `HEATHER`, `FOREST`, `OTHER`), `lotNumber`, `owner` (owner of the apiary at harvest time).
 - **Invariants:**
-  - INV-HONEY-001: `lotNumber` has the format `YEAR-NN`, is unique per owner, and is generated in sequence per owner per year. It may be edited and must stay unique.
+  - INV-HONEY-001: `lotNumber` has the format `YEAR-NN` (2 to 5 digits after the year, Story_038), is unique per owner, and is generated in sequence per owner per year. It may be edited and must stay unique.
   - INV-HONEY-002: `kg` > 0.
 
 #### ENT-006 `JarSize`

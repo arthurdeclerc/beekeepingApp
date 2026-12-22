@@ -1153,3 +1153,30 @@ The problem was confirmed first with the new Cypress scenario on the old code: t
 
 ### Notes
 - When someone used only a part of the harvest, it stays selected and the message asks to check the kg left, as before.
+
+## Story_038: Every accepted lot number leaves room for the next harvest
+Branch: `story-038-lot-number-limit`. Date: 2026-12-22. Change request CR-006. Migration `026_lot_number_limit.sql` (applied to the hosted project). No new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| DB | `026_lot_number_limit.sql` | The part after the year has 2 to 5 digits. When 99999 is taken, the numbering uses the lowest free number of that year; with the limit alone, the next harvest would get 100000 and be refused. Normal numbering (highest + 1) is unchanged. |
+| Logic | `src/utils/honeyHarvestValidation.ts` | The same limit in the form, named in the message. |
+| Docs | `analysis.md` (INV-HONEY-001), `README.md` | The limit and the migration. |
+| Tests | `honeyHarvestValidation.test.ts` | 2 to 5 digits accepted, 1 and 6 refused. |
+
+Existing lot numbers were checked before adding the constraint: one harvest (`2026-01`), which fits.
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 `YEAR-99999999999` is refused by the database | SQL as the demo owner: check violation, also for 6 digits | Passing |
+| 2 after the highest number a new harvest is still saved, other years unaffected | SQL: after `2041-99999` come `2041-03` and `2041-04` (about 70 ms each); 2042 starts at 01 | Passing |
+| 3 normal numbers still work, existing harvests unchanged | SQL: 01, 02, 03, and 121 after 120; unit; Cypress `honeyHarvest.cy.ts` | Passing |
+
+### Verification
+- SQL in rolled-back transactions, before and after applying the migration.
+- `npm test`: 284/284 (1 new). `tsc`: OK.
+- Cypress (hosted DB): full suite **52/52** in one run.
+- Security advisors: only the known ones.
+- Not tested: Android.
