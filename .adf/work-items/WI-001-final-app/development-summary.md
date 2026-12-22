@@ -1015,3 +1015,36 @@ Branch: `story-029-android-app`. Date: 2026-12-22. Change request CR-006. **In p
 ### Still to do (all acceptance criteria)
 1. Link the EAS project (`eas init`) and build the `.apk`.
 2. On a real phone: AC1 to AC5 of the story, in light and dark mode, including the manual checks of Story_021 and Story_027.
+
+## Story_031: See what went wrong when a page cannot load, and try again
+Branch: `story-031-loading-errors`. Date: 2026-12-22. Change request CR-006. No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| State | `src/state/useApiaryStore.ts` | `hasLoaded` is now only true after a **successful** load. It was also true after a failed one, so screens said "not found" on a network error. |
+| UI | `src/components/LoadError.tsx` (new) | The error with a "Try again" button, taken from the home screen, which now uses it too. |
+| UI | `src/components/LoadingScreen.tsx`, `ApiaryLoadingScreen.tsx` (new) | A whole screen that is loading or failed. The second one is for screens that need the apiaries (and hives) and reloads only what is missing. |
+| Screens | apiary: detail, edit, members, invite, batch, new reminder, new hive; hive: detail, edit, move; edit log entry; edit harvest | Use the shared loading screen. The hives, reminders and log blocks inside a page also got "Try again". An apiary that does not exist is reported before its hives are awaited. |
+| Navigation | `app/(app)/_layout.tsx` | Default title "HiveMind" until a screen sets its own, instead of the file path. |
+| Tests | `useApiaryStore.test.ts`, `cypress/e2e/loadingErrors.cy.ts` (new) | See below. |
+
+Wider than the story's list: apiary edit, members, invite and new hive share the same loading code and would otherwise have kept loading forever.
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 hives fail: error and "Try again" | Cypress: hive detail, edit, move, batch, new reminder, apiary detail | Passing |
+| 2 apiaries fail: error, not "not found" | Cypress; unit test of the store | Passing |
+| 3 "Try again" shows the page once online | Cypress, in each failing scenario | Passing |
+| 4 a really unknown apiary still says "not found" | Cypress | Passing |
+| 5 the header never shows a file path | Cypress, on every error and "not found" page | Passing |
+
+### Verification
+- `npm test`: 268/268 (2 new). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `loadingErrors.cy.ts` 5/5; full suite **49/49** in one run.
+- Not tested: Android; a real bad connection (the failures are simulated per request).
+
+### Notes
+- supabase-js retries a failed request a few times first, so the error shows after several seconds.
+- Not changed: on the hive page, reminders and the location history that fail to load are left out without a message.

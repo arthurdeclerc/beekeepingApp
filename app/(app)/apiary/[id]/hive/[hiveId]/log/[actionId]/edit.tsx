@@ -4,10 +4,10 @@ import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router'
 import { useHiveActionStore } from '../../../../../../../../src/state/useHiveActionStore';
 import { Alert } from '../../../../../../../../src/components/Alert';
 import { HiveActionForm } from '../../../../../../../../src/components/HiveActionForm';
+import { LoadingScreen } from '../../../../../../../../src/components/LoadingScreen';
 import { StyledButton } from '../../../../../../../../src/components/StyledButton';
 import { EmptyState } from '../../../../../../../../src/components/primitives/EmptyState';
 import { Screen } from '../../../../../../../../src/components/primitives/Screen';
-import { Skeleton } from '../../../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../../../src/components/primitives/Text';
 import { ACTION_TYPE_LABELS } from '../../../../../../../../src/utils/hiveActionLabels';
@@ -25,7 +25,7 @@ export default function EditLogEntryScreen() {
   const colors = useColors();
   const { hiveId, actionId } = useLocalSearchParams<{ id: string; hiveId: string; actionId: string }>();
   const log = useHiveActionStore((state) => (hiveId === undefined ? undefined : state.logByHive[hiveId]));
-  const { loadLog, updateAction, deleteAction } = useHiveActionStore();
+  const { error: loadError, loadLog, updateAction, deleteAction } = useHiveActionStore();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
@@ -36,12 +36,8 @@ export default function EditLogEntryScreen() {
 
   const action = log?.find((candidate) => candidate.id === actionId);
 
-  if (log === undefined) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
+  if (hiveId !== undefined && log === undefined) {
+    return <LoadingScreen error={loadError} onRetry={() => void loadLog(hiveId)} />;
   }
 
   if (hiveId === undefined || action === undefined || !action.canManage) {

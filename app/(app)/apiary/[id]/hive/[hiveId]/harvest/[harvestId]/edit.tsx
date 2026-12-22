@@ -4,10 +4,10 @@ import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router'
 import { useHoneyHarvestStore } from '../../../../../../../../src/state/useHoneyHarvestStore';
 import { ConfirmAction } from '../../../../../../../../src/components/ConfirmAction';
 import { HoneyHarvestForm } from '../../../../../../../../src/components/HoneyHarvestForm';
+import { LoadingScreen } from '../../../../../../../../src/components/LoadingScreen';
 import { StyledButton } from '../../../../../../../../src/components/StyledButton';
 import { EmptyState } from '../../../../../../../../src/components/primitives/EmptyState';
 import { Screen } from '../../../../../../../../src/components/primitives/Screen';
-import { Skeleton } from '../../../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../../../src/components/primitives/Text';
 import { useColors } from '../../../../../../../../src/theme/scheme';
@@ -25,7 +25,7 @@ export default function EditHarvestScreen() {
   const colors = useColors();
   const { hiveId, harvestId } = useLocalSearchParams<{ id: string; hiveId: string; harvestId: string }>();
   const harvests = useHoneyHarvestStore((state) => (hiveId === undefined ? undefined : state.harvestsByHive[hiveId]));
-  const { loadHarvests, updateHarvest, deleteHarvest } = useHoneyHarvestStore();
+  const { error: loadError, loadHarvests, updateHarvest, deleteHarvest } = useHoneyHarvestStore();
 
   useEffect(() => {
     if (hiveId !== undefined && harvests === undefined) void loadHarvests(hiveId);
@@ -33,12 +33,8 @@ export default function EditHarvestScreen() {
 
   const harvest = harvests?.find((candidate) => candidate.id === harvestId);
 
-  if (harvests === undefined) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
+  if (hiveId !== undefined && harvests === undefined) {
+    return <LoadingScreen error={loadError} onRetry={() => void loadHarvests(hiveId)} />;
   }
 
   if (hiveId === undefined || harvest === undefined || !harvest.canManage) {

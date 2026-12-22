@@ -4,12 +4,12 @@ import { useApiaryStore } from '../../../../../../src/state/useApiaryStore';
 import { useHiveStore } from '../../../../../../src/state/useHiveStore';
 import { useReminderStore } from '../../../../../../src/state/useReminderStore';
 import { Alert } from '../../../../../../src/components/Alert';
+import { ApiaryLoadingScreen } from '../../../../../../src/components/ApiaryLoadingScreen';
 import { StyledButton } from '../../../../../../src/components/StyledButton';
 import { ToggleChip } from '../../../../../../src/components/ToggleChip';
 import { EmptyState } from '../../../../../../src/components/primitives/EmptyState';
 import { Row } from '../../../../../../src/components/primitives/Row';
 import { Screen } from '../../../../../../src/components/primitives/Screen';
-import { Skeleton } from '../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../src/components/primitives/Text';
 import { ServiceError } from '../../../../../../src/services/serviceError';
@@ -45,13 +45,7 @@ export default function MoveHiveScreen() {
   const apiary = apiaries.find((candidate) => candidate.id === id);
   const hive = hives?.find((candidate) => candidate.id === hiveId);
 
-  if (!hasLoaded || hives === undefined) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
-  }
+  if (!hasLoaded || (apiary !== undefined && hives === undefined)) return <ApiaryLoadingScreen hivesOf={id} />;
 
   const targets = apiary === undefined ? [] : moveTargets(apiaries, apiary.id);
 

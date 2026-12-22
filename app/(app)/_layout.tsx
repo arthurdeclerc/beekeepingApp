@@ -28,6 +28,8 @@ export default function AppLayout() {
   return (
     <Stack
       screenOptions={{
+        // Story_031: until a screen sets its own title (while loading, after an error), not its file path.
+        title: 'HiveMind',
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
         // Story_023: screen titles in the display face, flat on the background like the content.

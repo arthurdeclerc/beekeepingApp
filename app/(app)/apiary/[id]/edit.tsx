@@ -3,10 +3,10 @@ import { KeyboardAvoidingView, Platform } from 'react-native';
 import { Stack as RouterStack, router, useLocalSearchParams } from 'expo-router';
 import { useApiaryStore } from '../../../../src/state/useApiaryStore';
 import { ApiaryForm } from '../../../../src/components/ApiaryForm';
+import { ApiaryLoadingScreen } from '../../../../src/components/ApiaryLoadingScreen';
 import { StyledButton } from '../../../../src/components/StyledButton';
 import { EmptyState } from '../../../../src/components/primitives/EmptyState';
 import { Screen } from '../../../../src/components/primitives/Screen';
-import { Skeleton } from '../../../../src/components/primitives/Skeleton';
 import { canEditApiary } from '../../../../src/utils/apiaryPermissions';
 import type { ApiaryInput } from '../../../../src/types/Apiary';
 import { layout } from '../../../../src/components/layout.styles';
@@ -27,13 +27,7 @@ export default function EditApiaryScreen() {
     router.back();
   };
 
-  if (!hasLoaded) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
-  }
+  if (!hasLoaded) return <ApiaryLoadingScreen />;
 
   if (apiary === undefined || !canEditApiary(apiary.role)) {
     return (

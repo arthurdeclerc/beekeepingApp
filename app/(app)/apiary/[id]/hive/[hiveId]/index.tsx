@@ -8,7 +8,9 @@ import { useReminderStore } from '../../../../../../src/state/useReminderStore';
 import { HiveActionCard } from '../../../../../../src/components/HiveActionCard';
 import { HiveCard } from '../../../../../../src/components/HiveCard';
 import { HoneyHarvestCard } from '../../../../../../src/components/HoneyHarvestCard';
+import { LoadError } from '../../../../../../src/components/LoadError';
 import { ReminderList } from '../../../../../../src/components/ReminderList';
+import { ApiaryLoadingScreen } from '../../../../../../src/components/ApiaryLoadingScreen';
 import { StyledButton } from '../../../../../../src/components/StyledButton';
 import { Card } from '../../../../../../src/components/primitives/Card';
 import { EmptyState } from '../../../../../../src/components/primitives/EmptyState';
@@ -70,13 +72,7 @@ export default function HiveDetailScreen() {
   const apiary = apiaries.find((candidate) => candidate.id === id);
   const hive = hives?.find((candidate) => candidate.id === hiveId);
 
-  if (!hasLoaded || hives === undefined) {
-    return (
-      <Screen padding="lg">
-        <Skeleton height={120} borderRadius={12} />
-      </Screen>
-    );
-  }
+  if (!hasLoaded || (apiary !== undefined && hives === undefined)) return <ApiaryLoadingScreen hivesOf={id} />;
 
   if (apiary === undefined || hive === undefined) {
     return (
@@ -171,7 +167,14 @@ export default function HiveDetailScreen() {
 
         {entries === undefined && entriesError === undefined && <Skeleton height={76} borderRadius={12} />}
         {entries === undefined && entriesError !== undefined && (
-          <Text size="sm" color={colors.danger}>{entriesError}</Text>
+          <LoadError
+            message={entriesError}
+            onRetry={() => {
+              void loadLog(hive.id);
+              void loadHarvests(hive.id);
+            }}
+            testID="hive-log-error"
+          />
         )}
         {entries?.length === 0 && (
           <EmptyState title="No entries yet" description="Notes, treatments, feedings, inspections and harvests will show up here." />

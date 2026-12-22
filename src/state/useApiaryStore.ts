@@ -11,7 +11,8 @@ import type { Apiary, ApiaryInput } from '../types/Apiary';
 
 interface ApiaryState {
   apiaries: Apiary[];
-  // true after the first load finished, so screens can tell "still loading" from "none yet".
+  // true once a load succeeded, so screens can tell "not loaded" (see error) from "none yet" or
+  // "not found" (Story_031: a failed load must never look like deleted data).
   hasLoaded: boolean;
   isLoading: boolean;
   error: string | undefined;
@@ -40,7 +41,7 @@ export const useApiaryStore = create<ApiaryState>((set) => ({
       const apiaries = await getApiaries();
       set({ apiaries, hasLoaded: true, isLoading: false });
     } catch (error) {
-      set({ error: messageForError(error), hasLoaded: true, isLoading: false });
+      set({ error: messageForError(error), isLoading: false });
     }
   },
   createApiary: async (input) => {

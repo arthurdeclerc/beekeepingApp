@@ -7,8 +7,8 @@ import { useInvitationStore } from '../../src/state/useInvitationStore';
 import { ApiaryCard } from '../../src/components/ApiaryCard';
 import { FloatingActionButton } from '../../src/components/FloatingActionButton';
 import { InvitationCard } from '../../src/components/InvitationCard';
-import { Alert } from '../../src/components/Alert';
 import { IconButton } from '../../src/components/IconButton';
+import { LoadError } from '../../src/components/LoadError';
 import { StyledButton } from '../../src/components/StyledButton';
 import { EmptyState } from '../../src/components/primitives/EmptyState';
 import { Screen } from '../../src/components/primitives/Screen';
@@ -16,11 +16,9 @@ import { Skeleton } from '../../src/components/primitives/Skeleton';
 import { Row } from '../../src/components/primitives/Row';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
-import { useColors } from '../../src/theme/scheme';
 import { layout } from '../../src/components/layout.styles';
 
 export default function ApiariesScreen() {
-  const colors = useColors();
   const { apiaries, hasLoaded, isLoading, error, loadApiaries } = useApiaryStore();
   const logout = useAuthStore((state) => state.logout);
   const { myInvitations, loadMine, accept, decline } = useInvitationStore();
@@ -84,7 +82,7 @@ export default function ApiariesScreen() {
             </Stack>
           )}
 
-          {!hasLoaded && (
+          {!hasLoaded && error === undefined && (
             <Stack gap="md" testID="apiaries-loading">
               <Skeleton height={76} borderRadius={12} />
               <Skeleton height={76} borderRadius={12} />
@@ -92,13 +90,8 @@ export default function ApiariesScreen() {
             </Stack>
           )}
 
-          {hasLoaded && error !== undefined && (
-            <Stack gap="md">
-              <Alert testID="apiaries-error">
-                <Text size="sm" color={colors.danger}>{error}</Text>
-              </Alert>
-              <StyledButton label="Try again" variant="secondary" onPress={() => void loadApiaries()} />
-            </Stack>
+          {error !== undefined && (
+            <LoadError message={error} onRetry={() => void loadApiaries()} testID="apiaries-error" />
           )}
 
           {hasLoaded && error === undefined && apiaries.length === 0 && (
