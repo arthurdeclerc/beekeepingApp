@@ -970,3 +970,25 @@ Decisions (Arthur, 2026-12-08): the time of day is set in Settings, per device, 
 - `shortcut:` in `useReminderStore.ts`: a reminder done or deleted on another device (or by another member) still notifies on the creating phone, because that phone only cancels what it did itself. Upgrade: on loading an apiary's reminders, cancel the notifications of the ones that are done or gone.
 - Logout cancels all scheduled notifications on the phone (privacy: the next person on the phone must not get them). Logging in again does not bring them back.
 - Android may deliver the notification a few minutes late when the phone is idle (inexact alarm); no exact-alarm permission was added.
+
+## Story_030: Open or refresh any page of the web app
+Branch: `story-030-open-any-page` (on top of `stories-app-review`, PR #42). Date: 2026-12-22. Change request CR-006. No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Hosting | `vercel.json` | `cleanUrls` makes Vercel serve `login.html` as `/login`, so pages without an id need no rule. One rewrite per page with an id in its path (15, was 4). Specific paths come before `:hiveId`. |
+| Clean-up | `app/(app)/details/[id].tsx`, `ItemCard.tsx`, `itemService.ts`, `types/Item.ts` (removed) | Starter code nothing used; `/details/x` was a placeholder page. |
+| Tests | `src/utils/hostedRoutes.test.ts` (new) | Reads the screens in `app/` and checks that each one with an id is rewritten to its own page, so a new screen cannot be forgotten. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 every page opens directly | `hostedRoutes.test.ts` | Unit passing; still to check on the Vercel preview |
+| 2 pages that worked still work | same | Unit passing; still to check on the Vercel preview |
+| 3 refreshing while logged in stays on the page | the page opened is the page of that route | still to check on the Vercel preview |
+| 4 an unknown URL gives not found | `hostedRoutes.test.ts` (no rewrite matches) | Unit passing; still to check on the Vercel preview |
+
+### Verification
+- `npm test`: 266/266 (19 new). `tsc` app: OK. `expo export` lists one HTML file per route; the rewrites match those names.
+- Cypress not run: it uses the dev server, which does not read `vercel.json`, and only unused code was removed.
