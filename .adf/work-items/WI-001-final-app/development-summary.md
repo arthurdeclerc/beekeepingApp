@@ -984,11 +984,12 @@ Branch: `story-030-open-any-page` (on top of `stories-app-review`, PR #42). Date
 ### Acceptance criteria traceability
 | AC | Covered by | Status |
 | --- | --- | --- |
-| 1 every page opens directly | `hostedRoutes.test.ts` | Unit passing; still to check on the Vercel preview |
-| 2 pages that worked still work | same | Unit passing; still to check on the Vercel preview |
-| 3 refreshing while logged in stays on the page | the page opened is the page of that route | still to check on the Vercel preview |
-| 4 an unknown URL gives not found | `hostedRoutes.test.ts` (no rewrite matches) | Unit passing; still to check on the Vercel preview |
+| 1 every page opens directly | `hostedRoutes.test.ts` | Passing (unit + preview) |
+| 2 pages that worked still work | same | Passing (unit + preview) |
+| 3 refreshing while logged in stays on the page | every route serves its own page; opening pages by URL while logged in was seen working on the dev server | Passing in parts; not tried logged in on the hosted site |
+| 4 an unknown URL gives not found | `hostedRoutes.test.ts` (no rewrite matches) | Passing (unit + preview) |
 
 ### Verification
 - `npm test`: 266/266 (19 new). `tsc` app: OK. `expo export` lists one HTML file per route; the rewrites match those names.
+- Vercel preview (2026-12-22): all 22 routes return 200 with their own page; `/details/x`, `/nope` and `/apiary/x/nope` return 404; `/sw.js` and `/manifest.json` still work. Logged out, `/register` opens and a hive page leads to the login screen.
 - Cypress not run: it uses the dev server, which does not read `vercel.json`, and only unused code was removed.
