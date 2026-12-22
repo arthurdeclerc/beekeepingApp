@@ -75,6 +75,39 @@ describe('Session', () => {
     cy.visitApp('/');
     cy.url().should('include', '/login');
   });
+
+  // Story_033. The second device is a login straight at the auth API: one browser holds one session.
+  it('logs out on this device only: another device can still renew its token (AC1, AC2)', () => {
+    cy.intercept('POST', '**/auth/v1/token?grant_type=password').as('loginRequest');
+    cy.intercept('POST', '**/auth/v1/logout*').as('logoutRequest');
+    logIn();
+    cy.wait('@loginRequest').then(({ request, response }) => {
+      const url = request.url;
+      const renew = (refreshToken: string) =>
+        cy.request({
+          method: 'POST',
+          url: url.replace('grant_type=password', 'grant_type=refresh_token'),
+          headers: { apikey: request.headers['apikey'] },
+          body: { refresh_token: refreshToken },
+          failOnStatusCode: false,
+          log: false,
+        });
+      cy.request({
+        method: 'POST',
+        url,
+        headers: { apikey: request.headers['apikey'] },
+        // `as string`: Cypress.env() returns any; the test user is required to run these tests.
+        body: { email: Cypress.env('TEST_EMAIL') as string, password: Cypress.env('TEST_PASSWORD') as string },
+        log: false,
+      }).then((otherDevice) => {
+        cy.get('[data-testid="logout-button"]').click();
+        cy.wait('@logoutRequest').its('request.url').should('include', 'scope=local');
+        cy.url().should('include', '/login');
+        renew(otherDevice.body.refresh_token).its('status').should('eq', 200);
+        renew(response?.body.refresh_token).its('status').should('eq', 400);
+      });
+    });
+  });
 });
 
 export {};

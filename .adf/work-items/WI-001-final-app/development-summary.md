@@ -1075,3 +1075,27 @@ Branch: `story-032-complete-logout`. Date: 2026-12-22. Change request CR-006. No
 
 ### Notes
 - After a logout that did not reach the server, the session stays valid there, but its tokens are gone from the device.
+
+## Story_033: Log out on this device only
+Branch: `story-033-logout-this-device`. Date: 2026-12-22. Change request CR-006. No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Service | `src/services/authService.ts` | `signOut` with scope `local`: only this device's session ends. The default ended the user's sessions on every device. |
+| Tests | `authService.test.ts`, `cypress/e2e/session.cy.ts` | See below. |
+| Analysis | `stories.md` | OQ-032 confirmed by Arthur on 2026-12-22. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 the other device stays logged in, also after renewing its token | Cypress: a second session renews its token after the logout | Passing |
+| 2 the device that logged out needs the password again | Cypress: login screen, and the server refuses its old refresh token | Passing |
+
+### Verification
+- `npm test`: 276/276 (one test extended). `tsc` app + Cypress: OK.
+- Cypress (hosted DB): `session.cy.ts` 4/4 (1 new); full suite **52/52** in one run.
+- Not tested: a real phone next to the web app (the second device is a login at the auth API).
+
+### Notes
+- There is no "log out everywhere" button (out of scope), so a lost phone stays logged in.

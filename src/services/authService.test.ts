@@ -141,6 +141,8 @@ describe('logout', () => {
     jest.mocked(sessionStorage.getItem).mockResolvedValue(validSession);
     jest.mocked(supabase.auth.signOut).mockResolvedValue({ error: null });
     await logout();
+    // Story_033: the user's other devices stay logged in.
+    expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(sessionStorage.removeItem).not.toHaveBeenCalled();
   });
 

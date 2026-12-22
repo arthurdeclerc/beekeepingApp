@@ -34,7 +34,7 @@
 | 30 | Story_029 | Install HiveMind on an Android phone | H Release and reliability | Doing |
 | 31 | Story_031 | See what went wrong when a page cannot load, and try again | H Release and reliability | Done |
 | 32 | Story_032 | Log out completely, also without network | A Account & Profile | Done |
-| 33 | Story_033 | Log out on this device only | A Account & Profile | ToDo |
+| 33 | Story_033 | Log out on this device only | A Account & Profile | Done |
 | 34 | Story_035 | Get the reminder notification while the app is open | D Reminders | ToDo |
 | 35 | Story_036 | No more notifications for an apiary I left or deleted | D Reminders | ToDo |
 | 36 | Story_037 | Choose again when a harvest was used up while I was jarring | F Honey | ToDo |
