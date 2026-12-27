@@ -15,13 +15,18 @@ export const useJarSizeStore = create<JarSizeState>((set, get) => ({
   sizes: [],
   loadSizes: async () => set({ sizes: await getMyJarSizes() }),
   // Reload after a change so the list matches the database (also after a change on another device).
+  // Story_041: the change is saved by then, so when only the reload fails the list is changed here.
   addSize: async (grams) => {
     await addJarSize(grams);
-    await get().loadSizes();
+    await get()
+      .loadSizes()
+      .catch(() => set((state) => ({ sizes: [...state.sizes, grams].sort((a, b) => a - b) })));
   },
   removeSize: async (grams) => {
     await removeJarSize(grams);
-    await get().loadSizes();
+    await get()
+      .loadSizes()
+      .catch(() => set((state) => ({ sizes: state.sizes.filter((size) => size !== grams) })));
   },
   reset: () => set({ sizes: [] }),
 }));

@@ -65,9 +65,10 @@ let isSetUp = false;
 /**
  * Once per app run: show notifications also while the app is open, and create the Android channel
  * (ADR006). Not at import time, so web and tests never touch the native module.
+ * Story_035: runs when the app starts, so a reminder planned in an earlier run also shows in the open app.
  */
-async function setUp(): Promise<void> {
-  if (isSetUp) return;
+export async function setUpNotifications(): Promise<void> {
+  if (Platform.OS === 'web' || isSetUp) return;
   Notifications.setNotificationHandler({
     handleNotification: async () => ({ shouldShowAlert: true, shouldPlaySound: true, shouldSetBadge: false }),
   });
@@ -113,8 +114,9 @@ export async function scheduleReminderNotification(
   dueDate: string,
 ): Promise<void> {
   if (Platform.OS === 'web') return;
+  // Story_035: the channel first; Android 13 and later only shows the permission question once one exists.
+  await setUpNotifications();
   if (!(await hasPermission())) return;
-  await setUp();
   const scheduled = await readScheduled();
   await scheduleAt(reminderId, { title, body, dueDate }, await getNotificationTime(), scheduled);
   await writeScheduled(scheduled);

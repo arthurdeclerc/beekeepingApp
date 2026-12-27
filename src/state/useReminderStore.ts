@@ -11,6 +11,7 @@ import {
   cancelReminderNotification,
   getNotificationTime,
   scheduleReminderNotification,
+  setUpNotifications,
   storeNotificationTime,
 } from '../services/reminderNotifications';
 import { messageForError } from '../utils/errorMessages';
@@ -34,6 +35,8 @@ interface ReminderState {
   // Story_021: this device's notification time (HH:MM); 08:00 until loaded.
   notificationTime: string;
   loadNotificationTime: () => Promise<void>;
+  // Story_035: call once when the app starts.
+  setUpNotifications: () => Promise<void>;
   saveNotificationTime: (time: string) => Promise<void>;
   reset: () => void;
 }
@@ -88,6 +91,8 @@ export const useReminderStore = create<ReminderState>((set, get) => ({
   },
   notificationTime: DEFAULT_NOTIFICATION_TIME,
   loadNotificationTime: async () => set({ notificationTime: await getNotificationTime() }),
+  // A notification problem never stops the app from starting.
+  setUpNotifications: () => setUpNotifications().catch(() => undefined),
   // Story_021: errors go to the caller (Settings shows them).
   saveNotificationTime: async (time) => {
     await storeNotificationTime(time);

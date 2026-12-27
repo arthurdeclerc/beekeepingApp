@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Stack as RouterStack, router } from 'expo-router';
 import { useAuthStore } from '../../../src/state/useAuthStore';
 import { useJarringStore } from '../../../src/state/useJarringStore';
-import { Alert } from '../../../src/components/Alert';
 import { ConfirmAction } from '../../../src/components/ConfirmAction';
 import { JarRemovalForm } from '../../../src/components/JarRemovalForm';
+import { LoadError } from '../../../src/components/LoadError';
 import { StyledButton } from '../../../src/components/StyledButton';
 import { ToggleChip } from '../../../src/components/ToggleChip';
 import { Badge } from '../../../src/components/primitives/Badge';
@@ -146,12 +146,11 @@ function JarringCard({ jarring }: { jarring: Jarring }) {
  * decided by honey_inventory (BR-STOCK-002). "Jar honey" opens the Story_019 screen.
  */
 export default function HoneyScreen() {
-  const colors = useColors();
   const userId = useAuthStore((state) => state.user?.id);
   const { inventory, loadInventory } = useJarringStore();
   const [apiary, setApiary] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(true);
 
   const load = useCallback(() => {
     setError(undefined);
@@ -175,13 +174,14 @@ export default function HoneyScreen() {
       <RouterStack.Screen options={{ title: 'Honey' }} />
       <Stack gap="md">
         <StyledButton label="Jar honey" onPress={() => router.push('/honey/jar')} testID="jar-honey-button" />
-        {error !== undefined && (
-          <Alert testID="honey-error">
-            <Text size="sm" color={colors.danger}>{error}</Text>
-          </Alert>
-        )}
+        {error !== undefined && <LoadError message={error} onRetry={load} testID="honey-error" />}
+        {inventory === undefined && isRefreshing && <Skeleton height={120} borderRadius={12} />}
         {inventory === undefined ? (
-          error === undefined && <Skeleton height={120} borderRadius={12} />
+          // Story_041: a change was saved but the stock could not be loaded after it.
+          error === undefined &&
+          !isRefreshing && (
+            <LoadError message="Your change is saved, but the stock could not be loaded." onRetry={load} testID="honey-stale" />
+          )
         ) : inventory.length === 0 ? (
           <EmptyState title="No jars yet" description="Jarred honey from your apiaries shows up here." />
         ) : (

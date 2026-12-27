@@ -62,15 +62,18 @@ export async function getApiary(id: string): Promise<Apiary> {
   return parseApiary(data);
 }
 
+/**
+ * Story_041: the insert returns the whole apiary. Reading it in a second request made a dropped
+ * connection look like a failed save, and saving again gave two apiaries. The creator is the owner.
+ */
 export async function createApiary(input: ApiaryInput): Promise<Apiary> {
   const { data, error } = await supabase
     .from('apiaries')
     .insert(normalize(input))
-    .select('id')
+    .select('id, name, address, notes, created_at')
     .single();
   if (error !== null) throw toServiceError(error);
-  if (!isRecord(data) || typeof data['id'] !== 'string') throw new ServiceError('unknown');
-  return getApiary(data['id']);
+  return parseApiary({ ...data, role: 'owner' });
 }
 
 export async function updateApiary(id: string, input: ApiaryInput): Promise<Apiary> {
