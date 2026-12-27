@@ -1201,3 +1201,24 @@ Branch: `story-034-login-connection` (stacked on Story_038, PR #50). Date: 2026-
 - `npm test`: 284/284. `tsc` app + Cypress: OK.
 - Cypress (hosted DB): `login.cy.ts` 7/7 (2 new); full suite **54/54** in one run.
 - Not tested: Android; a real bad connection.
+
+## Story_040: See the right date for something done just after midnight
+Branch: `story-040-local-dates`. Date: 2026-12-27. Change request CR-006. No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Logic | `src/utils/hiveActionValidation.ts` | `localIsoDate`: the date of a server timestamp on the device's clock, built on the existing `todayIsoDate`. |
+| UI | `src/components/ReminderCard.tsx`, hive detail, `app/(app)/honey/index.tsx` | A completed reminder, a hive move and a jar removal use it. They cut the date out of the UTC timestamp before. |
+| Tests | `jest.globalSetup.js` (new), `package.json`, `hiveActionValidation.test.ts` | The unit tests run in the Brussels time zone on every computer. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 00:30 Belgian time shows that day, summer and winter | Unit: both, and just before midnight; also run with the computer set to UTC | Passing |
+| 2 dates picked by the user are shown as before | Unchanged code: only the three timestamps were touched; Cypress | Passing |
+
+### Verification
+- `npm test`: 286/286 (2 new). `tsc`: OK.
+- Cypress (hosted DB): 53 of 54 tests pass. The connection was very slow that day (600 ms on average to 1.1.1.1), so five tests timed out at first; four passed on a rerun. The fifth (`jarSizes.cy.ts`, adding 330 g) still fails because its first, interrupted run left the 330 g size in the demo account; it needs a rerun once that is removed.
+- Not tested: Android; by hand after midnight. The source of Hermes (the Android JS engine) accepts the 6-decimal timestamps of Supabase.

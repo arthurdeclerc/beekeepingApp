@@ -4,6 +4,7 @@ import {
   parseFeedAmount,
   parseSuperCount,
   toActionForm,
+  localIsoDate,
   todayIsoDate,
   validateActionForm,
 } from './hiveActionValidation';
@@ -25,6 +26,19 @@ const form: ActionForm = {
   isBroodSeen: false,
   temperament: 'calm',
 };
+
+// Story_040. The tests run in the Brussels time zone (jest.globalSetup.js).
+describe('localIsoDate', () => {
+  it('gives the Belgian date just after midnight, in winter (UTC+1) and in summer (UTC+2)', () => {
+    expect(localIsoDate('2026-12-21T23:30:00.283174+00:00')).toBe('2026-12-22');
+    expect(localIsoDate('2026-07-14T22:30:00.283174+00:00')).toBe('2026-07-15');
+  });
+
+  it('keeps the date just before midnight', () => {
+    expect(localIsoDate('2026-12-21T22:59:00+00:00')).toBe('2026-12-21');
+    expect(localIsoDate('2026-07-14T21:59:00+00:00')).toBe('2026-07-14');
+  });
+});
 
 describe('todayIsoDate', () => {
   it('formats the local date with leading zeros', () => {

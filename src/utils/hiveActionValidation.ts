@@ -26,6 +26,15 @@ export function todayIsoDate(now: Date = new Date()): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+/**
+ * The date (YYYY-MM-DD) of a server timestamp on the device's clock (Story_040). The server sends UTC,
+ * where the date is still yesterday just after midnight in Belgium. Not for dates the user picked:
+ * those are calendar dates without a time zone.
+ */
+export function localIsoDate(timestamp: string): string {
+  return todayIsoDate(new Date(timestamp));
+}
+
 /** True for a real calendar date written as YYYY-MM-DD (rejects e.g. 2026-02-30). */
 export function isValidIsoDate(value: string): boolean {
   if (!DATE_PATTERN.test(value)) return false;

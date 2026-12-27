@@ -52,6 +52,7 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "globalSetup": "./jest.globalSetup.js",
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/cypress/",
