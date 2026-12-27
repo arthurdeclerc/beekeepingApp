@@ -1,4 +1,4 @@
-import { jarsLeft } from './honeyInventory';
+import { jarsLeft, jarsText } from './honeyInventory';
 import type { JarRemoval, JarRemovalInput, Jarring, RemovalReason } from '../types/Jarring';
 
 // Story_022: the fixed reasons, in the order the form shows them.
@@ -44,7 +44,7 @@ export function validateJarRemovalForm(
   const trimmed = form.countText.trim();
   const count = /^\d+$/.test(trimmed) ? Number(trimmed) : undefined;
   if (count === undefined || count < 1) errors.count = 'Enter a whole number of jars, at least 1.';
-  else if (size !== undefined && count > size.left) errors.count = `Only ${size.left} jars of ${size.grams} g left.`;
+  else if (size !== undefined && count > size.left) errors.count = `Only ${jarsText(size.left)} of ${size.grams} g left.`;
 
   if (form.reason === undefined) errors.reason = 'Choose a reason.';
 

@@ -41,7 +41,7 @@
 | 37 | Story_038 | Every accepted lot number leaves room for the next harvest | F Honey | Done |
 | 38 | Story_034 | A failed connection does not count as a wrong password | A Account & Profile | Done |
 | 39 | Story_040 | See the right date for something done just after midnight | C Hive log | Done |
-| 40 | Story_039 | Read correct texts on the honey screens | F Honey | ToDo |
+| 40 | Story_039 | Read correct texts on the honey screens | F Honey | Done |
 
 Order rationale:
 - Account and name first: every other story shows authors.

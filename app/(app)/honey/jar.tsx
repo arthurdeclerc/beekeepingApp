@@ -17,6 +17,7 @@ import { useColors } from '../../../src/theme/scheme';
 import { messageForError } from '../../../src/utils/errorMessages';
 import { todayIsoDate } from '../../../src/utils/hiveActionValidation';
 import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
+import { jarsText } from '../../../src/utils/honeyInventory';
 import {
   canJarTogether,
   dropGoneHarvests,
@@ -55,12 +56,13 @@ export default function JarHoneyScreen() {
   const ownerId = first?.ownerId;
   const sizes = ownerId === undefined ? undefined : sizesByOwner[ownerId];
 
-  // The jar sizes belong to the honey's owner: load them once a first harvest is chosen.
+  // The jar sizes belong to the honey's owner: load them once a first harvest is chosen. Story_039:
+  // also when they were loaded before, because the owner may have changed them in Settings since.
   useEffect(() => {
-    if (ownerId !== undefined && sizesByOwner[ownerId] === undefined) {
+    if (ownerId !== undefined) {
       loadSizesOf(ownerId).catch((error: unknown) => setLoadError(messageForError(error)));
     }
-  }, [ownerId, sizesByOwner, loadSizesOf]);
+  }, [ownerId, loadSizesOf]);
 
   // Choosing or un-choosing a harvest; the jar counts reset when nothing is chosen any more.
   const toggle = (harvest: JarrableHarvest) => {
@@ -133,7 +135,7 @@ export default function JarHoneyScreen() {
       <Screen padding="lg">
         <Stack gap="md">
           {savedJars !== undefined && (
-            <Text weight="bold" testID="jarring-saved">Saved: {savedJars} jars.</Text>
+            <Text weight="bold" testID="jarring-saved">Saved: {jarsText(savedJars)}.</Text>
           )}
           {harvests.length === 0 ? (
             <>
@@ -197,7 +199,10 @@ export default function JarHoneyScreen() {
                     <Skeleton height={48} borderRadius={12} />
                   ) : sizes.length === 0 ? (
                     <Text size="sm" color={colors.textMuted} testID="jarring-no-sizes">
-                      The owner has no jar sizes. Add them in Settings.
+                      {/* Story_039: only the owner can add jar sizes (CAP-013). */}
+                      {first.ownerId === userId
+                        ? 'You have no jar sizes yet. Add them in Settings.'
+                        : `${first.ownerName} has no jar sizes yet. Ask them to add some in Settings.`}
                     </Text>
                   ) : (
                     sizes.map((grams) => (

@@ -175,7 +175,7 @@ describe('validateJarringEdit', () => {
   });
 
   it('rejects fewer jars of a size than were removed, also when the size is emptied (AC4)', () => {
-    expect(edit('15', '1').errors.count['500']).toBe('2 jars of this size were removed already; undo those first.');
+    expect(edit('15', '1').errors.count['500']).toBe('You already removed 2 jars of this size; undo that first.');
     expect(edit('15', '', { '250': '4' }).input).toBeUndefined();
     expect(edit('15', '2').input).toBeDefined();
   });
