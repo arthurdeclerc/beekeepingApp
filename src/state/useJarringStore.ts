@@ -35,6 +35,13 @@ interface JarringState {
 /** Story_019/020/022/025/026: errors go to the caller (the honey screens show them). */
 export const useJarringStore = create<JarringState>((set, get) => {
   /**
+   * Story_041: reloads after a saved change. A failed reload is not a failed change: reporting it as one
+   * makes the user save again, which jars or removes twice. The old stock is dropped, because showing
+   * it would look like nothing was saved; the honey screen then offers to load again.
+   */
+  const reloadInventory = () => get().loadInventory().catch(() => set({ inventory: undefined }));
+
+  /**
    * Story_022/026: runs a change of the jars in stock, then reloads so the jars left and the totals
    * follow. When someone else took the jars first (over_stock), it reloads too, so the form shows
    * what is really left, and rethrows.
@@ -46,7 +53,7 @@ export const useJarringStore = create<JarringState>((set, get) => {
       if (error instanceof ServiceError && error.reason === 'over_stock') await get().loadInventory().catch(() => undefined);
       throw error;
     }
-    await get().loadInventory();
+    await reloadInventory();
   };
 
   return {
@@ -60,9 +67,10 @@ export const useJarringStore = create<JarringState>((set, get) => {
     set((state) => ({ sizesByOwner: { ...state.sizesByOwner, [ownerId]: sizes } }));
   },
   // Reload afterwards so the remaining kg and the inventory (shown under the jar screen) are up to date.
+  // Story_041: when that fails the old harvests stay; create_jarring checks the kg left again.
   createJarring: async (input) => {
     await createJarringService(input);
-    await Promise.all([get().loadHarvests(), get().loadInventory()]);
+    await Promise.all([get().loadHarvests().catch(() => undefined), reloadInventory()]);
   },
   removeJars: (input) => changeStock(() => removeJarsService(input)),
   updateJarRemoval: (removalId, count, reason) => changeStock(() => updateJarRemovalService(removalId, count, reason)),
@@ -70,11 +78,11 @@ export const useJarringStore = create<JarringState>((set, get) => {
   // Story_025: reload so the stock and the kg left on the harvests follow the change.
   updateJarring: async (jarringId, input) => {
     await updateJarringService(jarringId, input);
-    await get().loadInventory();
+    await reloadInventory();
   },
   deleteJarring: async (jarringId) => {
     await deleteJarringService(jarringId);
-    await get().loadInventory();
+    await reloadInventory();
   },
   reset: () => set({ harvests: undefined, sizesByOwner: {}, inventory: undefined }),
   };

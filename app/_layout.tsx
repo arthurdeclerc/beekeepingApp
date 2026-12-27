@@ -6,6 +6,7 @@ import * as SystemUI from 'expo-system-ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAppearanceStore } from '../src/state/useAppearanceStore';
 import { useAuthStore } from '../src/state/useAuthStore';
+import { useReminderStore } from '../src/state/useReminderStore';
 import { useActiveScheme, useColors } from '../src/theme/scheme';
 import { fonts } from '../src/theme/theme';
 
@@ -13,6 +14,7 @@ export default function RootLayout() {
   const initialize = useAuthStore((state) => state.initialize);
   const loadAppearance = useAppearanceStore((state) => state.load);
   const hasLoadedAppearance = useAppearanceStore((state) => state.hasLoaded);
+  const setUpNotifications = useReminderStore((state) => state.setUpNotifications);
   const scheme = useActiveScheme();
   const colors = useColors();
   // Story_023: the app's two typefaces. If loading fails, the app still starts with the system font.
@@ -24,6 +26,11 @@ export default function RootLayout() {
 
   // Restore the stored session and keep the JWT refreshed for the app's lifetime.
   useEffect(() => initialize(), [initialize]);
+
+  // Story_035: reminders planned in an earlier run also show while the app is open.
+  useEffect(() => {
+    void setUpNotifications();
+  }, [setUpNotifications]);
 
   // Story_024: the appearance choice stored on this device.
   useEffect(() => {

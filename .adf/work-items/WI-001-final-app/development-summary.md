@@ -1245,3 +1245,35 @@ Branch: `story-039-honey-texts`. Date: 2026-12-27. Change request CR-006. No mig
 - `npm test`: 287/287 (1 new). `tsc`: OK.
 - Cypress (hosted DB): all 54 tests pass, `honeyInventory.cy.ts` extended. Not in one run: two tests lost the connection ("No connection") and passed on a rerun. Run with a 45 s command timeout because of the slow connection.
 - Not tested: Android.
+
+## Story_035 and Story_041: last changes before the `.apk`
+Branch: `story-035-041-before-apk`. Date: 2026-12-27. Change request CR-006. No migration, no new dependency. Together in one branch: Arthur wants to build one `.apk`, with every needed change in it.
+
+### Changes
+| Story | File | What / why |
+| --- | --- | --- |
+| 035 | `src/services/reminderNotifications.ts`, `useReminderStore.ts`, `app/_layout.tsx` | The notification setup runs when the app starts instead of when a reminder is planned, so earlier reminders also show in the open app. The Android channel is made before the permission question. |
+| 035 | `app.json`, `assets/notification-icon.png` (new) | The logo as a white silhouette. Without its own icon Android shows a plain white shape for every notification. |
+| 029 | `eas.json` | The `preview` build uses Node 22, which `@supabase/supabase-js` requires, and skips the Cypress download. |
+| 041 | `src/state/useJarringStore.ts`, `useJarSizeStore.ts` | Only the save itself can fail the save. After a failed reload the old stock is dropped, and a jar size is changed in the list on the device. |
+| 041 | `src/services/apiaryService.ts` | Creating an apiary takes one request instead of two, so a connection that drops in between no longer leads to a second apiary. |
+| 041 | `app/(app)/honey/index.tsx` | "Your change is saved, but the stock could not be loaded." with "Try again". A load error on this screen has that button too. |
+
+### Acceptance criteria traceability
+| Story, AC | Covered by | Status |
+| --- | --- | --- |
+| 035, 1 shows in the open app after a restart | Setup runs at app start; unit: web is skipped, runs once | **On a phone: open** |
+| 035, 2 asks for permission at the first reminder on Android 13+ | Unit: channel before the question, then the notification is planned | Unit passing; **on a phone: open** |
+| 035, 3 works without permission | Unchanged: nothing is planned | On a phone: open |
+| 041, 1 removed jars | Unit; Cypress `removeJars.cy.ts` | Passing |
+| 041, 2 other stock changes | Unit for filling jars; the others use the same reload | Passing |
+| 041, 3 jar sizes | Unit for adding | Passing |
+| 041, 4 one apiary | There is no second request any more; every Cypress spec that creates an apiary | Passing |
+
+### Verification
+- `npm test`: 294/294 (7 new). `tsc`: OK. The Android JavaScript bundle builds.
+- Cypress (hosted DB): **54/54** with the final code, in three runs. An earlier round had four failures: three requests that hung longer than 45 s, and a mistake in the new test.
+- The problems of Story_035 were found by reading the code. They were not confirmed on a phone first, as the story asked, because that would take a second `.apk`.
+
+### Notes
+- When the connection drops during the save itself, the app can't know whether it arrived and shows an error. Check the stock before saving again.

@@ -991,6 +991,28 @@ Generated 2026-11-28 by `story-writer`.
 - **Demo:** the unit test; by hand only after midnight.
 - **Value:** a history that can be trusted.
 
+## Epic F: Honey (continued)
+
+### Story_041: No second save after a lost connection
+- **Epic:** F | **Context:** Change Request (CR-006, found while building Story_034; Arthur asked on 2026-12-27 for all needed changes before the one `.apk`) | **Layers:** State, UI, Test | **Dependencies:** Story_019, Story_022
+- **Description:** As a beekeeper, I want to know that my change was saved when the connection drops right after it, so that I do not jar or remove the same jars twice.
+- **Deliverables:**
+  - A failed reload after a saved change of the honey stock or the jar sizes, or after creating an apiary, is no longer shown as a failed save.
+- **Business rules:**
+  - A save that really failed is still reported.
+- **Acceptance criteria:**
+  1. When jars were removed but the stock can't be loaded after it, the app says the change is saved and offers to load again.
+  2. The same after filling jars, changing or deleting a jarring, and changing or undoing a removal.
+  3. A jar size that was added or removed shows in the list, also when the list can't be loaded again.
+  4. A new apiary that was saved is never reported as failed because reading it back failed.
+- **Test scenarios:**
+  - Unit: save succeeds and reload fails; save fails.
+  - Cypress: the reload after removing one jar fails; after loading again exactly one jar is gone.
+- **Regression:** Yes
+- **Traceability:** CR-006, INV-STOCK-001, CAP-011, CAP-013, CAP-014.
+- **Demo:** the Cypress test.
+- **Value:** a stock that can be trusted, also at a hive with bad reception.
+
 ---
 
 ## Open questions

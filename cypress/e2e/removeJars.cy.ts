@@ -72,6 +72,19 @@ describe('Remove jars', () => {
     cy.get('[data-testid="cancel-remove-jars"]').scrollIntoView().click();
     cy.get('[data-testid="stock-summer-2026-500"]').should('contain', '29 jars');
     cy.get('[data-testid^="removal-form-"]').should('not.exist');
+
+    // Story_041: the removal is saved but the connection drops before the reload: no error that
+    // invites to remove again, and after loading again exactly one more jar is gone
+    cy.get('[data-testid^="remove-jars-"]:visible').click();
+    cy.get('[data-testid="removal-reason-gift"]').click();
+    let isOffline = true;
+    cy.intercept('**/rpc/honey_inventory', (request) => (isOffline ? request.destroy() : request.continue()));
+    cy.get('[data-testid="confirm-remove-jars"]').scrollIntoView().click();
+    cy.get('[data-testid="honey-stale"]').should('contain', 'Your change is saved').then(() => {
+      isOffline = false;
+    });
+    cy.get('[data-testid="honey-stale-retry"]').click();
+    cy.get('[data-testid="stock-summer-2026-500"]').should('contain', '28 jars');
   });
 });
 
