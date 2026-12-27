@@ -1220,5 +1220,28 @@ Branch: `story-040-local-dates`. Date: 2026-12-27. Change request CR-006. No mig
 
 ### Verification
 - `npm test`: 286/286 (2 new). `tsc`: OK.
-- Cypress (hosted DB): 53 of 54 tests pass. The connection was very slow that day (600 ms on average to 1.1.1.1), so five tests timed out at first; four passed on a rerun. The fifth (`jarSizes.cy.ts`, adding 330 g) still fails because its first, interrupted run left the 330 g size in the demo account; it needs a rerun once that is removed.
+- Cypress (hosted DB): 54/54. The connection was very slow that day (600 ms on average to 1.1.1.1), so five tests timed out at first and passed on a rerun; `jarSizes.cy.ts` only after the 330 g size that its interrupted run had left in the demo account was removed.
 - Not tested: Android; by hand after midnight. The source of Hermes (the Android JS engine) accepts the 6-decimal timestamps of Supabase.
+
+## Story_039: Read correct texts on the honey screens
+Branch: `story-039-honey-texts`. Date: 2026-12-27. Change request CR-006. No migration, no new dependency.
+
+### Changes
+| Area | File | What / why |
+| --- | --- | --- |
+| Logic | `src/utils/honeyInventory.ts` | `jarsText`: "1 jar", "2 jars". |
+| Logic | `jarRemovalValidation.ts`, `jarringValidation.ts` | The "only … left" and "already removed" messages use it. |
+| UI | `app/(app)/honey/index.tsx`, `honey/jar.tsx` | The stock and the "Saved" message use it. Without jar sizes the owner is sent to Settings; someone else reads that they have to ask the owner, by name. |
+| UI | `app/(app)/honey/jar.tsx` | The jar sizes are loaded each time a first harvest is chosen. They were kept until the app restarted, so a size just added in Settings did not show up and the advice could not be followed. |
+
+### Acceptance criteria traceability
+| AC | Covered by | Status |
+| --- | --- | --- |
+| 1 "1 jar", other counts "jars" | Unit: 0, 1 and 2. Cypress `honeyInventory.cy.ts`: stock and "Saved" | Passing |
+| 2 owner without sizes is sent to Settings | Cypress `honeyInventory.cy.ts`, also: the added size shows up without a restart | Passing |
+| 3 contributor has to ask the owner | Cypress `honeyInventory.cy.ts` | Passing |
+
+### Verification
+- `npm test`: 287/287 (1 new). `tsc`: OK.
+- Cypress (hosted DB): all 54 tests pass, `honeyInventory.cy.ts` extended. Not in one run: two tests lost the connection ("No connection") and passed on a rerun. Run with a 45 s command timeout because of the slow connection.
+- Not tested: Android.

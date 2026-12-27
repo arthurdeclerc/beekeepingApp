@@ -1,4 +1,4 @@
-import { apiaryFilterOptions, filterByApiary, isMixed, jarsLeft, stockByOwner } from './honeyInventory';
+import { apiaryFilterOptions, filterByApiary, isMixed, jarsLeft, jarsText, stockByOwner } from './honeyInventory';
 import type { JarRemoval, Jarring, JarringSource } from '../types/Jarring';
 
 // Story_020: totals, filter and the mixed label.
@@ -25,6 +25,11 @@ const jarring = (id: string, changes: Partial<Jarring>): Jarring => ({
   removals: [],
   canEdit: true,
   ...changes,
+});
+
+// Story_039
+it('counts jars in words: only one is singular', () => {
+  expect([0, 1, 2].map(jarsText)).toEqual(['0 jars', '1 jar', '2 jars']);
 });
 
 const removal = (grams: number, count: number): JarRemoval => ({

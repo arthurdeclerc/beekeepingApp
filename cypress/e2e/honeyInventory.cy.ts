@@ -54,6 +54,14 @@ function openHoney() {
   cy.get('[data-testid="jar-honey-button"]').should('be.visible');
 }
 
+/** Story_039: removes jar sizes of the signed-in user; Settings must be open. */
+function removeSizes(sizes: number[]) {
+  for (const grams of sizes) {
+    cy.get(`[data-testid="remove-jar-size-${grams}"]`).scrollIntoView().click();
+    cy.get(`[data-testid="jar-size-${grams}"]`).should('not.exist');
+  }
+}
+
 describe('Honey inventory', () => {
   it('shows stock per type, year and size, filters per apiary and follows the roles', function () {
     // `as string | undefined`: Cypress.env() returns any.
@@ -108,6 +116,34 @@ describe('Honey inventory', () => {
     cy.get('[data-testid^="jarring-card-"]:visible').should('have.length', 1).and('contain', 'mixed');
     cy.get('[data-testid="honey-filter-all"]').click();
     cy.get('[data-testid="stock-summer-2026-500"]').should('contain', '30 jars');
+
+    // Story_039: without jar sizes the owner is sent to Settings, and a size added there shows up.
+    // No reload in between: that would hide a jar screen that keeps the old sizes.
+    cy.visitApp('/settings');
+    removeSizes([250, 450, 500, 1000]);
+    openHoney();
+    cy.get('[data-testid="jar-honey-button"]').click();
+    cy.get('[data-testid="jarring-harvest-2026-01"]').click();
+    cy.get('[data-testid="jarring-no-sizes"]').should('contain', 'You have no jar sizes yet. Add them in Settings.');
+    cy.go('back');
+    cy.get('[data-testid="jar-honey-button"]').should('be.visible');
+    cy.go('back');
+    cy.get('[data-testid="settings-button"]:visible').click();
+    cy.get('[data-testid="jar-size-input"]').scrollIntoView().type('1000');
+    cy.get('[data-testid="add-jar-size-button"]').scrollIntoView().click();
+    cy.get('[data-testid="jar-size-1000"]').should('exist');
+    cy.go('back');
+    cy.get('[data-testid="honey-button"]:visible').click();
+    cy.get('[data-testid="jar-honey-button"]:visible').click();
+    cy.get('[data-testid="jarring-harvest-2026-01"]').click();
+    cy.get('[data-testid="jarring-kg-2026-01"]').type('1');
+    cy.get('[data-testid="jarring-count-1000"]').scrollIntoView().type('1');
+    cy.get('[data-testid="save-jarring-button"]').scrollIntoView().click();
+    cy.get('[data-testid="jarring-saved"]').should('have.text', 'Saved: 1 jar.');
+    openHoney();
+    cy.get('[data-testid="stock-summer-2026-1000"]').should('have.text', '1 jar');
+    cy.visitApp('/settings');
+    removeSizes([1000]);
     logout();
 
     // AC3: the contributor of B sees only the jarring with honey from B, under the owner's name
@@ -117,6 +153,13 @@ describe('Honey inventory', () => {
     cy.contains(':visible', 'Cypress Honey Owner').should('exist');
     cy.get('[data-testid="stock-summer-2026-250"]').should('contain', '18 jars');
     cy.get('[data-testid="stock-summer-2026-500"]').should('not.exist');
+    // Story_039: only the owner can add jar sizes, so the contributor has to ask
+    cy.get('[data-testid="jar-honey-button"]').click();
+    cy.get('[data-testid="jarring-harvest-2026-02"]').click();
+    cy.get('[data-testid="jarring-no-sizes"]').should(
+      'contain',
+      'Cypress Honey Owner has no jar sizes yet. Ask them to add some in Settings.',
+    );
     logout();
 
     // AC3: the read-only member of A sees no honey data

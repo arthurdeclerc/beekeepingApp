@@ -23,6 +23,11 @@ export interface OwnerStock {
   rows: StockRow[];
 }
 
+/** Story_039: "1 jar", "2 jars". */
+export function jarsText(count: number): string {
+  return `${count} ${count === 1 ? 'jar' : 'jars'}`;
+}
+
 /** The filter key of a source's apiary: its id, or its name once the apiary was deleted. */
 export function apiaryKey(source: JarringSource): string {
   return source.apiaryId ?? `deleted:${source.apiaryName}`;

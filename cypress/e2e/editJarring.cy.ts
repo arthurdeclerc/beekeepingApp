@@ -94,7 +94,7 @@ describe('Edit jarring', () => {
     cy.get('[data-testid="delete-jarring"]').should('not.exist');
     cy.get('[data-testid="edit-jarring-count-500"]').clear().type('1');
     cy.get('[data-testid="save-jarring-changes-button"]').scrollIntoView().click();
-    cy.contains('2 jars of this size were removed already').should('exist');
+    cy.contains('You already removed 2 jars of this size').should('exist');
   });
 });
 

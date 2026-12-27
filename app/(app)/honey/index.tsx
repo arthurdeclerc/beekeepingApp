@@ -19,7 +19,7 @@ import { useColors } from '../../../src/theme/scheme';
 import { messageForError } from '../../../src/utils/errorMessages';
 import { localIsoDate } from '../../../src/utils/hiveActionValidation';
 import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
-import { apiaryFilterOptions, filterByApiary, isMixed, jarsLeft, stockByOwner } from '../../../src/utils/honeyInventory';
+import { apiaryFilterOptions, filterByApiary, isMixed, jarsLeft, jarsText, stockByOwner } from '../../../src/utils/honeyInventory';
 import { REMOVAL_REASON_LABELS } from '../../../src/utils/jarRemovalValidation';
 import type { Jarring, JarringSource } from '../../../src/types/Jarring';
 
@@ -219,7 +219,7 @@ export default function HoneyScreen() {
                       {HONEY_TYPE_LABELS[row.honeyType]} {row.harvestYear} · {row.grams} g
                     </Text>
                     <Text weight="bold" testID={`stock-${row.honeyType}-${row.harvestYear}-${row.grams}`}>
-                      {row.count} jars
+                      {jarsText(row.count)}
                     </Text>
                   </Row>
                 ))}

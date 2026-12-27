@@ -1,5 +1,5 @@
 import { isValidIsoDate, parseFeedAmount } from './hiveActionValidation';
-import { jarsLeft } from './honeyInventory';
+import { jarsLeft, jarsText } from './honeyInventory';
 import type { JarrableHarvest, Jarring, JarringInput } from '../types/Jarring';
 
 /** What the form checks of a harvest: the jarring rules and its kg left (Story_019/025). */
@@ -159,7 +159,7 @@ export function validateJarringEdit(
     const removed = filled - left;
     const count = parseCount(form.countTexts[String(grams)] ?? '');
     if (removed > 0 && count !== undefined && count < removed) {
-      result.errors.count[String(grams)] = `${removed} jars of this size were removed already; undo those first.`;
+      result.errors.count[String(grams)] = `You already removed ${jarsText(removed)} of this size; undo that first.`;
     }
   }
   const hasRemovedErrors = Object.keys(result.errors.count).length > 0;
