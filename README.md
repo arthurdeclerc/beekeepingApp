@@ -178,6 +178,7 @@ To create your own account, use **Create account** on the login screen with regi
    23. `023_jar_removals.sql` (remove jars from a jarring, the jars left in the inventory)
    24. `024_edit_jarrings.sql` (edit and delete a jarring)
    25. `025_edit_jar_removals.sql` (change or undo a jar removal)
+   26. `026_lot_number_limit.sql` (lot numbers of at most 5 digits after the year)
 4. Finish the sign-up setup in the Supabase dashboard (see the header of `004_registration.sql`):
    - Authentication > Hooks > *Before User Created* > Postgres > `public.hook_check_registration_code`
    - Authentication > Sign In / Providers > Email: turn off *Confirm email*, minimum password length 8

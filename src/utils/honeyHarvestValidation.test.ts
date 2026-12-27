@@ -53,6 +53,16 @@ describe('validateHarvestForm', () => {
     expect(validateHarvestForm({ ...form, lotNumber: '2027-01' }, false).input).toBeDefined();
     expect(validateHarvestForm({ ...form, lotNumber: '2027-01' }, true).errors.lotNumber).toBeDefined();
   });
+
+  // Story_038: a longer number would block the automatic numbering.
+  it('accepts 2 to 5 digits after the year', () => {
+    for (const lotNumber of ['2026-01', '2026-120', '2026-99999']) {
+      expect(validateHarvestForm({ ...form, lotNumber }, true).input?.lotNumber).toBe(lotNumber);
+    }
+    for (const lotNumber of ['2026-1', '2026-100000']) {
+      expect(validateHarvestForm({ ...form, lotNumber }, true).errors.lotNumber).toBeDefined();
+    }
+  });
 });
 
 describe('mergeHiveLog', () => {
