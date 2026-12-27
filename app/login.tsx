@@ -63,6 +63,9 @@ export default function LoginScreen() {
       setFailedAttempts(0);
       router.replace('/');
     } catch (error) {
+      setFormError(errorMessageFor(error));
+      // Story_034: no connection says nothing about the password: keep it and don't count the attempt.
+      if (error instanceof AuthFailure && error.reason === 'network') return;
       const attempts = failedAttempts + 1;
       setFailedAttempts(attempts);
       if (attempts >= MAX_FAILED_ATTEMPTS) {
@@ -70,7 +73,6 @@ export default function LoginScreen() {
         setFailedAttempts(0);
       }
       setPassword('');
-      setFormError(errorMessageFor(error));
     }
   };
 
