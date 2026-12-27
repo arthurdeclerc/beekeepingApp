@@ -8,6 +8,7 @@ import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { useColors } from '../theme/scheme';
 import { messageForError } from '../utils/errorMessages';
+import { localIsoDate } from '../utils/hiveActionValidation';
 import type { Reminder } from '../types/Reminder';
 
 interface ReminderCardProps {
@@ -56,9 +57,9 @@ export function ReminderCard({ reminder, isOverdue, onComplete, onDelete }: Remi
           Due {reminder.dueDate} · {reminder.hiveName ?? 'Whole apiary'}
         </Text>
         <Text size="sm" color={colors.textMuted}>by {reminder.createdByName}</Text>
-        {isDone && (
+        {reminder.doneAt !== undefined && (
           <Text size="sm" color={colors.textMuted} testID={`reminder-done-by-${reminder.id}`}>
-            Done by {reminder.doneByName} on {reminder.doneAt?.slice(0, 10)}
+            Done by {reminder.doneByName} on {localIsoDate(reminder.doneAt)}
           </Text>
         )}
         {error !== undefined && <Text size="sm" color={colors.danger}>{error}</Text>}

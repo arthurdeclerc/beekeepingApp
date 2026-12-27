@@ -17,6 +17,7 @@ import { Stack } from '../../../src/components/primitives/Stack';
 import { Text } from '../../../src/components/primitives/Text';
 import { useColors } from '../../../src/theme/scheme';
 import { messageForError } from '../../../src/utils/errorMessages';
+import { localIsoDate } from '../../../src/utils/hiveActionValidation';
 import { HONEY_TYPE_LABELS } from '../../../src/utils/honeyHarvestValidation';
 import { apiaryFilterOptions, filterByApiary, isMixed, jarsLeft, stockByOwner } from '../../../src/utils/honeyInventory';
 import { REMOVAL_REASON_LABELS } from '../../../src/utils/jarRemovalValidation';
@@ -75,7 +76,7 @@ function JarringCard({ jarring }: { jarring: Jarring }) {
               <Stack flex={1}>
                 <Text size="sm" color={colors.textMuted} testID={`removal-${removal.id}`}>
                   {removal.count} × {removal.grams} g {REMOVAL_REASON_LABELS[removal.reason].toLowerCase()} · by{' '}
-                  {removal.removedByName} on {removal.removedAt.slice(0, 10)}
+                  {removal.removedByName} on {localIsoDate(removal.removedAt)}
                 </Text>
               </Stack>
               {openForm === undefined && (

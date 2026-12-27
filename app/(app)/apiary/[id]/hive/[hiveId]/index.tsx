@@ -18,6 +18,7 @@ import { Screen } from '../../../../../../src/components/primitives/Screen';
 import { Skeleton } from '../../../../../../src/components/primitives/Skeleton';
 import { Stack } from '../../../../../../src/components/primitives/Stack';
 import { Text } from '../../../../../../src/components/primitives/Text';
+import { localIsoDate } from '../../../../../../src/utils/hiveActionValidation';
 import { canAddHives, canLogActions, canManageReminders, moveTargets } from '../../../../../../src/utils/apiaryPermissions';
 import { useColors } from '../../../../../../src/theme/scheme';
 import { mergeHiveLog } from '../../../../../../src/utils/honeyHarvestValidation';
@@ -125,7 +126,7 @@ export default function HiveDetailScreen() {
                 {move.fromApiaryName} → {move.toApiaryName}
               </Text>
               <Text size="sm" color={colors.textMuted}>
-                {move.movedAt.slice(0, 10)} · by {move.movedByName}
+                {localIsoDate(move.movedAt)} · by {move.movedByName}
               </Text>
             </Stack>
           </Card>
