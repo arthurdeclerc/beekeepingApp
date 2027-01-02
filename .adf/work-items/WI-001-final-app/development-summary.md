@@ -1277,3 +1277,30 @@ Branch: `story-035-041-before-apk`. Date: 2026-12-27. Change request CR-006. No 
 
 ### Notes
 - When the connection drops during the save itself, the app can't know whether it arrived and shows an error. Check the stock before saving again.
+
+## Story_029: first test of the `.apk` on a phone
+Branch: `story-029-android-fonts`. Date: 2027-01-02. Change request CR-006. **Still in progress:** the phone checklist has to be done with a new `.apk`.
+
+### Found on the phone
+The first `.apk` (EAS build `4e0b6c51`) started and showed the apiaries, but every icon was missing and the system typeface was used. The + button and the header buttons are icons, so nothing could be added and Honey, Settings and Log out could not be opened by sight.
+
+### Cause
+- On Android `expo-asset` unpacks a font to a file and asks `expo-file-system` whether it may write there. Without that module the answer is no, so every font fails to load. The icons are fonts too.
+- npm had put `expo-file-system` in `node_modules/expo/node_modules`. Expo's autolinking doesn't look there, so the module was not in the `.apk`. Checked in the `.apk` itself: the fonts are in it, the module is not.
+- The web app doesn't use the module, so Vercel and Cypress could not show this.
+
+The header buttons also did not react to a tap, even on the right place. That is a second cause: `react-native-screens` 4.4.0 (the version of Expo SDK 52) reports buttons in the native header a screen height too high on Android with the new architecture ([issue 2219](https://github.com/software-mansion/react-native-screens/issues/2219), fixed in 4.6.0). The smallest finger movement then counts as leaving the button and the tap is lost.
+
+### Changes
+| File | What / why |
+| --- | --- |
+| `package.json`, `package-lock.json` | `expo-file-system` as a direct dependency: the same version, now where the build finds it. |
+| `src/components/IconButton.tsx`, `app/(app)/index.tsx` | `inHeader` keeps a tap on a header button although its place is reported wrong. No upgrade of `react-native-screens`: Expo SDK 52 pins 4.4. |
+| `src/components/IconButton.test.ts` (new) | A tap with a small move on a wrongly measured button, through React Native's own tap logic. |
+| `src/androidModules.test.ts` (new) | Fails when npm nests the module again, or when someone removes it as unused. |
+
+### Verification
+- Expo autolinking for Android lists `expo-file-system`; before it did not.
+- `npm test`: 297/297 (3 new). `tsc`: OK. `npx expo install --check`: up to date.
+- Cypress: 54/54 on web. The header fault itself only exists on Android.
+- Not tested: a phone. That needs the new `.apk`.
