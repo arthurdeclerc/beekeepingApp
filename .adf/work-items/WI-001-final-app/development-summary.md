@@ -1277,3 +1277,26 @@ Branch: `story-035-041-before-apk`. Date: 2026-12-27. Change request CR-006. No 
 
 ### Notes
 - When the connection drops during the save itself, the app can't know whether it arrived and shows an error. Check the stock before saving again.
+
+## Story_029: first test of the `.apk` on a phone
+Branch: `story-029-android-fonts`. Date: 2027-01-02. Change request CR-006. **Still in progress:** the phone checklist has to be done with a new `.apk`.
+
+### Found on the phone
+The first `.apk` (EAS build `4e0b6c51`) started and showed the apiaries, but every icon was missing and the system typeface was used. The + button and the header buttons are icons, so nothing could be added and Honey, Settings and Log out could not be opened by sight.
+
+### Cause
+- On Android `expo-asset` unpacks a font to a file and asks `expo-file-system` whether it may write there. Without that module the answer is no, so every font fails to load. The icons are fonts too.
+- npm had put `expo-file-system` in `node_modules/expo/node_modules`. Expo's autolinking doesn't look there, so the module was not in the `.apk`. Checked in the `.apk` itself: the fonts are in it, the module is not.
+- The web app doesn't use the module, so Vercel and Cypress could not show this.
+
+### Changes
+| File | What / why |
+| --- | --- |
+| `package.json`, `package-lock.json` | `expo-file-system` as a direct dependency: the same version, now where the build finds it. |
+| `src/androidModules.test.ts` (new) | Fails when npm nests the module again, or when someone removes it as unused. |
+
+### Verification
+- Expo autolinking for Android lists `expo-file-system`; before it did not.
+- `npm test`: 295/295 (1 new). `tsc`: OK. `npx expo install --check`: up to date.
+- Cypress was not run again: no app code changed.
+- Not tested: a phone. That needs the new `.apk`.
