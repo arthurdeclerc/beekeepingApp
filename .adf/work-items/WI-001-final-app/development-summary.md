@@ -1289,14 +1289,18 @@ The first `.apk` (EAS build `4e0b6c51`) started and showed the apiaries, but eve
 - npm had put `expo-file-system` in `node_modules/expo/node_modules`. Expo's autolinking doesn't look there, so the module was not in the `.apk`. Checked in the `.apk` itself: the fonts are in it, the module is not.
 - The web app doesn't use the module, so Vercel and Cypress could not show this.
 
+The header buttons also did not react to a tap, even on the right place. That is a second cause: `react-native-screens` 4.4.0 (the version of Expo SDK 52) reports buttons in the native header a screen height too high on Android with the new architecture ([issue 2219](https://github.com/software-mansion/react-native-screens/issues/2219), fixed in 4.6.0). The smallest finger movement then counts as leaving the button and the tap is lost.
+
 ### Changes
 | File | What / why |
 | --- | --- |
 | `package.json`, `package-lock.json` | `expo-file-system` as a direct dependency: the same version, now where the build finds it. |
+| `src/components/IconButton.tsx`, `app/(app)/index.tsx` | `inHeader` keeps a tap on a header button although its place is reported wrong. No upgrade of `react-native-screens`: Expo SDK 52 pins 4.4. |
+| `src/components/IconButton.test.ts` (new) | A tap with a small move on a wrongly measured button, through React Native's own tap logic. |
 | `src/androidModules.test.ts` (new) | Fails when npm nests the module again, or when someone removes it as unused. |
 
 ### Verification
 - Expo autolinking for Android lists `expo-file-system`; before it did not.
-- `npm test`: 295/295 (1 new). `tsc`: OK. `npx expo install --check`: up to date.
-- Cypress was not run again: no app code changed.
+- `npm test`: 297/297 (3 new). `tsc`: OK. `npx expo install --check`: up to date.
+- Cypress: 54/54 on web. The header fault itself only exists on Android.
 - Not tested: a phone. That needs the new `.apk`.

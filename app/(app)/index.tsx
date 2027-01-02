@@ -48,18 +48,21 @@ export default function ApiariesScreen() {
                 icon="flask-outline"
                 label="Honey"
                 onPress={() => router.push('/honey')}
+                inHeader
                 testID="honey-button"
               />
               <IconButton
                 icon="settings-outline"
                 label="Settings"
                 onPress={() => router.push('/settings')}
+                inHeader
                 testID="settings-button"
               />
               <IconButton
                 icon="log-out-outline"
                 label="Log out"
                 onPress={() => void logout()}
+                inHeader
                 testID="logout-button"
               />
             </Row>
