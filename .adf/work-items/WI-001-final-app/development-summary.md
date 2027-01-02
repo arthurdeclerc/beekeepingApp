@@ -995,7 +995,7 @@ Branch: `story-030-open-any-page` (on top of `stories-app-review`, PR #42). Date
 - Cypress not run: it uses the dev server, which does not read `vercel.json`, and only unused code was removed.
 
 ## Story_029: Install HiveMind on an Android phone (configuration only)
-Branch: `story-029-android-app`. Date: 2026-12-22. Change request CR-006. **In progress:** Arthur asked not to build the `.apk` yet (2026-12-22). No migration, no new dependency.
+Branch: `story-029-android-app`. Date: 2026-12-22. Change request CR-006. Arthur asked not to build the `.apk` yet (2026-12-22); the phone test is in the last section. No migration, no new dependency.
 
 ### Changes
 | Area | File | What / why |
@@ -1279,10 +1279,10 @@ Branch: `story-035-041-before-apk`. Date: 2026-12-27. Change request CR-006. No 
 - When the connection drops during the save itself, the app can't know whether it arrived and shows an error. Check the stock before saving again.
 
 ## Story_029: first test of the `.apk` on a phone
-Branch: `story-029-android-fonts`. Date: 2027-01-02. Change request CR-006. **Still in progress:** the phone checklist has to be done with a new `.apk`.
+Branch: `story-029-android-fonts`. Date: 2027-01-02. Change request CR-006. **Done:** Arthur tested the second `.apk` on his phone.
 
 ### Found on the phone
-The first `.apk` (EAS build `4e0b6c51`) started and showed the apiaries, but every icon was missing and the system typeface was used. The + button and the header buttons are icons, so nothing could be added and Honey, Settings and Log out could not be opened by sight.
+The first `.apk` (EAS build `4e0b6c51`) started and showed the apiaries, but every icon was missing and the system typeface was used. The + button and the header buttons are icons, so they could not be seen. The + button still worked when tapped blindly.
 
 ### Cause
 - On Android `expo-asset` unpacks a font to a file and asks `expo-file-system` whether it may write there. Without that module the answer is no, so every font fails to load. The icons are fonts too.
@@ -1303,4 +1303,9 @@ The header buttons also did not react to a tap, even on the right place. That is
 - Expo autolinking for Android lists `expo-file-system`; before it did not.
 - `npm test`: 297/297 (3 new). `tsc`: OK. `npx expo install --check`: up to date.
 - Cypress: 54/54 on web. The header fault itself only exists on Android.
-- Not tested: a phone. That needs the new `.apk`.
+- The second `.apk` (EAS build `f5f4b831`, from `main` at `3637b6f`) contains the module, all five fonts and the header fix; the first one missed the module and the fix.
+- On a real Android phone, Arthur, 2027-01-02, after going through the checklist: "everything works". The checklist: icons, + button and typeface; Honey and Settings with a normal tap; a notification at the set time, with the app closed and with the app open after a restart; harvest, jarring and removing jars; light and dark; log out and in again. The keyboard and the Android back button were fine in the first `.apk`.
+- Not on the checklist: refusing the notification permission (Story_035 AC3), and a second phone model.
+
+### Final file
+`application-f5f4b831-4fc3-4c1c-89a3-6c59f85e70a7.apk`. Arthur uploads it to Toledo himself.
